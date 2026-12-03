@@ -1,0 +1,18 @@
+  .code-box { display: flex; height: min(62vh, 560px); min-height: 300px; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #0f1713; }
+  .code-gutter { flex: 0 0 52px; overflow: hidden; background: #0c120f; color: #5d6e66; font: 13px/21px ui-monospace, "SF Mono", Menlo, Consolas, monospace; text-align: right; user-select: none; }
+  #codeNums { padding: 14px 12px 14px 0; white-space: pre; will-change: transform; }
+  .code-area { position: relative; flex: 1; min-width: 0; }
+  .code-hl, .code-ed { position: absolute; inset: 0; margin: 0; font: 13px/21px ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0; tab-size: 2; -moz-tab-size: 2; }
+  .code-hl { overflow: hidden; background: transparent; pointer-events: none; }
+  .code-hl code { display: block; min-width: 100%; padding: 14px 16px; color: #d8e3dc; font: inherit; white-space: pre; will-change: transform; }
+  .code-ed { width: 100%; height: 100%; padding: 14px 16px; border: 0; outline: 0; resize: none; overflow: auto; background: transparent; color: transparent; -webkit-text-fill-color: transparent; caret-color: #e8efea; white-space: pre; }
+  .code-ed::selection { background: rgba(110,160,255,.38); }
+  .tk-c { color: #7c8c84; font-style: italic; }
+  .tk-s { color: #8be28b; }
+  .tk-p { color: #ff9f7a; }
+  .tk-n { color: #ffb86b; }
+  .tk-k { color: #ff7ab2; }
+  .tk-t { color: #5dd8ff; }
+  .tk-x { color: #c8a2ff; }
+  .tk-f { color: #ffd479; }
+  .code-status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin-top: 8px; color: var(--muted); font-size: 12px; }

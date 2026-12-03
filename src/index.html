@@ -5,45 +5,264 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ohmic</title>
 <style>
-@@include css/base.css
-@@include css/upload.css
-@@include css/projects.css
-@@include css/project-page.css
-@@include css/code.css
-@@include css/dialogs.css
-@@include css/result.css
-@@include css/canvas.css
-@@include css/card-popup.css
-@@include css/canvas-objects.css
-@@include css/notes.css
-@@include css/work.css
-@@include css/popovers.css
-@@include css/responsive.css
+@@# 모양: 위에서 아래로 이어 붙임. 순서를 바꾸면 모양이 달라질 수 있음
+@@include shared/theme.css
+@@include layout/sidebar.css
+@@include layout/topbar.css
+@@include layout/search.css
+@@include pages/projects/sort.css
+@@include pages/projects/new-button.css
+@@include layout/main.css
+@@include pages/project/work/upload/upload.css
+@@include pages/projects/list.css
+@@include pages/project/header.css
+@@include pages/projects/list-motion.css
+@@include pages/projects/new-project.css
+@@include shared/dialog/form.css
+@@include pages/project/header-buttons.css
+@@include pages/project/tabs.css
+@@include pages/project/work/upload/empty.css
+@@include shared/photo-grid.css
+@@include pages/project/code/toolbar.css
+@@include pages/project/code/templates/drop-menu.css
+@@include pages/project/code/editor/editor.css
+@@include pages/project/code/layout.css
+@@include pages/project/code/editor/marks.css
+@@include pages/project/code/autocomplete/autocomplete.css
+@@include pages/project/code/find/find.css
+@@include pages/project/code/run/run.css
+@@include pages/project/work/more-menu/items.css
+@@include pages/project/code/boards/switch.css
+@@include shared/button-off.css
+@@include pages/project/code/templates/drop-menu-scroll.css
+@@include pages/project/code/helper/panel.css
+@@include pages/project/code/pins/preview.css
+@@include pages/project/code/pins/pins.css
+@@include pages/project/code/check/check.css
+@@include pages/project/code/reference/reference.css
+@@include pages/project/info/info.css
+@@include shared/dialog/dialog.css
+@@include shared/dialog/hold-button.css
+@@include pages/project/work/screen/bar.css
+@@include pages/project/work/more-menu/menu.css
+@@include shared/copy-button.css
+@@include pages/project/work/result/result.css
+@@include pages/project/work/screen/grid.css
+@@include pages/project/work/canvas/buttons.css
+@@include pages/project/work/canvas/toolbar.css
+@@include pages/project/work/canvas/surface.css
+@@include pages/project/work/camera/bar.css
+@@include pages/project/work/card-menu/popup.css
+@@include pages/project/work/canvas/groups.css
+@@include pages/project/work/revisions/add-button.css
+@@include pages/project/work/canvas/links.css
+@@include pages/project/work/revisions/links.css
+@@include pages/project/work/canvas/close-button.css
+@@include pages/project/work/card-menu/button.css
+@@include pages/project/work/canvas/card.css
+@@include pages/project/work/notes/pin.css
+@@include pages/project/work/notes/tag.css
+@@include pages/project/work/canvas/button-layer.css
+@@include pages/project/work/screen/stage-base.css
+@@include pages/project/work/link-edit/bar.css
+@@include pages/project/work/circuit-card/card.css
+@@include pages/project/work/screen/enter.css
+@@include pages/project/work/view-settings/dialog.css
+@@include pages/project/work/screen/photo.css
+@@include pages/project/work/pin-picker/pin-picker.css
+@@include pages/project/work/screen/warn.css
+@@include shared/button.css
+@@include pages/projects/empty.css
+@@include layout/small-screen.css
+@@include pages/project/work/report/popover.css
+@@include shared/button-shape.css
+@@include shared/toast.css
+@@include pages/project/team-notice.css
+@@include pages/settings/settings.css
+@@include layout/mobile.css
 </style>
 </head>
-@@include html/body.html
+@@# 화면
+<body>
+@@include shared/effects.html
+<div class="app-shell">
+@@include layout/sidebar.html
+  <section class="workspace">
+@@include layout/topbar.html
+    <main>
+@@include pages/projects/list.html
+@@include pages/project/page.html
+@@include pages/recent/recent.html
+@@include pages/settings/settings.html
+    </main>
+  </section>
+</div>
+
+
+@@include pages/projects/new-project.html
+
+@@include shared/dialog/dialog.html
+
+@@include pages/project/work/view-settings/dialog.html
+
 <script>
-@@include js/core.js
-@@include js/upload.js
-@@include js/projects.js
-@@include js/project-page.js
-@@include js/code-editor.js
-@@include js/code-panel.js
-@@include js/code-tools.js
-@@include js/code-boards.js
-@@include js/photo.js
-@@include js/analysis-grid.js
-@@include js/analysis-digits.js
-@@include js/analysis-wires.js
-@@include js/analysis-parts.js
-@@include js/analysis-run.js
-@@include js/draw.js
-@@include js/pin-picker.js
-@@include js/result.js
-@@include js/settings.js
-@@include js/canvas.js
-@@include js/card-menu.js
-@@include js/notes.js
+@@# 동작: 위에서 아래로 이어 붙임. 앞에서 만든 것을 뒤에서 쓰므로 순서를 바꾸지 않음
+(() => {
+@@include shared/state.js
+@@include shared/boards.js
+@@include shared/hooks.js
+@@include pages/project/work/upload/source-popup.js
+@@include shared/photo-hooks.js
+@@include shared/copy-button.js
+@@include pages/project/work/link-edit/bar.js
+@@include shared/messages.js
+@@include pages/project/work/screen/enter.js
+@@include pages/project/work/circuit-card/card.js
+@@include pages/project/work/screen/reset.js
+@@include layout/sidebar.js
+@@include layout/router.js
+@@include layout/search.js
+@@include pages/projects/sort.js
+@@include shared/springs.js
+@@include pages/project/work/upload/upload.js
+  /* ---------- 새 프로젝트 만들기 ---------- */
+  // Individual / Team 선택 메뉴(Dynamic Menu) → 종류별 이름 짓기 카드 → 만든 순서대로 프로젝트에 저장.
+  (() => {
+@@include pages/projects/list.js
+@@include pages/projects/new-project.js
+@@include pages/project/state.js
+@@include shared/photo-db.js
+@@include shared/dialog/dialog.js
+@@include pages/project/tabs.js
+@@include pages/project/history/history.js
+@@include pages/project/work/photo/open.js
+@@include pages/project/work/revisions/old-photo-update.js
+@@include pages/project/work/report/store.js
+@@include pages/project/work/notes/store.js
+@@include pages/project/work/result/old-photo-result.js
+@@include pages/project/history/delete.js
+@@include pages/project/work/revisions/snapshots.js
+@@include pages/project/work/result/old-photo-list.js
+@@include pages/project/work/revisions/rows.js
+@@include pages/project/work/circuit-card/details.js
+@@include pages/project/work/revisions/chain.js
+@@include pages/project/work/revisions/draw.js
+@@include pages/project/work/revisions/add.js
+@@include pages/project/work/photo/save.js
+@@include pages/recent/recent.js
+@@include pages/settings/settings.js
+@@include pages/project/work/camera/camera.js
+@@include pages/project/work/revisions/remove.js
+@@include pages/project/info/info.js
+@@include pages/project/rename-delete.js
+@@include pages/project/code/templates/arduino.js
+@@include pages/project/code/editor/paint.js
+@@include pages/project/code/editor/save.js
+@@include pages/project/code/editor/typing.js
+@@include pages/project/code/pins/pin-list.js
+@@include pages/project/code/check/analyze.js
+@@include pages/project/code/editor/marks.js
+@@include pages/project/code/editor/history.js
+@@include pages/project/code/templates/apply.js
+@@include pages/project/code/templates/drop-menu.js
+@@include pages/project/code/reference/data.js
+@@include pages/project/code/helper/panel.js
+@@include pages/project/code/pins/pins.js
+@@include pages/project/code/pins/preview.js
+@@include pages/project/code/check/check.js
+@@include pages/project/code/reference/reference.js
+@@include pages/project/code/helper/refresh.js
+@@include pages/project/code/autocomplete/autocomplete.js
+@@include pages/project/code/editor/shortcuts.js
+@@include pages/project/code/find/find.js
+@@include pages/project/code/editor/format.js
+@@include pages/project/code/pins/insert.js
+@@include pages/project/code/run/worker.js
+@@include pages/project/code/run/convert.js
+@@include pages/project/code/run/run.js
+@@include pages/project/code/boards/python.js
+@@include pages/project/code/boards/board-code.js
+@@include pages/project/code/boards/switch.js
+@@include pages/project/code/editor/export.js
+@@include pages/project/open.js
+  })();
+
+@@include pages/projects/new-button.js
+@@include pages/project/work/upload/replace.js
+@@include pages/project/work/view-settings/remember.js
+@@include pages/project/work/photo/load.js
+@@include pages/project/work/analysis/math.js
+@@include pages/project/work/analysis/grid.js
+@@include pages/project/work/analysis/digits.js
+@@include pages/project/work/analysis/wires.js
+@@include pages/project/work/analysis/bare-wires.js
+@@include pages/project/work/analysis/legs.js
+@@include pages/project/work/analysis/resistor-legs.js
+@@include pages/project/work/analysis/led.js
+@@include pages/project/work/analysis/resistor.js
+@@include pages/project/work/analysis/analyze.js
+@@include pages/project/work/analysis/worker.js
+@@include pages/project/work/analysis/run.js
+@@include pages/project/work/result/issues.js
+@@include pages/project/work/photo/roles.js
+@@include pages/project/work/photo/draw.js
+@@include pages/project/work/photo/wire-at.js
+@@include pages/project/work/pin-picker/pin-picker.js
+@@include pages/project/work/pin-picker/open-close.js
+@@include pages/project/work/link-edit/link-edit.js
+@@include pages/project/work/photo/pointer.js
+@@include pages/project/work/result/result.js
+@@include pages/project/work/more-menu/menu.js
+@@include pages/project/work/view-settings/dialog.js
+  /* ---------- 캔버스 모드: 사진과 회로 정보를 캔버스 위 오브젝트로 (끌어서 이동 · 확대 · 선택) ---------- */
+  (() => {
+@@include pages/project/work/canvas/state.js
+@@include pages/project/work/canvas/close-buttons.js
+@@include pages/project/work/canvas/draw.js
+@@include pages/project/work/canvas/links.js
+@@include pages/project/work/canvas/loop.js
+@@include pages/project/work/canvas/fit.js
+@@include pages/project/work/canvas/enter.js
+@@include pages/project/work/canvas/exit.js
+@@include pages/project/work/canvas/toolbar.js
+@@include pages/project/work/canvas/zoom.js
+@@include pages/project/work/canvas/layout.js
+@@include pages/project/work/canvas/watch.js
+@@include pages/project/work/canvas/groups.js
+@@include pages/project/work/canvas/edit.js
+@@include pages/project/work/canvas/menu.js
+@@include pages/project/work/canvas/pointer.js
+@@include pages/project/work/canvas/keyboard.js
+  })();
+
+  /* ---------- 카드 작업 팝업 ----------
+     사진 카드(수정본 포함)나 회로 정보 카드를 우클릭하거나 키보드 메뉴 키를 누르면 그 카드의 작업 팝업이 열림 (길게 눌러 열리지는 않음).
+       일반 화면 : 수정 · AI · 다시 분석 · 인식이 틀렸어요 · 메모 달기 ── 삭제
+       캔버스    : … 메모 달기 ── 그룹화 · 사용자화... ── 삭제   (사용자화... = 예전 우클릭 배치 메뉴 항목 전부, 옆으로 펼쳐짐)
+     새 버튼의 기능은 한 단계에 하나씩 CARD_ACTIONS 에 채워 넣음 (삭제만 구현됨: CARD_ACTIONS.del). 나머지는 지금 눌러도 팝업만 닫힘.
+     캔버스의 빈 곳을 우클릭하면 예전 배치 메뉴가 그대로 열림. */
+  (() => {
+@@include pages/project/work/card-menu/items.js
+@@include pages/project/work/card-menu/reanalyze.js
+@@include pages/project/work/notes/place.js
+@@include pages/project/work/report/popover.js
+@@include pages/project/work/card-menu/popup.js
+  })();
+
+  /* ---------- 메모: 사진의 자리에서 점퍼선이 나와 아래 꼬리표로 이어짐 ----------
+     꼬리표 안에서 문제 → 시도 → 고침이 한 선으로 이어지고, 고침을 적으면 선을 따라 전기가 흐르고 불이 초록으로 켜짐.
+     못 푼 메모는 다음 사진(지금 사진)에 점선으로 이어져 나옴. 풀린 메모의 선은 가리키거나 펼쳤을 때만 보임.
+     흐린 제안(Tab으로 받기)은 시도·고침을 쓸 때만: 두 사진의 실제 변화 → 전에 내가 쓴 글 → 자주 쓰는 말 순서. 문제를 쓸 때는 나오지 않음 */
+  (() => {
+@@include pages/project/work/notes/state.js
+@@include pages/project/work/notes/position.js
+@@include pages/project/work/notes/draw.js
+@@include pages/project/work/notes/tag.js
+@@include pages/project/work/notes/suggest.js
+@@include pages/project/work/notes/write.js
+@@include pages/project/work/notes/actions.js
+  })();
+
   showPage(pageFromHash());   // 모든 준비가 끝난 뒤 첫 화면 표시
 })();
 </script>

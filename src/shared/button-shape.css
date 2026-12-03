@@ -1,0 +1,7 @@
+  /* ---------- 버튼 모양 통일: 네모 버튼은 모서리 12px ---------- */
+  button.ghost, button.tb-btn, .new-project, .command-trigger, .sort-trigger, .back-link { border-radius: 12px; }
+  .code-actions .cp-btn { border: 1px solid var(--line); background: none; font-size: 14px; }
+  .code-actions .cp-btn:hover { border-color: var(--accent); background: none; }
+  .pk-seg.bd-seg button, .pk-seg.bd-seg .pk-hl { height: 28px; } .bd-seg { height: 36px; box-sizing: border-box; border-radius: 12px; } .bd-seg .pk-hl { border-radius: 9px; }
+  .command-row small { color: var(--muted); font-size: 11px; }
+  .cp-sub .cp-item { min-height: 34px; height: 34px; }

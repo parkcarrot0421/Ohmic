@@ -1,0 +1,4 @@
+  .workspace { flex: 1; min-width: 0; height: 100dvh; overflow-y: auto; }   /* 오른쪽 내용 영역만 스크롤 (끝에서 출렁이는 것도 이 안에서만) */
+  .topbar { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-bottom: 1px solid var(--line); background: var(--bg); }
+  .topbar h1 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0 16px 0 0; font-size: 25px; letter-spacing: -.04em; font-weight: 800; }
+  .topbar-actions { display: flex; align-items: center; gap: 10px; }

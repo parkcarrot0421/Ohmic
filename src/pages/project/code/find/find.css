@@ -1,0 +1,8 @@
+  .code-find { position: absolute; z-index: 7; top: 10px; right: 18px; display: flex; align-items: center; gap: 6px; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); box-shadow: 0 14px 30px rgba(0,0,0,.3); animation: fdIn .4s cubic-bezier(.2,.85,.25,1) both; }
+  .code-find[hidden] { display: none; }
+  @keyframes fdIn { from { opacity: 0; transform: translateY(-10px) scale(.96); } to { opacity: 1; transform: none; } }
+  .code-find input { width: 96px; height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; font-size: 12px; outline: 0; }
+  .code-find input:focus { border-color: var(--accent); }
+  .code-find button { min-width: 28px; height: 28px; padding: 0 8px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .code-find button:hover { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+  #fdCount { min-width: 36px; color: var(--muted); font-size: 11px; text-align: center; }

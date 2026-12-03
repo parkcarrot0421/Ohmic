@@ -1,0 +1,11 @@
+  /* 사진에 붙인 메모 표시 (커서와 같은 모양) */
+  .notes { position: absolute; inset: 8px; z-index: 2; pointer-events: none; }
+  .note-pin { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; pointer-events: auto; transition: scale .18s cubic-bezier(.2,.85,.25,1), opacity .18s ease; }
+  .note-pin svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--c, #202522); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+  .note-pin rect { fill: #fff; } .note-pin.carry rect { stroke-dasharray: 2.6 3; } .note-pin.ok { opacity: .75; } .note-pin.hv { opacity: 1; scale: 1.15; }
+  .note-pin:hover { scale: 1.15; } .note-pin:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+  .note-pin.in { animation: notePop .4s cubic-bezier(.2,1.5,.4,1); } @keyframes notePop { from { transform: scale(.3); opacity: 0; } }
+  .note-pin.moving { opacity: .35; }
+  body.noting .note-pin, .work-main.linking .note-pin { pointer-events: none; }
+  .work-area.canvas .note-pin { scale: min(var(--iz, 1), 2.2); } .work-area.canvas .note-pin:hover { scale: calc(min(var(--iz, 1), 2.2) * 1.15); }
+  .card-pop.note-menu { width: 180px; } .note-menu .cp-item[hidden] { display: none; }

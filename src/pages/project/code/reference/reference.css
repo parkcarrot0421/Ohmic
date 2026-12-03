@@ -1,0 +1,16 @@
+  .cx-pts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .cx-pts.wide { grid-template-columns: repeat(4, 1fr); }
+  .cx-pt { height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--muted); font: 600 11px ui-monospace, Menlo, monospace; cursor: pointer; animation: wkIn .55s cubic-bezier(.2,.85,.25,1) both; animation-delay: calc(var(--i, 0) * 18ms); transition: border-color .16s ease, color .16s ease; }
+  .cx-pt:hover { border-color: var(--ink); color: var(--ink); }
+  .cx-pt.photo { color: var(--ink); border-color: color-mix(in srgb, var(--ink) 40%, transparent); }
+  .cx-pt.used { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .cx-sns { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+  .cx-sn { height: 26px; padding: 0 10px; border: 1px solid var(--line); border-radius: 13px; background: none; color: var(--ink); font: 600 11.5px ui-monospace, Menlo, monospace; cursor: pointer; animation: wkIn .55s cubic-bezier(.2,.85,.25,1) both; animation-delay: calc(var(--i, 0) * 25ms); transition: background .16s ease; }
+  .cx-sn:hover { background: var(--accent-soft); }
+  .cx-q { width: 100%; height: 34px; margin: 12px 0 8px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; outline: 0; }
+  .cx-q:focus { border-color: var(--accent); }
+  .cx-fn { display: flex; flex-direction: column; gap: 1px; width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: border-color .16s ease; }
+  .cx-fn:hover { border-color: var(--ink); }
+  .cx-fn b { font: 600 12px ui-monospace, Menlo, monospace; }
+  .cx-fn small { color: var(--muted); font-size: 11px; }
+  @media (prefers-reduced-motion: reduce) { .cx-row, .cx-issues li, .cx-fns li, .cx-ok, .cx-pt, .cx-sn, .cx-log, .code-find { animation: none; } }

@@ -1,0 +1,4 @@
+  .bd-seg { display: inline-flex; flex: none; white-space: nowrap; padding: 3px; border-radius: 14px; box-shadow: none; }
+  .pk-seg.bd-seg button { flex: none; height: 28px; padding: 0 14px; font-size: 12px; white-space: nowrap; }
+  .pk-seg.bd-seg .pk-hl { top: 3px; height: 28px; }
+  .bd-seg[hidden] { display: none; }

@@ -1,0 +1,31 @@
+  :root {
+    --bg: #ffffff;
+    --panel: #f7f8f6;
+    --ink: #202522;
+    --muted: #7a817d;
+    --line: #e4e8e5;
+    --accent: #e5322d;
+    --accent-soft: #fff0ef;
+    --sidebar: #fbfcfb;
+    --board: #14201b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #19211d;
+      --panel: #101613;
+      --ink: #e8efea;
+      --muted: #94a39a;
+      --line: #2c3832;
+      --sidebar: #151c18;
+      --accent-soft: #3a1d1c;
+      --board: #0b100d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    line-height: 1.55; min-height: 100vh;
+  }
+  html { overflow: hidden; overscroll-behavior: none; }   /* 창 전체는 스크롤·바운스하지 않음 */
+  .app-shell { display: flex; height: 100dvh; overflow: hidden; }

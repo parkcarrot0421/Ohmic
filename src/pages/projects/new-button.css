@@ -1,0 +1,2 @@
+  .new-project { height: 38px; padding: 0 15px; border: 0; border-radius: 8px; background: var(--accent); color: white; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .new-project:hover { filter: brightness(.94); }

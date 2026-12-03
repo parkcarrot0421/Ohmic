@@ -1,0 +1,7 @@
+  .pj-dialog { width: min(380px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 22px; background: var(--bg); color: var(--ink); box-shadow: 0 28px 70px rgba(14,20,16,.28); }
+  .pj-dialog::backdrop { background: rgba(14,20,16,.45); }
+  .pj-dialog form { padding: 22px; }
+  .pj-dialog h3 { margin: 0; font-size: 18px; letter-spacing: -.03em; }
+  .pj-dialog p { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .pj-dialog p[hidden], .pj-dialog .pm-field[hidden] { display: none; }
+  .pm-create.danger { background: #c9241f; }

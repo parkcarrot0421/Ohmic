@@ -1,0 +1,14 @@
+  .code-gutter { position: relative; }
+  #codeMarks { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; }
+  .gm { position: absolute; left: 7px; width: 8px; height: 8px; border-radius: 50%; }
+  .gm.err { background: #ff5a5f; } .gm.warn { background: #ffb000; } .gm.info { background: #6e8cff; }
+  .code-mk, .code-mirror { position: absolute; inset: 0; margin: 0; font: 13px/21px ui-monospace, "SF Mono", Menlo, Consolas, monospace; tab-size: 2; -moz-tab-size: 2; }
+  .code-mk { overflow: hidden; pointer-events: none; }
+  .code-mk code { display: block; min-width: 100%; padding: 14px 16px; color: transparent; font: inherit; white-space: pre; will-change: transform; }
+  .code-mk mark { color: transparent; border-radius: 3px; }
+  .mk-br { background: rgba(255,255,255,.2); box-shadow: 0 0 0 1px rgba(255,255,255,.38); }
+  .mk-find { background: rgba(255,196,0,.32); }
+  .mk-cur { background: rgba(255,196,0,.7); }
+  .mk-flash { background: rgba(110,160,255,.42); animation: mkFade 1.3s ease both; }
+  @keyframes mkFade { 0% { opacity: 0; } 14% { opacity: 1; } 100% { opacity: 0; } }
+  .code-mirror { visibility: hidden; overflow: hidden; padding: 14px 16px; white-space: pre; pointer-events: none; }

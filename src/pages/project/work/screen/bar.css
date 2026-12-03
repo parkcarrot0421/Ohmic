@@ -1,0 +1,8 @@
+  #file { display: none; }
+  .work-area[hidden] { display: none; }
+  .bar { position: relative; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; }
+  .count { color: var(--muted); font-size: 15px; }
+  .count strong { margin: 0 1px; color: var(--accent); font-size: 22px; font-variant-numeric: tabular-nums; }
+  .tb-actions { display: flex; align-items: center; gap: 8px; }
+  button.tb-btn { height: 36px; padding: 0 15px; border-radius: 18px; font-size: 13px; font-weight: 600; }
+  button.ghost[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }

@@ -1,0 +1,55 @@
+    /* --- 패널 아래 툴바 (Morph Tooltip): 도구 사이를 늘어나며 이동하는 하나의 툴팁 --- */
+    const tb = $('cvTools'), tip = $('cvTip'), tail = $('cvTail'), thl = $('cvHl'), tbtn = [...tb.querySelectorAll('.cvtool')], labs = [...tip.querySelectorAll('.lab')].map(el => ({ el, o: S(0, 420, 32), dir: 0, w: 96 }));
+    const BW = 52, PAD = 6, LEAD = [620, 36], TRAIL = [190, 19], cxp = i => PAD + i * (BW + 4) + BW / 2;
+    const TL = S(0, ...LEAD), TR = S(0, ...LEAD), TX = S(0, 300, 22), HL = S(0, ...LEAD), HR = S(0, ...LEAD), TA = S(0, 420, 24), icp = tbtn.map(() => S(.2, 520, 16));
+    let tool = 'select', cur = -1, hideT = 0, traf = 0, tlast = 0;
+    const tsp = () => [TL, TR, TX, HL, HR, TA, ...labs.map(l => l.o), ...icp];
+    function placeTools() {                                 // 캔버스 아래 가운데에 고정 (오브젝트를 따라다니지 않음)
+      const a = clamp(showT.x, 0, 1), r = grid.getBoundingClientRect(), lift = clamp(r.bottom - viewH(), 0, Math.max(0, r.height - 90));   // 캔버스 아래쪽이 화면 밖이면 보이는 곳까지 올림
+      tb.style.translate = `0 ${((1 - a) * 16 - lift).toFixed(2)}px`; tb.style.scale = (.9 + .1 * a).toFixed(4); tb.style.opacity = a.toFixed(3);
+    }
+    function trender() {
+      const a = clamp(TA.x, 0, 1.15), op = clamp(TA.x, 0, 1), l0 = Math.min(TL.x, TR.x - 30), w = TR.x - l0;
+      tip.style.width = w.toFixed(2) + 'px'; tip.style.opacity = op.toFixed(3);
+      tip.style.transform = `translate(${l0.toFixed(2)}px,${((1 - a) * 6).toFixed(2)}px) scale(${(.72 + .28 * a).toFixed(4)})`;
+      const tx = clamp(TX.x, l0 + 12, l0 + w - 12);
+      tail.style.opacity = op.toFixed(3); tail.style.transform = `translate(${(tx - 6).toFixed(2)}px,${((1 - a) * 8).toFixed(2)}px) rotate(45deg) scale(${a.toFixed(3)})`;
+      thl.style.opacity = op.toFixed(3);
+      const hx = clamp(Math.min(HL.x, HR.x - 20), PAD, 288 - PAD - 20), hr = clamp(HR.x, hx + 20, 288 - PAD);
+      thl.style.width = (hr - hx).toFixed(2) + 'px'; thl.style.transform = `translateX(${hx.toFixed(2)}px)`;
+      labs.forEach(lb => { const o = clamp(lb.o.x, 0, 1); lb.el.style.opacity = o.toFixed(3); lb.el.style.transform = `translateX(calc(-50% + ${(lb.dir * (1 - o) * 14).toFixed(2)}px))`; lb.el.style.filter = o > .02 && o < .98 ? `blur(${((1 - o) * 3).toFixed(2)}px)` : 'none'; });
+      tbtn.forEach((b, i) => { b.firstElementChild.style.transform = `scale(${icp[i].x.toFixed(4)})`; });
+    }
+    function ttick(now) {
+      const dt = Math.min((now - tlast) / 1000, 1 / 30); tlast = now;
+      if (reduceMotion) tsp().forEach(sp => { sp.x = sp.t; sp.v = 0; }); else for (let n = 0; n < 4; n++) tsp().forEach(sp => step(sp, dt / 4));
+      trender();
+      traf = (cur > -1 || !tsp().every(sp => Math.abs(sp.x - sp.t) < .01 && Math.abs(sp.v) < .05)) ? requestAnimationFrame(ttick) : 0;
+    }
+    const twake = () => { if (!traf) { tlast = performance.now(); traf = requestAnimationFrame(ttick); } };
+    const place = (i, now) => { const c = cxp(i), half = labs[i].w / 2; [[TL, c - half], [TR, c + half], [TX, c], [HL, c - BW / 2], [HR, c + BW / 2]].forEach(([sp, v]) => { sp.t = v; if (now) { sp.x = v; sp.v = 0; } }); };
+    function point(i) {
+      clearTimeout(hideT); labs.forEach(l => { l.w = l.el.offsetWidth || l.w; });
+      if (i === cur) { TA.t = 1; twake(); return; }
+      const dir = cur < 0 ? 0 : Math.sign(i - cur);
+      if (TA.x < .3) { place(i, true); labs.forEach((l, k) => { l.o.x = l.o.t = k === i ? 1 : 0; l.o.v = 0; l.dir = 0; }); }
+      else {
+        const right = dir >= 0;
+        [TR, HR].forEach(sp => { sp.k = (right ? LEAD : TRAIL)[0]; sp.c = (right ? LEAD : TRAIL)[1]; }); [TL, HL].forEach(sp => { sp.k = (right ? TRAIL : LEAD)[0]; sp.c = (right ? TRAIL : LEAD)[1]; });
+        place(i, false); labs.forEach((l, k) => { if (k === i) { l.dir = dir; l.o.t = 1; } else if (l.o.t === 1) { l.dir = -dir; l.o.t = 0; } });
+      }
+      cur = i; TA.t = 1; twake();
+    }
+    const leave = () => { clearTimeout(hideT); hideT = setTimeout(() => { TA.t = 0; cur = -1; twake(); }, 140); };
+    function tooltipOff() { clearTimeout(hideT); cur = -1; TA.x = TA.t = 0; labs.forEach(l => { l.o.x = l.o.t = 0; }); trender(); }
+    function syncTools() { tbtn.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === (b.dataset.tool === 'grid' ? (gridOn ? 'grid' : '') : tool)))); }
+    function setTool(t) {
+      if (t === 'fit') { fitAll(); const b = tbtn[3].firstElementChild; icp[3].x = .7; twake(); return; }
+      if (t === 'grid') { gridOn = !gridOn; workArea.classList.toggle('nogrid', !gridOn); syncTools(); icp[4].x = .7; twake(); return; }
+      tool = t; grid.style.cursor = t === 'hand' ? 'grab' : t === 'zoom' ? 'zoom-in' : ''; syncTools(); const i = ['select', 'hand', 'zoom'].indexOf(t); if (i > -1) { icp[i].x = .7; twake(); }
+    }
+    tbtn.forEach((b, i) => {
+      b.addEventListener('pointerenter', () => point(i)); b.addEventListener('focus', () => point(i)); b.addEventListener('blur', leave);
+      b.addEventListener('click', () => setTool(b.dataset.tool));
+    });
+    $('cvBar').addEventListener('pointerleave', leave);

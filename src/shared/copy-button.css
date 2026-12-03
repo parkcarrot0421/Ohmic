@@ -1,0 +1,12 @@
+  .cp-btn { display: flex; align-items: center; flex: none; gap: 6px; height: 36px; padding: 0 12px 0 10px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font: inherit; font-size: 13px; font-weight: 500; overflow: hidden; cursor: pointer; transition: background .16s ease; }
+  .cp-btn:hover { background: color-mix(in srgb, var(--ink) 13%, transparent); }
+  .cp-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .cp-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .cp-ic { position: relative; width: 18px; height: 18px; flex: none; }
+  .cp-ic svg { position: absolute; inset: 0; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; will-change: transform, opacity; }
+  .cp-i-ok { color: #1f9d55; stroke-width: 2.4; opacity: 0; }
+  .cp-roll { position: relative; display: block; height: 18px; overflow: hidden; }
+  .cp-w { display: flex; flex-direction: column; align-items: center; will-change: transform; }
+  .cp-w b { display: block; height: 18px; font-weight: 500; line-height: 18px; white-space: nowrap; }
+  .cp-w b:nth-child(2) { color: #1f9d55; }
+  .cp-w b:nth-child(3) { color: #c9241f; }

@@ -1,0 +1,2 @@
+  .toast { border: 1px solid color-mix(in srgb, var(--bg) 30%, transparent); animation: toastIn .3s cubic-bezier(.2,.85,.25,1) both; text-align: center; }
+  @keyframes toastIn { from { opacity: 0; translate: 0 10px; } }

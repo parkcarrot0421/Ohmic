@@ -1,0 +1,7 @@
+  .mm-row { display: flex; align-items: center; gap: 10px; padding-left: 8px; }
+  .mm-item { display: block; width: 100%; height: 38px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .16s ease; }
+  .mm-item:hover { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+  .mm-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.tb-btn.more-trigger { display: inline-grid; place-items: center; padding: 0; }
+  .tb-btn.more-trigger svg { display: block; width: 18px; height: 18px; fill: currentColor; stroke: none; }
+  .cm-btn.more-trigger svg, .cm-btn.more-trigger[aria-expanded="true"] svg { transform: none; }

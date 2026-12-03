@@ -1,0 +1,11 @@
+  .sd { width: 150px; height: 52px; padding: 0; border: 1px solid var(--line); border-radius: 26px; background: var(--bg); color: var(--ink); overflow: hidden; box-shadow: 0 28px 70px rgba(14,20,16,.28); }
+  .sd::backdrop { background: rgba(14,20,16,.45); transition: opacity .3s ease; animation: sdBd .3s ease; }
+  .sd.closing::backdrop { opacity: 0; }
+  @keyframes sdBd { from { opacity: 0; } to { opacity: 1; } }
+  .sd-head { position: absolute; left: 0; top: 0; right: 0; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px 0 20px; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+  .sd-title { font-size: 15px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+  .sd-body { position: absolute; left: 0; top: 52px; padding: 6px 24px 22px; }
+  .sd-row { opacity: 0; will-change: transform, opacity; }
+  .sd-row + .sd-row { margin-top: 16px; }
+  .sd-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; cursor: pointer; }
+  .sd-switch input { width: 18px; height: 18px; accent-color: var(--accent); }

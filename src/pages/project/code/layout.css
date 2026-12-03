@@ -1,0 +1,5 @@
+  /* 코드 도우미 */
+  .code-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+  @media (max-width: 980px) { .code-layout { grid-template-columns: minmax(0, 1fr); } }
+  .code-main { min-width: 0; }
+  .code-box { position: relative; }

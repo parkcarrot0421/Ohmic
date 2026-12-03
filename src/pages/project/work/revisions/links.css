@@ -1,0 +1,14 @@
+  .pair-link { display: none; position: relative; justify-content: center; align-items: center; width: 2px; height: 120px; margin: 0 auto; }   /* 캔버스의 연결선과 같은 모양: 말풍선 아래에서 다음 사진까지 이어진 점선 한 줄, 칩은 가운데 */
+  .pair-link::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, var(--accent) 0 7px, transparent 7px 13px); }
+  .pair-link.b { margin-bottom: -20px; }   /* 줄 사이 간격(20px)만큼 당겨 선 끝이 다음 사진에 닿게 */
+  .pair-link.t { margin-top: -20px; }
+  .pair-link span { position: relative; padding: 4px 12px; border-radius: 14px; background: var(--accent-soft); color: var(--accent); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .card-tail { position: absolute; left: 0; top: 0; width: 1.2px; opacity: .55; background: repeating-linear-gradient(to bottom, var(--accent) 0 7px, transparent 7px 13px); pointer-events: none; }   /* 카드 사이 연한 점선 (캔버스와 같은 모양) */
+  .work-area.canvas .card-tail { display: none; }
+  .work-grid { position: relative; }
+  @media (max-width: 980px) { .pair-link.b, .pair-link.t { height: 64px; margin: 0 auto; } }   /* 좁은 화면: 바로 아래가 자기 카드라서 짧은 선 + 칩만 */
+  .pair-link span:empty { display: none; }
+  .work-main.snap.before .pair-link.b, .work-main.snap.after .pair-link.t { display: flex; }   /* 지금 사진 쪽으로 이어지는 변화 표시 */
+  .snap[hidden] { display: none !important; }
+  .snap.in { animation: snapIn .6s cubic-bezier(.2,.85,.25,1) both; }
+  @keyframes snapIn { from { opacity: 0; transform: translateY(-10px) scale(.985); } to { opacity: 1; transform: none; } }

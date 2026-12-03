@@ -1,0 +1,4 @@
+  /* 수정본 줄의 행 위치는 JS가 사진마다 grid-row 로 지정 (원본 → 수정본 순서로 아래로 쌓임) */
+  @media (prefers-reduced-motion: reduce) { .snap.in { animation: none; } }
+  .work-main .msg { text-align: center; }
+  .stage { position: relative; }

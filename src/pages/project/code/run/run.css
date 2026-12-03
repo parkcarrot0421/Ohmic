@@ -1,0 +1,6 @@
+  .run-btn { display: inline-flex; align-items: center; gap: 6px; }
+  .run-btn svg { width: 13px; height: 13px; fill: currentColor; }
+  .run-btn .run-stop { display: none; }
+  .run-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .run-btn[aria-pressed="true"] .run-play { display: none; }
+  .run-btn[aria-pressed="true"] .run-stop { display: block; }

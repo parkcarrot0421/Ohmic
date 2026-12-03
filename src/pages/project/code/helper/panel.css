@@ -1,0 +1,7 @@
+  .cx { position: sticky; top: 16px; padding: 8px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); font-size: 13px; }
+  .cx-seg { box-shadow: none; }
+  .cx-pane { padding: 12px 4px 4px; }
+  .cx-pane[hidden] { display: none; }
+  .cx-badge { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #ff5a5f; color: #fff; font-size: 10px; font-style: normal; font-weight: 700; line-height: 16px; vertical-align: 1px; }
+  .cx-badge[hidden] { display: none; }
+  .cx-badge.warn { background: #ffb000; color: #2a2100; }

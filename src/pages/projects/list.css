@@ -1,0 +1,14 @@
+  /* 프로젝트 목록 */
+  .project-list { padding: 28px 0 0; }
+  .project-list.empty { display: none; }
+  .empty-state.has-projects { display: none; }
+  .project-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .project-card { display: flex; color: inherit; text-decoration: none; transition: border-color .18s ease, transform .22s cubic-bezier(.2,.85,.25,1), box-shadow .22s ease; flex-direction: column; gap: 6px; min-height: 140px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+  .pc-top { display: flex; align-items: center; justify-content: space-between; }
+  .pc-no { color: var(--muted); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pc-kind { padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--muted); font-size: 12px; font-weight: 600; }
+  .project-card b { margin-top: auto; font-size: 17px; letter-spacing: -.02em; overflow-wrap: anywhere; }
+  .project-card small { color: var(--muted); font-size: 12px; }
+  .project-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 12px 28px rgba(38,46,40,.08); }
+  .project-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .project-card.new { animation: pcPop .6s cubic-bezier(.2,.9,.25,1.3) both; }
