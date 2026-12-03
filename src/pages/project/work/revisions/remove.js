@@ -1,14 +1,11 @@
 part(() => {
-    /* 카드 팝업 '삭제': 고른 사진(들)을 지우고 앞뒤 사진을 이어 붙임. 지운 카드는 흐려지며 사라지고 아래 카드들이 부드럽게 올라옴 */
-    removeRevs = async ids => {
+    /* 카드 팝업 '삭제': 묻지 않고 고른 사진(들)을 바로 지우고 앞뒤 사진을 이어 붙임. 지운 카드는 흐려지며 사라지고 아래 카드들이 부드럽게 올라옴 */
+    let removing = false;                                  // 지우는 동안 한 번 더 눌려도 겹치지 않게
+    removeRevs = async ids => { if (removing) return; removing = true; try { await removeNow(ids); } finally { removing = false; } };
+    async function removeNow(ids) {
       const cur = currentRec; if (!currentId || !cur) return;
       ids = [...new Set((ids || []).filter(Boolean))]; if (!ids.length) return;
       const order = chainNow ? chainNow.groups.map(g => g.rid) : [cur.id], liveGone = ids.includes(cur.id);
-      const rest = order.filter(id => !ids.includes(id));
-      const ok = await ask({
-        title: ids.length > 1 ? `선택한 ${ids.length}개 사진을 삭제할까요?` : '이 사진을 삭제할까요?',
-        desc: (rest.length && order.length > 1 ? '앞뒤 사진은 순서대로 이어져요. ' : '') + '분석 결과와 선택 내용도 함께 삭제되고 되돌릴 수 없어요.', ok: '길게 눌러 삭제', danger: true, hold: true });
-      if (!ok || currentRec !== cur) return;
       const inCv = workArea.classList.contains('canvas'), still = id => !ids.includes(id);
       const fade = ids.filter(id => id !== cur.id).map(id => items.get(id)).filter(Boolean).flatMap(it => [it.main, it.panel]);
       const before = new Map();                              // 남는 카드들의 지금 세로 위치 (사라진 만큼 올라오는 움직임용. 캔버스는 스프링이 알아서 움직임)
@@ -29,6 +26,6 @@ part(() => {
         }));
       }
       touch(); renderHistory();
-    };
+    }
 
 });

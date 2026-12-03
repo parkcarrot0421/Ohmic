@@ -2,11 +2,11 @@ part(() => {
     /* 확인 / 이름 입력 대화상자 */
     const dlg = $('pjDialog'), dlgForm = $('dlgForm'), dlgInput = $('dlgInput'), dlgOk = $('dlgOk');
     // Hold Button: 누르고 있으면 왼쪽부터 차오르고(글자는 채워진 만큼만 반전), 중간에 놓으면 스프링으로 되돌아가며 흔들림,
-    // 끝까지 누르면 초록 동그라미로 줄어들며 체크가 그려진 뒤 onDone 실행
-    function armHold(btn, onDone, signal) {
-      const fill = btn.querySelector('.hl-fill'), top = btn.querySelector('.hl-top'), HOLD = 1.2, DOT = 44;
+    // 끝까지 누르면 글자가 위로 날아가고, 버튼이 취소 자리까지 넓어지며 '✓ 삭제했어요' 로 바뀜 (Springy Input 의 완료 모습, https://designbookmark.com/motion/springy-input 참고). onDone 은 바로, onEnd 는 그 모습을 보여준 뒤
+    function armHold(btn, onDone, onEnd, signal) {
+      const fill = btn.querySelector('.hl-fill'), top = btn.querySelector('.hl-top'), HOLD = 1.2;
       const p = S(0, 260, 14), W = S(0, 320, 20), sc = S(1, 520, 20), shake = S(0, 700, 9);
-      let mode = 'idle', holding = false, raf = 0, last = 0, FULL = 0, doneT = 0, alive = true;
+      let mode = 'idle', holding = false, raf = 0, last = 0, FULL = 0, ROW = 0, doneT = 0, alive = true;
       const settled = () => [p, W, sc, shake].every(sp => Math.abs(sp.x - sp.t) < .002 && Math.abs(sp.v) < .02);
       function frame(dt) {
         if (holding) { p.x = Math.min(1, p.x + dt / HOLD); p.v = 0; p.t = p.x; if (p.x >= 1) complete(); }
@@ -14,9 +14,9 @@ part(() => {
         step(W, dt); step(sc, dt); step(shake, dt);
       }
       function render() {
-        const w = W.x, fw = Math.max(0, p.x) * w, k = clamp((FULL - w) / Math.max(1, FULL - DOT), 0, 1);
+        const w = W.x, fw = Math.max(0, p.x) * w;
         btn.style.width = w.toFixed(2) + 'px';
-        btn.style.borderRadius = (12 + 10 * k).toFixed(2) + 'px';
+        btn.style.marginLeft = (FULL - w).toFixed(2) + 'px';   // 오른쪽 끝은 그대로, 왼쪽(취소 자리)으로만 넓어짐
         btn.style.transform = `translateX(${shake.x.toFixed(2)}px) scale(${sc.x.toFixed(4)})`;
         fill.style.width = fw.toFixed(2) + 'px';
         top.style.clipPath = `inset(0 ${Math.max(0, w - fw).toFixed(2)}px 0 0)`;
@@ -31,7 +31,7 @@ part(() => {
       const wake = () => { if (!raf && alive) { last = performance.now(); raf = requestAnimationFrame(tick); } };
       function start() {
         if (mode !== 'idle') return;
-        FULL = btn.offsetWidth; W.x = W.t = FULL; W.v = 0;
+        FULL = btn.offsetWidth; ROW = btn.parentElement.clientWidth; W.x = W.t = FULL; W.v = 0;
         btn.style.flex = 'none';
         holding = true; mode = 'holding'; sc.t = .96; wake();
       }
@@ -43,10 +43,10 @@ part(() => {
       }
       function complete() {
         holding = false; mode = 'done';
-        btn.classList.add('done'); btn.setAttribute('aria-label', '삭제됨');
-        tune(W, 320, 20); W.t = DOT; sc.t = 1; sc.v += 2.5;
+        btn.classList.add('done'); btn.setAttribute('aria-label', '삭제했어요');
+        tune(W, 300, 24); W.t = ROW; sc.t = 1; sc.v += 1;
         $('dlgCancel').classList.add('fade');
-        doneT = setTimeout(onDone, 800);
+        onDone(); doneT = setTimeout(onEnd, reduceMotion ? 700 : 1100);
         wake();
       }
       const opt = { signal };
@@ -74,8 +74,8 @@ part(() => {
         let holdOff = null, holdCtl = null;
         if (hold) {                                          // 길게 눌러야 확인되는 버튼
           holdCtl = new AbortController(); dlgOk.type = 'button'; dlgOk.classList.add('hold'); dlgOk.setAttribute('aria-label', ok + ' (길게 누르기)');
-          dlgOk.innerHTML = `<span class="hl-label">${TRASH}${esc(ok)}</span><span class="hl-fill"></span><span class="hl-label hl-top" aria-hidden="true">${TRASH}${esc(ok)}</span><svg class="hl-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
-          holdOff = armHold(dlgOk, () => { result = true; dlg.close(); }, holdCtl.signal);
+          dlgOk.innerHTML = `<span class="hl-label">${TRASH}${esc(ok)}</span><span class="hl-fill"></span><span class="hl-label hl-top" aria-hidden="true">${TRASH}${esc(ok)}</span><span class="hl-done" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>삭제했어요</span>`;
+          holdOff = armHold(dlgOk, () => { result = true; }, () => dlg.close(), holdCtl.signal);
         }
         dlgForm.onsubmit = e => { e.preventDefault(); if (value === null) result = true; else { result = dlgInput.value.trim(); if (!result) return; } dlg.close(); };
         dlgInput.oninput = () => { dlgOk.disabled = !dlgInput.value.trim(); };
