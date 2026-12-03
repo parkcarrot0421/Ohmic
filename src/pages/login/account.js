@@ -6,6 +6,7 @@ part(() => {
   const getUsers = () => { try { const a = JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); return Array.isArray(a) ? a.filter(u => u && u.uid && u.id && u.hash) : []; } catch { return []; } };
   const setUsers = a => localStorage.setItem(USERS_KEY, JSON.stringify(a));
   const account = (() => { try { const s = localStorage.getItem(SESSION_KEY); return s && getUsers().find(u => u.uid === s) || null; } catch { return null; } })();
+  if (account) $('brandUser').textContent = $('brandUser').title = account.id;   // 사이드바 로고 옆 이름
   const BENCH = location.search === '?bench';              // tests/bench.html: 계정 없이 사진 분석만 (프로젝트는 보이지 않음)
   const uidOf = () => (account ? account.uid : null);
   const cleanId = v => v.normalize('NFC').trim(), sameId = (a, b) => a.toLowerCase() === b.toLowerCase();
