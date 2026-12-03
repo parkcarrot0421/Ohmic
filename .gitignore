@@ -1,0 +1,4 @@
+.DS_Store
+.omc/
+# 위치 정보(GPS)가 들어 있을 수 있는 사진: 정리하기 전까지 올리지 않음
+tests/images/

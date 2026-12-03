@@ -1,0 +1,17 @@
+{
+  "note": "구멍 인식 테스트 세트. wires = 사진 속 실제 '바깥에서 오는 점퍼선' 수. total 은 830핀 보드 기준.",
+  "cases": [
+    { "file": "full_a.jpg",            "desc": "빈 보드, 화면 가득",           "total": 830, "wires": 0 },
+    { "file": "full_b.jpg",            "desc": "빈 보드, 고해상도",            "total": 830, "wires": 0 },
+    { "file": "user_wires.jpg",        "desc": "점퍼선 3개, 보드가 작게, 반사", "total": 830, "wires": 3 },
+    { "file": "user_wires_rot180.jpg", "desc": "위 사진 180도 회전",           "total": 830, "wires": 3 },
+    { "file": "small_in_frame.jpg",    "desc": "보드가 화면 45% 크기",         "total": 830, "wires": 0 },
+    { "file": "glare_right.jpg",       "desc": "오른쪽 강한 빛 반사",          "total": 830, "wires": 0 },
+    { "file": "black_wire.jpg",        "desc": "검은 선+검은 커넥터 1개",      "total": 830, "wires": 1 },
+    { "file": "led_top.jpg",           "desc": "LED C8-C10, 위에서",            "total": 830, "wires": 0, "led": [[8,9],[10,9]] },
+    { "file": "led_tilt.jpg",          "desc": "LED C8-C10, 비스듬히",          "total": 830, "wires": 0, "led": [[8,9],[10,9]] },
+    { "file": "led_wire.jpg",          "desc": "LED C6-C8 + 검은 선 E6",        "total": 830, "wires": 1, "led": [[6,9],[8,9]] },
+    { "file": "led_resistor.jpg",      "desc": "LED + 저항 A8-(8,13)",          "total": 830, "wires": 1, "led": [[6,9],[8,9]], "resistor": [[8,11],[8,13]] },
+    { "file": "led_resistor_gnd.jpg",  "desc": "LED + 저항 + 선 2개",           "total": 830, "wires": 2, "led": [[6,9],[8,9]], "resistor": [[8,11],[8,13]] }
+  ]
+}

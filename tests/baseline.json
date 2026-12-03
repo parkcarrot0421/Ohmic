@@ -1,0 +1,126 @@
+{
+ "note": "tests/bench.html 결과 기록. total=격자 구멍 수, detected=사진에서 직접 본 구멍, inferred=격자로 추측해 채운 구멍, wires=바깥 점퍼선 수(정답은 cases.json)",
+ "before_2026-12-02": {
+  "full_a.jpg": {
+   "total": 830,
+   "detected": 821,
+   "inferred": 9,
+   "wires": 0
+  },
+  "full_b.jpg": {
+   "total": 830,
+   "detected": 821,
+   "inferred": 9,
+   "wires": 0
+  },
+  "user_wires.jpg": {
+   "total": 830,
+   "detected": 752,
+   "inferred": 78,
+   "wires": 5
+  },
+  "user_wires_rot180.jpg": {
+   "total": 515,
+   "detected": 515,
+   "inferred": 0,
+   "wires": 1,
+   "note": "격자가 일부만 맞음"
+  },
+  "small_in_frame.jpg": {
+   "total": 830,
+   "detected": 566,
+   "inferred": 264,
+   "wires": 4
+  },
+  "glare_right.jpg": {
+   "total": 830,
+   "detected": 809,
+   "inferred": 21,
+   "wires": 0
+  }
+ },
+ "after_2026-12-02": {
+  "full_a.jpg": {
+   "total": 830,
+   "detected": 830,
+   "inferred": 0,
+   "wires": 0
+  },
+  "full_b.jpg": {
+   "total": 830,
+   "detected": 830,
+   "inferred": 0,
+   "wires": 0
+  },
+  "user_wires.jpg": {
+   "total": 830,
+   "detected": 815,
+   "inferred": 15,
+   "wires": 5,
+   "note": "남은 15개는 커넥터에 실제로 가려진 구멍"
+  },
+  "user_wires_rot180.jpg": {
+   "total": 830,
+   "detected": 815,
+   "inferred": 15,
+   "wires": 5
+  },
+  "small_in_frame.jpg": {
+   "total": 830,
+   "detected": 830,
+   "inferred": 0,
+   "wires": 4,
+   "note": "빈 보드인데 점퍼선 4개로 오인 → 다음 단계(점퍼선 판정)"
+  },
+  "glare_right.jpg": {
+   "total": 830,
+   "detected": 830,
+   "inferred": 0,
+   "wires": 0
+  }
+ },
+ "after_wires_2026-12-02": {
+  "full_a.jpg": {
+   "total": 830,
+   "detected": 830,
+   "inferred": 0,
+   "covered": 0,
+   "wires": 0
+  },
+  "full_b.jpg": {
+   "total": 830,
+   "detected": 830,
+   "inferred": 0,
+   "covered": 0,
+   "wires": 0
+  },
+  "user_wires.jpg": {
+   "total": 830,
+   "detected": 815,
+   "inferred": 15,
+   "covered": 14,
+   "wires": 3
+  },
+  "user_wires_rot180.jpg": {
+   "total": 830,
+   "detected": 815,
+   "inferred": 15,
+   "covered": 14,
+   "wires": 3
+  },
+  "small_in_frame.jpg": {
+   "total": 830,
+   "detected": 830,
+   "inferred": 0,
+   "covered": 0,
+   "wires": 0
+  },
+  "glare_right.jpg": {
+   "total": 830,
+   "detected": 830,
+   "inferred": 0,
+   "covered": 0,
+   "wires": 0
+  }
+ }
+}
