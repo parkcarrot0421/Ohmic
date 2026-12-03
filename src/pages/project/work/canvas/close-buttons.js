@@ -22,7 +22,7 @@ part(() => {
           }
         }
         keep.add(g);
-        const sw = rb.parentElement, x = o.x.x + (sw.offsetLeft + sw.offsetWidth) * o.s.x, y = o.y.x + sw.offsetTop * o.s.x + 14 / z;
+        const sw = rb.parentElement, x = o.x.x + (sw.offsetLeft + sw.offsetWidth) * o.s.x - 1 / z, y = o.y.x + sw.offsetTop * o.s.x + 14 / z;
         g.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`; g.style.scale = (1 / z).toFixed(4);
       });
       [...cvxLayer.children].forEach(g => { if (!keep.has(g)) g.remove(); });
