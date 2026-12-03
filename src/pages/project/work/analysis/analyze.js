@@ -46,7 +46,11 @@ part(() => {
     // 격자 위치는 '구멍 배열이 가장 잘 맞는 방향'으로, 이름(위/아래)은 '숫자가 선 방향'으로 정함.
     // 830핀 보드는 180° 돌려도 모양이 같아서, 둘이 다르면 이름만 180° 바꾸면 됨 (A0 ↔ J62)
     const fill = FILL_MISSING, q = f => f ? f.detected - 2 * f.dropped : -1e9;
-    const f0 = fitLayout(res.pts, res.pitch, w, h, fill, 0), f2 = fitLayout(res.pts, res.pitch, w, h, fill, 2);
+    const lay = pf => {                        // 평소 방식으로 많이 어긋날 때만(10% 넘게) 다른 시작점으로도 맞춰 보고, 확실히 나은 쪽을 씀
+      const a = fitLayout(res.pts, res.pitch, w, h, fill, pf); if (!a || a.dropped <= res.pts.length * .1) return a;
+      const b = fitLayout(res.pts, res.pitch, w, h, fill, pf, true); return q(b) > q(a) + res.pts.length * .05 ? b : a;
+    };
+    const f0 = lay(0), f2 = lay(2);
     const geo = q(f2) > q(f0) ? f2 : f0, clear = Math.abs(q(f2) - q(f0)) > Math.max(15, geo ? geo.cells.length * .02 : 0);
     const up = prefer != null ? prefer : orient(res, geo), pf = up < 0 ? 2 : 0;
     let fit = clear ? geo : (pf === 2 ? f2 : f0) || geo;
@@ -93,11 +97,16 @@ part(() => {
     return n;
   }
 
-  const photoFirst = () => { const A = analyzeImage(imgData.data, cv.width, cv.height, null); return { A, R: hiRect(A) }; };   // 1차 분석 + 키워서 다시 볼 자리
-  function photoCore(first, hi) {                       // 사진 한 장 인식 (화면과 무관한 계산만): cv 크기, imgData, srcImg 를 읽어 구멍·점퍼선·저항·LED를 찾음
-    const t = performance.now();
-    const F = first || photoFirst(); let A = F.A;
-    const B = hiResPass(A, F.R, F.R && (hi || hiCrop(srcImg, F.R)));
+  const photoFirst = () => { const lit = relight(imgData.data, cv.width, cv.height), A = analyzeImage(lit || imgData.data, cv.width, cv.height, null); return { A, R: hiRect(A), lit }; };   // 1차 분석 + 키워서 다시 볼 자리
+  function photoCore(first, hi) {                       // 어두운 사진이면 밝힌 복사본으로 인식하고, 끝나면 원래 사진으로 되돌림
+    const t = performance.now(), F = first || photoFirst(), shown = imgData;
+    if (F.lit) imgData = { data: F.lit };
+    try { const out = findParts(F, hi); out.ms = performance.now() - t; return out; } finally { imgData = shown; }
+  }
+  function findParts(F, hi) {                           // 사진 한 장 인식 (화면과 무관한 계산만): cv 크기, imgData, srcImg 를 읽어 구멍·점퍼선·저항·LED를 찾음
+    let A = F.A, big = F.R && (hi || hiCrop(srcImg, F.R));
+    if (big && F.lit) big = relight(big, F.R.w, F.R.h) || big;
+    const B = hiResPass(A, F.R, big);
     const seen = f => f.detected - (f.rechecked || 0);   // 재확인으로 올린 것 빼고, 처음부터 직접 본 구멍 수
     if (B && B.fit && B.fit.cells.length >= A.fit.cells.length * .98 && seen(B.fit) > seen(A.fit)) A = B;   // 더 많이 직접 본 쪽을 씀
     const res = A.res, fit = A.fit, cells = fit ? fit.cells : [];
@@ -130,7 +139,7 @@ part(() => {
         }
       }
     }
-    return { pts: res.pts, pitch: res.pitch, digits: res.digits || 0, scale: A.scale, fit, resistor, wires, wireId, led, ms: performance.now() - t };
+    return { pts: res.pts, pitch: res.pitch, digits: res.digits || 0, scale: A.scale, fit, resistor, wires, wireId, led };
   }
   /*ANALYSIS-END*/
 });

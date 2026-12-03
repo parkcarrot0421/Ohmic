@@ -1,6 +1,6 @@
 part(() => {
   // 인식된 점들을 (x, y) 격자 좌표에 맞추고, 격자 밖 점은 버리고, 빠진 자리는 (선택) 채움
-  function fitLayout(pts, pitch, W, Hh, fillMissing, prefer) {
+  function fitLayout(pts, pitch, W, Hh, fillMissing, prefer, oneStart) {   // oneStart: 줄마다 첫 구멍 대신 모든 줄이 같은 시작점을 씀 (보드 끝이 잘리거나 흐린 사진)
     if (pts.length < 20 || !pitch) return null;
     const median = a => { const b = [...a].sort((x, y) => x - y); return b[b.length >> 1]; };
 
@@ -67,11 +67,11 @@ part(() => {
     if (!best) return null;
 
     // ③ 줄마다 초기 좌표 배정 (왼쪽 끝 구멍이 있다고 가정 → 아래에서 원근 모델로 바로잡음)
-    const { X, rowInfo, as } = best;
+    const { X, rowInfo, as, X0, pBar } = best;
     let grid = pts.map(() => null);
     rowInfo.forEach((r, ri) => {
       const y = as[ri], g = y >= 0 ? rowRange(y) : null; if (!g) return;
-      for (const i of r.idx) { const x = g.x0 + Math.round((X[i] - r.min) / r.pr); if (groupOf(x, y)) grid[i] = [x, y]; }
+      for (const i of r.idx) { const x = oneStart ? Math.round((X[i] - X0) / pBar) : g.x0 + Math.round((X[i] - r.min) / r.pr); if (groupOf(x, y)) grid[i] = [x, y]; }
     });
 
     // ④ 호모그래피(원근) 보정: 맞춘 뒤 오차 큰 점은 빼고 다시 맞추기를 반복
