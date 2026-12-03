@@ -53,10 +53,9 @@ part(() => {
       busy = false; go.disabled = ok;
     });
     setMode(getUsers().length ? 'in' : 'up'); id.focus({ preventScroll: true });
-    if (!reduceMotion) {                                    // 로고를 펜으로 쓰듯 그림: Ohm 한 획 → c → 점
-      const [a, b] = logo.querySelectorAll('path'), dot = logo.querySelector('circle');
-      const pen = (p, ms, delay) => { const L = p.getTotalLength(), n = `${L} ${L + 40}`; p.animate([{ strokeDasharray: n, strokeDashoffset: L, opacity: 0 }, { strokeDasharray: n, strokeDashoffset: L * .985, opacity: 1, offset: .015 }, { strokeDasharray: n, strokeDashoffset: 0, opacity: 1 }], { duration: ms, delay, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'backwards' }); };
-      pen(a, 1150, 120); pen(b, 300, 1230);
+    if (!reduceMotion) {                                    // 로고를 펜으로 쓰듯 그림: Ohmic 한 획 → i 의 점
+      const line = logo.querySelector('path'), dot = logo.querySelector('circle'), L = line.getTotalLength(), dash = `${L} ${L + 40}`;
+      line.animate([{ strokeDasharray: dash, strokeDashoffset: L, opacity: 0 }, { strokeDasharray: dash, strokeDashoffset: L * .985, opacity: 1, offset: .015 }, { strokeDasharray: dash, strokeDashoffset: 0, opacity: 1 }], { duration: 1400, delay: 120, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'backwards' });
       dot.style.transformBox = 'fill-box'; dot.style.transformOrigin = 'center';
       dot.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 340, delay: 1500, easing: 'cubic-bezier(.34,1.7,.6,1)', fill: 'backwards' });
     }
