@@ -1,0 +1,21 @@
+  /* File Drop: 파일이 가까이 오면 깨어나고, 삼킨 뒤 링으로 진행률을 보여주고, 끝나면 초록으로 바뀝니다. */
+  .zone { --h: 0; --fill-2: color-mix(in srgb, var(--ink) 7%, transparent); --fill-3: color-mix(in srgb, var(--ink) 13%, transparent); --green: #34d17a; position: relative; width: min(296px, 100%); height: 216px; margin: 0 auto; border-radius: 28px; background: var(--panel); cursor: pointer; overflow: hidden; will-change: transform; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  .zone::after { content: ''; position: absolute; inset: 0; background: var(--fill-2); opacity: var(--h); pointer-events: none; }
+  .zone:focus-visible { outline: 2px solid var(--muted); outline-offset: 3px; }
+  .zone .core { position: absolute; left: 50%; top: 38px; width: 72px; height: 72px; margin-left: -36px; border-radius: 50%; background: var(--fill-2); z-index: 1; will-change: transform; }
+  .zone .g { position: absolute; inset: 0; border-radius: 50%; background: var(--green); transform: scale(0); will-change: transform; }
+  .zone .ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); opacity: 0; }
+  .zone .trk { stroke: var(--fill-3); }
+  .zone .arc { stroke: var(--accent); }
+  .zone .ic { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink); will-change: transform, opacity; }
+  .zone .ic svg { width: 26px; height: 26px; display: block; }
+  .zone .pct { font-size: 19px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; opacity: 0; }
+  .zone .ok { color: #000; opacity: 0; }
+  .zone .ok svg { width: 30px; height: 30px; }
+  .zone .ok path { stroke-dasharray: 24; stroke-dashoffset: 24; }
+  .zone .line { position: absolute; left: 16px; right: 16px; z-index: 1; overflow: hidden; text-align: center; pointer-events: none; }
+  .zone .line span { position: absolute; left: 0; right: 0; top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; will-change: transform, opacity; }
+  .zone .t { top: 130px; height: 24px; }
+  .zone .t span { line-height: 24px; font-size: 16px; font-weight: 700; letter-spacing: -.015em; }
+  .zone .s { top: 157px; height: 20px; }
+  .zone .s span { line-height: 20px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }

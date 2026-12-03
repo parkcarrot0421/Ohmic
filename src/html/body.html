@@ -1,0 +1,330 @@
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="dotgoo" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="3.2" result="b"/>
+    <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8"/>
+  </filter>
+</svg>
+<div class="app-shell">
+  <aside class="sidebar" id="appSidebar" aria-label="주 메뉴">
+    <div class="sidebar-panel">
+      <div class="sidebar-head">
+        <div class="brand"><span class="brand-mark">O</span><span class="brand-name">Ohmic</span></div>
+        <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="사이드바 접기" aria-expanded="true"><svg viewBox="0 0 24 24"><path d="m14.5 6.5-5.5 5.5 5.5 5.5"/></svg></button>
+      </div>
+      <nav class="nav">
+        <a class="nav-item active" href="#/projects" data-page="projects" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>프로젝트</span></a>
+        <a class="nav-item" href="#/recent" data-page="recent"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg><span>최근 작업</span></a>
+        <a class="nav-item" id="settingsLink" href="#/settings" data-page="settings"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.5"/></svg><span>설정</span></a>
+      </nav>
+    </div>
+  </aside>
+  <section class="workspace">
+    <header class="topbar">
+      <a class="back-link page-only" data-for="project" href="#/projects" aria-label="프로젝트 목록으로" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6.5-5.5 5.5 5.5 5.5"/></svg></a>
+      <h1 id="pageTitle">프로젝트</h1>
+      <div class="topbar-actions">
+        <div class="command-palette" id="commandPalette">
+          <button class="command-trigger" id="commandTrigger" type="button" aria-expanded="false" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><span>검색 또는 명령</span><kbd>⌘ K</kbd></button>
+          <div class="command-panel" id="commandPanel" role="dialog" aria-label="명령 검색">
+            <label class="command-query"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="projectSearch" type="search" placeholder="프로젝트 또는 명령 검색" autocomplete="off" spellcheck="false"></label>
+            <ul class="command-list" id="commandList">
+              <li><button class="command-row" type="button" data-command="new-project"><span>새 프로젝트 만들기</span></button></li>
+              <li><button class="command-row" type="button" data-command="upload"><span>브레드보드 사진 올리기</span></button></li>
+              <li><button class="command-row" type="button" data-command="home"><span>프로젝트 홈으로 이동</span></button></li>
+              <li><button class="command-row" type="button" data-command="settings"><span>설정 보기</span></button></li>
+            </ul>
+            <p class="command-empty" id="commandEmpty">일치하는 항목이 없어요.</p>
+          </div>
+        </div>
+        <div class="sort-menu page-only" data-for="projects" id="sortMenu">
+          <button class="sort-trigger" id="sortTrigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="sortValue">최근 수정순</span><span class="sort-toggle-icon" aria-hidden="true"><i></i><i></i></span></button>
+          <ul class="sort-options" id="sortOptions" role="listbox" aria-label="정렬 방식">
+            <li><button class="sort-option active" type="button" role="option" aria-selected="true" data-sort="recent">최근 수정순</button></li>
+            <li><button class="sort-option" type="button" role="option" aria-selected="false" data-sort="name">이름순</button></li>
+          </ul>
+        </div>
+        <button class="new-project page-only" data-for="projects" type="button" id="newProject">+ 새 프로젝트</button>
+      </div>
+    </header>
+    <main>
+    <div class="view" id="view-projects">
+      <section class="project-list empty" id="projectList" aria-label="내 프로젝트"><ul class="project-grid" id="projectGrid"></ul></section>
+      <section class="empty-state" id="emptyState">
+        <h2>아직 프로젝트가 없어요</h2>
+        <p>새 프로젝트를 만들어 브레드보드 사진 분석을 시작해 보세요.</p>
+        <button class="new-project" type="button" id="emptyNew">+ 새 프로젝트</button>
+      </section>
+    </div>
+    <div class="view" id="view-project" hidden>
+      <section class="project-page">
+        <div class="pj-top">
+          <div class="pj-meta"><span class="pc-kind" id="pjKind"></span><span id="pjDate"></span></div>
+          <div class="pj-actions"><button class="ghost" type="button" id="pjRename">이름 변경</button></div>
+        </div>
+        <div class="pj-note" id="pjTeam" hidden>팀 프로젝트도 지금은 이 브라우저에만 저장돼요. 팀원과 함께 편집하는 기능은 준비 중이에요.</div>
+        <div id="pjSolo">
+          <div class="tabs" id="pjTabs"><div class="tab-list" role="tablist" aria-label="프로젝트 메뉴">
+            <button class="tab" type="button" role="tab" id="tab-work" aria-controls="panel-work" aria-selected="true" data-tab="work">작업</button>
+            <button class="tab" type="button" role="tab" id="tab-code" aria-controls="panel-code" aria-selected="false" tabindex="-1" data-tab="code">코드</button>
+            <button class="tab" type="button" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" tabindex="-1" data-tab="history">사진 기록<span class="tab-count" id="histCount">0</span></button>
+            <button class="tab" type="button" role="tab" id="tab-info" aria-controls="panel-info" aria-selected="false" tabindex="-1" data-tab="info">정보</button>
+          </div>
+      <div class="tb-actions">
+        <button class="ghost tb-btn" id="linkBtn" type="button" aria-pressed="false">점퍼 연결</button>
+        <button class="ghost tb-btn" id="reset" type="button">다른 사진</button>
+        <div class="more" id="more">
+          <button class="ghost tb-btn more-trigger" id="moreBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="더보기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>
+          <div class="more-menu" id="moreMenu" role="dialog" aria-label="더보기">
+            <button class="mm-item" id="settingsBtn" type="button" aria-haspopup="dialog">분석 설정</button>
+            <div class="mm-row">
+            <code class="cp-code" id="cpCode"><span class="dim">{ }</span> 구멍 좌표 · JSON</code>
+            <button class="cp-btn" id="copy" type="button" aria-label="좌표를 JSON으로 복사">
+              <span class="cp-ic" aria-hidden="true">
+                <svg class="cp-i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="3"/><path d="M15.5 8.5V7a2.5 2.5 0 0 0-2.5-2.5H7A2.5 2.5 0 0 0 4.5 7v6A2.5 2.5 0 0 0 7 15.5h1.5"/></svg>
+                <svg class="cp-i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+              </span>
+              <span class="cp-roll"><span class="cp-w"><b>복사</b><b>복사됨</b><b>복사 실패</b></span></span>
+            </button></div>
+          </div>
+        </div>
+      </div>
+          </div>
+          <div class="tabpanel" id="panel-work" role="tabpanel" aria-labelledby="tab-work">
+            <section class="work-empty" id="workEmpty">
+              <h2>브레드보드 사진을 올려보세요</h2>
+              <p>사진을 올리면 구멍 좌표와 점퍼선, 저항을 자동으로 찾아줘요.</p>
+        <div class="zone" id="drop" tabindex="0" role="button" aria-label="브레드보드 사진 올리기. 사진을 여기에 끌어다 놓거나 Enter를 눌러 선택하세요 (JPG, PNG, WEBP).">
+          <div class="core" id="dzCore">
+            <i class="g" id="dzG"></i>
+            <svg class="ring" id="dzRing" viewBox="0 0 72 72" fill="none" stroke-width="3" stroke-linecap="round"><circle class="trk" cx="36" cy="36" r="33"/><circle class="arc" id="dzArc" cx="36" cy="36" r="33"/></svg>
+            <span class="ic" id="dzUp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></span>
+            <span class="ic pct" id="dzPct">0</span>
+            <span class="ic ok" id="dzOk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path id="dzTick" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          </div>
+          <div class="line t" id="dzT"><span>브레드보드 사진 올리기</span></div>
+          <div class="line s" id="dzS"><span>클릭하거나 사진을 끌어다 놓으세요</span></div>
+        </div>
+              <div class="msg" id="dropMsg" role="status"></div>
+            </section>
+  <input type="file" id="file" accept="image/jpeg,image/jpg,image/png,image/webp,.jpg,.jpeg,.png,.webp,image/*">
+
+  <div class="work-area" id="workArea" hidden>
+    <div class="bar" id="bar">
+      <div class="count">구멍 <strong id="num">0</strong>개</div>
+    </div>
+    <div class="work-grid">
+      <div class="canvas-bg" id="canvasBg"></div>
+      <div class="world" id="world">
+      <svg class="pair-svg" id="pairSvg" aria-hidden="true"><path id="pairA"/><path id="pairB"/></svg><div class="pair-chip" id="pairChip"></div>
+      <div class="work-main snap" id="snapMain" hidden>
+        <div class="cvgrip" aria-hidden="true"></div>
+        <div class="pair-link t" id="snapLinkT"><span></span></div>
+        <div class="linkslot edit-slot"><div><div class="linkbar"><span>수정</span><button type="button" data-edit="clear">모두 지우기</button><button type="button" class="lb-done" data-edit="done">끝내기</button></div></div></div>
+        <div class="stage-wrap">
+          <div class="stage on"><canvas id="snapCv"></canvas></div>
+          <button class="card-more" type="button" aria-label="카드 메뉴" aria-haspopup="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></button>
+          <button class="cvx-btn snap-load" id="snapLoad" type="button" aria-label="캔버스로 확장"><svg class="i-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5h4v4M9 19H5v-4M19 5l-5.5 5.5M5 19l5.5-5.5"/></svg><svg class="i-in" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V5M5 15h4v4M15 9l5-5M9 15l-5 5"/></svg></button>
+        </div>
+        <div class="result" id="snapResult"></div>
+        <div class="pair-link b" id="snapLinkB"><span></span></div>
+      </div>
+      <aside class="circuit snap" id="snapCircuit" aria-label="이전 회로 정보" hidden><div class="cvscale" aria-hidden="true"></div><div id="snapPanelBody"></div></aside>
+      <div class="work-main">
+        <div class="cvgrip" aria-hidden="true"></div>
+        <div class="warn" id="warn"></div>
+        <div class="linkslot" id="linkSlot"><div><div class="linkbar" id="linkBar"><span>구멍 두 곳을 차례로 눌러 점퍼선을 이어요</span><button type="button" id="linkClear">모두 지우기</button><button type="button" class="lb-done" id="linkDone">끝내기</button></div></div></div>
+        <div class="linkslot edit-slot"><div><div class="linkbar"><span>수정</span><button type="button" data-edit="clear">모두 지우기</button><button type="button" class="lb-done" data-edit="done">끝내기</button></div></div></div>
+        <div class="stage-wrap">
+        <div class="stage" id="stage">
+          <canvas id="cv"></canvas>
+        </div>
+        <button class="card-more" type="button" aria-label="카드 메뉴" aria-haspopup="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></button>
+        <button class="cvx-btn" id="cvxBtn" type="button" aria-label="캔버스로 확장" aria-pressed="false">
+            <svg class="i-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5h4v4M9 19H5v-4M19 5l-5.5 5.5M5 19l5.5-5.5"/></svg>
+            <svg class="i-in" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V5M5 15h4v4M15 9l5-5M9 15l-5 5"/></svg>
+          </button>
+        </div>
+        <div class="msg" id="msg"></div>
+        <div class="result" id="result">
+          <div class="rb" id="rb" role="status" aria-live="polite" aria-label="분석 결과">
+            <div class="rgoo" id="rgoo" aria-hidden="true"><i></i><i></i><i></i></div>
+            <p class="rans" id="rans"></p>
+            <span class="rcount" id="rcount" aria-hidden="true"></span>
+            <svg class="rcheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          </div>
+          <div class="rlist" id="rlist"><div><ul id="rlistUl" aria-label="오류 목록"></ul></div></div>
+        </div>
+        <div class="rv" id="rvAdd"><div><button class="rev-add" type="button" aria-label="수정본 올리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>수정본</span></button><input type="file" id="revFile" accept="image/*" hidden></div></div>
+      </div>
+      <aside class="circuit" id="circuit" aria-label="회로 정보">
+        <div class="cvscale" aria-hidden="true"></div>
+        <ul class="ci-rows">
+          <li><span>구멍</span><b id="ciHoles">0</b></li>
+          <li><span><i class="dot v5"></i>5V 핀</span><b id="ci5v">–</b></li>
+          <li><span><i class="dot gnd"></i>GND 핀</span><b id="ciGnd">–</b></li>
+          <li id="ciSigRow" hidden><span><i class="dot sig"></i>신호 핀</span><b id="ciSig">–</b></li>
+          <li><span>점퍼선</span><b id="ciWires">–</b></li>
+          <li><span>저항</span><b id="ciRes">–</b></li>
+          <li><span>LED</span><b id="ciLed">–</b></li>
+        </ul>
+        <p class="ci-note" id="ciNote" hidden></p>
+        <details class="cs-log"><summary>자세히 보기</summary><dl class="ci-dl" id="ciDl"></dl><p id="ciLog"></p></details>
+      </aside>
+      </div>
+      <div class="cvtools" id="cvTools"><i class="cvtail" id="cvTail"></i><div class="cvtip" id="cvTip" role="tooltip"><span class="lab">선택<kbd>V</kbd></span><span class="lab">손<kbd>H</kbd></span><span class="lab">확대<kbd>Z</kbd></span><span class="lab">맞춤<kbd>F</kbd></span><span class="lab">격자<kbd>G</kbd></span></div><div class="cvbar" id="cvBar" role="toolbar" aria-label="캔버스 도구"><i class="cvhl" id="cvHl"></i><button class="cvtool" type="button" data-tool="select" aria-label="선택, V" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.12 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.12a.5.5 0 0 1-.95.06z"/></svg></button><button class="cvtool" type="button" data-tool="hand" aria-label="손, H" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button><button class="cvtool" type="button" data-tool="zoom" aria-label="확대, Z" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg></button><button class="cvtool" type="button" data-tool="fit" aria-label="맞춤, F" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg></button><button class="cvtool" type="button" data-tool="grid" aria-label="격자, G" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></button></div></div>
+    </div>
+  </div>
+<div id="pick" role="dialog" aria-label="점퍼선 연결 핀 선택">
+  <div class="pk-seg" id="pkSeg" role="tablist" aria-label="핀 종류">
+    <span class="pk-hl" id="pkHl"></span>
+    <button type="button" role="tab" data-type="connector">전원</button><button type="button" role="tab" data-type="digital">디지털</button><button type="button" role="tab" data-type="analog">아날로그</button>
+  </div>
+  <div class="pk-menu" id="pkMenu">
+    <div class="pk-cap"><span class="pk-cw" id="pkCap"></span></div>
+    <div class="pk-items" id="pkItems"></div>
+  </div>
+</div>
+<div id="tip" style="position:fixed;display:none;pointer-events:none;background:#000;color:#fff;font-size:13px;padding:3px 8px;border-radius:5px;z-index:9"></div>
+          </div>
+          <div class="tabpanel" id="panel-code" role="tabpanel" aria-labelledby="tab-code" hidden>
+            <div class="code-layout">
+              <div class="code-main">
+                <div class="code-bar">
+                  <div class="code-name"><span id="codeFile">sketch.ino</span><span class="code-state" id="codeState">저장됨</span></div>
+                  <div class="pk-seg bd-seg" id="bdSeg" role="tablist" aria-label="보드"><span class="pk-hl" id="bdHl"></span><button type="button" role="tab" aria-selected="true">Arduino</button><button type="button" role="tab" aria-selected="false" tabindex="-1">STM32</button><button type="button" role="tab" aria-selected="false" tabindex="-1">Raspberry Pi</button></div>
+                  <div class="code-actions">
+                    <button class="ghost tb-btn run-btn" id="codeRun" type="button" aria-pressed="false"><svg class="run-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="run-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg><span>실행</span></button>
+                    <button class="ghost tb-btn" id="codePins" type="button">핀 넣기</button>
+                    <button class="ghost tb-btn" id="codeFmt" type="button">정리</button>
+                    <button class="cp-btn" id="codeCopy" type="button" aria-label="코드 복사">
+                      <span class="cp-ic" aria-hidden="true">
+                        <svg class="cp-i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="3"/><path d="M15.5 8.5V7a2.5 2.5 0 0 0-2.5-2.5H7A2.5 2.5 0 0 0 4.5 7v6A2.5 2.5 0 0 0 7 15.5h1.5"/></svg>
+                        <svg class="cp-i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                      </span>
+                      <span class="cp-roll"><span class="cp-w"><b>복사</b><b>복사됨</b><b>실패</b></span></span>
+                    </button>
+                    <button class="ghost tb-btn" id="codeDl" type="button">.ino</button>
+                    <div class="cm-wrap" id="cmWrap">
+                      <button class="ghost tb-btn cm-btn more-trigger" id="codeTplBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="codeTplMenu" aria-label="더보기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>
+                      <div class="cm-menu" id="codeTplMenu" role="menu" aria-label="더보기" hidden><ul class="cm-list" id="cmList"></ul></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="code-box">
+                  <div class="code-gutter" aria-hidden="true"><div id="codeNums"></div><div id="codeMarks"></div></div>
+                  <div class="code-area">
+                    <pre class="code-mk" aria-hidden="true"><code id="codeMk"></code></pre>
+                    <pre class="code-hl" aria-hidden="true"><code id="codeHl"></code></pre>
+                    <textarea class="code-ed" id="codeEd" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="코드 편집기" aria-describedby="codeHint"></textarea>
+                    <div class="ac" id="codeAc" role="listbox" aria-label="자동완성"></div>
+                    <div class="code-tip" id="codeTip" role="tooltip"></div>
+                  </div>
+                  <div class="code-find" id="codeFind" role="search" hidden>
+                    <input id="fdQ" type="text" placeholder="찾기" aria-label="찾기" autocomplete="off" spellcheck="false">
+                    <input id="fdR" type="text" placeholder="바꾸기" aria-label="바꾸기" autocomplete="off" spellcheck="false">
+                    <span id="fdCount" aria-live="polite"></span>
+                    <button type="button" id="fdPrev" aria-label="이전">↑</button><button type="button" id="fdNext" aria-label="다음">↓</button>
+                    <button type="button" id="fdRep">바꿈</button><button type="button" id="fdAll">모두</button><button type="button" id="fdX" aria-label="닫기">×</button>
+                  </div>
+                </div>
+                <div class="code-status"><span id="codeHint">⌘S 저장 · ⌘F 찾기 · ⌘/ 주석</span><span><span id="codePos">줄 1, 열 1</span> · <span id="codeCount">0자</span></span></div>
+              </div>
+              <aside class="cx" id="cx" aria-label="코드 도우미">
+                <div class="pk-seg cx-seg" id="cxSeg" role="tablist" aria-label="도우미">
+                  <span class="pk-hl" id="cxHl"></span>
+                  <button type="button" role="tab" aria-selected="true">핀</button>
+                  <button type="button" role="tab" aria-selected="false" tabindex="-1">점검<i class="cx-badge" id="cxBadge" hidden></i></button>
+                  <button type="button" role="tab" aria-selected="false" tabindex="-1">참고</button>
+                </div>
+                <section class="cx-pane" id="cx-pins" role="tabpanel">
+                  <div class="cx-prev"><img id="cxImg" alt=""><canvas id="cxCv"></canvas><div class="cx-empty" id="cxPrevEmpty">사진 없음</div></div>
+                  <div class="cx-pow" id="cxPow" hidden></div>
+                  <ul class="cx-rows" id="cxRows"></ul>
+                  <button class="cx-fill" id="cxFill" type="button">setup 채우기</button>
+                  <pre class="cx-log" id="cxLog" aria-live="polite" hidden></pre>
+                </section>
+                <section class="cx-pane" id="cx-check" role="tabpanel" hidden><ul class="cx-issues" id="cxIssues"></ul></section>
+                <section class="cx-pane" id="cx-ref" role="tabpanel" hidden>
+                  <div class="cx-pts" id="cxPinTable"></div>
+                  <div class="cx-sns" id="cxSnips"></div>
+                  <input class="cx-q" id="cxQ" type="search" placeholder="함수 검색" aria-label="함수 검색" autocomplete="off" spellcheck="false">
+                  <ul class="cx-fns" id="cxFns"></ul>
+                </section>
+              </aside>
+            </div>
+          </div>
+          <div class="tabpanel" id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+            <div class="pj-empty" id="histEmpty" hidden>아직 올린 사진이 없어요. 작업 탭에서 브레드보드 사진을 올려 보세요.</div>
+            <ul class="photo-grid" id="photoGrid"></ul>
+          </div>
+          <div class="tabpanel" id="panel-info" role="tabpanel" aria-labelledby="tab-info" hidden>
+            <div class="info-form">
+              <label>한 줄 설명<textarea id="pjDesc" rows="2" maxlength="200" placeholder="어떤 회로를 만드는 프로젝트인가요?"></textarea></label>
+              <label>메모<textarea id="pjMemo" rows="8" maxlength="2000" placeholder="부품 목록, 확인할 점, 다음에 할 일을 적어두세요."></textarea></label>
+              <div class="info-stats" id="pjStats"></div>
+              <div class="pj-actions"><button class="ghost danger" type="button" id="pjDelete">프로젝트 삭제</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="view" id="view-recent" hidden>
+      <section class="list-page"><ul class="photo-grid" id="recentGrid"></ul><div class="pj-empty" id="recentEmpty" hidden>아직 올린 사진이 없어요. 프로젝트에서 브레드보드 사진을 올려 보세요.</div></section>
+    </div>
+    <div class="view" id="view-settings" hidden>
+      <section class="list-page set-page">
+        <h2>분석 화면</h2>
+        <div class="set-box">
+          <label class="set-row"><span>격자선<small>구멍을 잇는 선을 사진 위에 보여줘요</small></span><input type="checkbox" data-view="gridLines"></label>
+          <label class="set-row"><span>원본 사진<small>끄면 사진 없이 분석 결과만 보여줘요</small></span><input type="checkbox" data-view="showImg"></label>
+          <label class="set-row"><span>인식된 구멍 표시<small>찾은 구멍마다 점을 찍어요</small></span><input type="checkbox" data-view="showHoles"></label>
+        </div>
+        <h2>라즈베리파이 카메라</h2>
+        <div class="set-box"><div class="set-row"><span>연결 주소<small id="setPi"></small></span><button class="ghost" type="button" id="setPiBtn">설정</button></div></div>
+        <h2>저장 공간</h2>
+        <div class="set-box"><div class="set-row"><span>이 브라우저에 저장된 사진<small id="setStore"></small></span></div></div>
+      </section>
+    </div>
+    </main>
+  </section>
+</div>
+
+
+<div class="pm-overlay" id="pmOverlay" hidden>
+  <div class="pm-menu" id="pmMenu" role="dialog" aria-modal="true" aria-label="새 프로젝트 만들기" hidden>
+    <button class="pm-head" id="pmHead" type="button" aria-label="닫기"><span class="pm-brand">새 프로젝트</span><span class="pm-tog" aria-hidden="true"><i id="pmB1"></i><i id="pmB2"></i></span></button>
+    <ul class="pm-links">
+      <li><button type="button" data-kind="individual"><span class="pm-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-3.6 3.6-5.6 7-5.6s6.4 2 7 5.6"/></svg></span><span class="pm-txt"><b>개인 프로젝트</b><small>혼자 진행해요</small></span><span class="pm-chip">1명</span></button></li>
+      <li><button type="button" data-kind="team"><span class="pm-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.5-3.2 3-5 6-5s5.5 1.8 6 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16.5 14.6c2.4.1 4.1 1.6 4.5 4.4"/></svg></span><span class="pm-txt"><b>팀 프로젝트</b><small>함께 진행해요</small></span><span class="pm-chip">여러 명</span></button></li>
+    </ul>
+  </div>
+  <form class="pm-card" id="pmCard" role="dialog" aria-modal="true" aria-labelledby="pmTitle" novalidate hidden>
+    <div class="pm-avatars" id="pmAvatars" aria-hidden="true"></div>
+    <div class="pm-body" id="pmBody">
+      <div class="pm-row"><h3 id="pmTitle"></h3><p id="pmSub"></p></div>
+      <label class="pm-field pm-row"><span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">프로젝트 이름</span><input id="pmName" type="text" maxlength="40" autocomplete="off" spellcheck="false"></label>
+      <div class="pm-actions pm-row"><button type="button" class="pm-back" id="pmBack">뒤로</button><button type="submit" class="pm-create" id="pmCreate" disabled>만들기</button></div>
+    </div>
+  </form>
+</div>
+
+<dialog class="pj-dialog" id="pjDialog" aria-labelledby="dlgTitle">
+  <form id="dlgForm" novalidate>
+    <h3 id="dlgTitle"></h3>
+    <p id="dlgDesc"></p>
+    <label class="pm-field" id="dlgField"><input id="dlgInput" type="text" maxlength="40" autocomplete="off" spellcheck="false" aria-label="프로젝트 이름"></label>
+    <div class="pm-actions"><button type="button" class="pm-back" id="dlgCancel">취소</button><button type="submit" class="pm-create" id="dlgOk">확인</button></div>
+  </form>
+</dialog>
+
+<dialog class="sd" id="setDialog" aria-labelledby="sdTitle">
+  <button class="sd-head" id="sdHead" type="button" aria-label="닫기"><span class="sd-title" id="sdTitle">분석 설정</span><span class="pm-tog" aria-hidden="true"><i id="sdB1"></i><i id="sdB2"></i></span></button>
+  <div class="sd-body" id="sdBody">
+    <div class="sd-row"><label class="sd-switch">격자선<input type="checkbox" id="gridLines" checked></label></div>
+    <div class="sd-row"><label class="sd-switch">원본 사진<input type="checkbox" id="showImg" checked></label></div>
+    <div class="sd-row"><label class="sd-switch">인식된 구멍 표시<input type="checkbox" id="showHoles" autocomplete="off"></label></div>
+    <div class="sd-row pm-actions"><button type="button" class="pm-back" id="sdReset">기본값으로</button><button type="button" class="pm-create" id="sdDone">완료</button></div>
+  </div>
+</dialog>
+

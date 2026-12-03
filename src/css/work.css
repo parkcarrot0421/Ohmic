@@ -1,0 +1,81 @@
+  /* 수정본 줄의 행 위치는 JS가 사진마다 grid-row 로 지정 (원본 → 수정본 순서로 아래로 쌓임) */
+  @media (prefers-reduced-motion: reduce) { .snap.in { animation: none; } }
+  .work-main .msg { text-align: center; }
+  .stage { position: relative; }
+  /* 점퍼 연결 안내: 사진 위의 빈 칸이 부드럽게 열리며 사진이 아래로 내려가고, 그 자리에 팝업이 튀어오름 */
+  .work-area { overflow-anchor: none; }
+  .circuit[data-tag]::before { content: attr(data-tag); display: block; padding: 12px 18px 0; color: var(--muted); font-size: 12px; font-weight: 700; }
+  .circuit[data-tag*='지금']::before { color: var(--accent); }
+  .linkslot { visibility: hidden; transition: visibility 0s .25s; }
+  .linkslot.open { visibility: visible; transition: none; }
+  .work-area:not(.canvas) .linkslot { position: fixed; left: 50%; bottom: 28px; z-index: 70; width: max-content; max-width: calc(100vw - 24px); translate: -50% 0; }   /* 화면 아래에 떠서 사진과 버튼을 밀지 않음 */
+  .work-area:not(.canvas) .linkbar { margin: 0; background: var(--bg); box-shadow: 0 14px 34px rgba(26,36,30,.18); }
+  body:has(.work-area:not(.canvas) .linkslot.open) .toast { bottom: 92px; }
+  .work-main.editing .stage, .work-main.linking .stage { box-shadow: 0 0 0 3px var(--accent); }   /* 어느 사진을 고치는 중인지 */
+  .linkbar { display: flex; align-items: center; gap: 8px; width: max-content; max-width: 100%; margin: 4px auto 12px; padding: 7px 7px 7px 16px; border: 1px solid var(--accent); border-radius: 22px; background: var(--accent-soft); font-size: 13px; transform-origin: 50% 100%; animation: lbPop .55s cubic-bezier(.2,.85,.25,1) both; }
+  .linkbar.leaving { animation: lbOut .25s cubic-bezier(.2,.85,.25,1) both; pointer-events: none; }
+  @keyframes lbPop { 0% { opacity: 0; transform: translateY(26px) scale(.8); } 55% { opacity: 1; transform: translateY(-3px) scale(1.04); } 100% { opacity: 1; transform: none; } }
+  @keyframes lbOut { to { opacity: 0; transform: translateY(10px) scale(.92); } }
+  @media (prefers-reduced-motion: reduce) { .linkbar, .linkbar.leaving { animation: none; } }
+  .linkbar span { margin-right: 4px; }
+
+  /* 캔버스: 수정 창은 사진 바로 위에 떠서 나타남 (사진·카드 자리를 밀지 않음) */
+  .work-area.canvas .linkslot { position: absolute; left: 50%; bottom: 100%; width: max-content; translate: -50% 0; z-index: 4; pointer-events: none; transition: visibility 0s .25s; }
+  .work-area.canvas .linkslot.open { pointer-events: auto; transition: none; }
+  .work-area.canvas .linkslot > div { overflow: visible; padding: 0; display: flex; flex-direction: column; justify-content: flex-end; }   /* 자리를 펼쳐 두지 않음 (캔버스를 닫을 때 접히며 튀지 않게). 창은 아래 끝에 맞춰 위로 */
+  .work-area.canvas .linkbar { max-width: none; margin: 0 auto calc(8px * var(--iz, 1)); scale: var(--iz, 1); transform-origin: 50% 100%; white-space: nowrap; flex-wrap: nowrap; }   /* 축소해도 창과 버튼은 같은 크기 */
+  .work-area.canvas .work-main.editing .cvgrip, .work-area.canvas .work-main.linking .cvgrip { visibility: hidden; }
+  .linkbar button { height: 30px; padding: 0 14px; border: 0; border-radius: 15px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .linkbar .lb-done { background: var(--accent); color: #fff; }
+  .circuit { position: relative; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); font-size: 14px; overflow: hidden; }
+  .ci-rows { margin: 0; padding: 4px 18px; list-style: none; }
+  .ci-rows li { display: flex; align-items: center; justify-content: space-between; height: 44px; border-bottom: 1px solid var(--line); }
+  .ci-rows li:last-child { border-bottom: 0; }
+  .ci-rows li > span { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  .ci-rows b { font-weight: 700; font-variant-numeric: tabular-nums; }
+  #ciHoles, .circuit.snap .ci-rows li:first-child b { font-size: 20px; letter-spacing: -.02em; }
+  #ciHoles::after, .circuit.snap .ci-rows li:first-child b::after { content: '개'; margin-left: 2px; color: var(--muted); font-size: 13px; font-weight: 500; }
+  .dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; }
+  .dot.v5 { background: #ff2a2a; }
+  .dot.gnd { background: #4aa3ff; }
+  .dot.sig { background: linear-gradient(135deg, #ff5fa2 50%, #ffd23f 50%); }
+  .ci-rows li[hidden] { display: none; }
+  .ci-note { margin: 0 14px 14px; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); font-size: 13px; line-height: 1.5; }
+  .ci-note[hidden] { display: none; }
+  .ci-note.danger { color: #c9241f; font-weight: 700; }
+  .cs-log { border-top: 1px solid var(--line); }
+  .cs-log summary { padding: 12px 18px; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; }
+  .ci-dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; padding: 0 18px 12px; font-size: 12px; }
+  .ci-dl dt { color: var(--muted); }
+  .ci-dl dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  .cs-log p { max-height: 180px; margin: 0; padding: 0 18px 14px; overflow: auto; color: var(--muted); font-size: 12px; line-height: 1.55; }
+  .cs-log p:empty { display: none; }
+  /* 업로드 → 작업 화면 전환 */
+  .work-empty.leaving { animation: wkOut .22s ease both; pointer-events: none; }
+  @keyframes wkOut { to { opacity: 0; transform: translateY(-8px) scale(.98); } }
+  @keyframes wkIn { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+  .work-area.enter .bar, .work-area.enter .stage, .work-area.enter .circuit, .work-area.enter .work-main > .msg { animation: wkIn .55s cubic-bezier(.2,.85,.25,1) both; }
+  .work-area.enter .stage { animation-delay: .06s; }
+  .work-area.enter .circuit { animation-delay: .12s; }
+  .work-area.enter .work-main > .msg { animation-delay: .18s; }
+  @media (prefers-reduced-motion: reduce) { .work-empty.leaving, .work-area.enter .bar, .work-area.enter .stage, .work-area.enter .circuit, .work-area.enter .work-main > .msg { animation: none; } }
+  .sd { width: 150px; height: 52px; padding: 0; border: 1px solid var(--line); border-radius: 26px; background: var(--bg); color: var(--ink); overflow: hidden; box-shadow: 0 28px 70px rgba(14,20,16,.28); }
+  .sd::backdrop { background: rgba(14,20,16,.45); transition: opacity .3s ease; animation: sdBd .3s ease; }
+  .sd.closing::backdrop { opacity: 0; }
+  @keyframes sdBd { from { opacity: 0; } to { opacity: 1; } }
+  .sd-head { position: absolute; left: 0; top: 0; right: 0; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px 0 20px; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+  .sd-title { font-size: 15px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+  .sd-body { position: absolute; left: 0; top: 52px; padding: 6px 24px 22px; }
+  .sd-row { opacity: 0; will-change: transform, opacity; }
+  .sd-row + .sd-row { margin-top: 16px; }
+  .sd-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; cursor: pointer; }
+  .sd-switch input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .stage {
+    display: none; background: var(--board); border-radius: 10px; padding: 8px; overflow: hidden;
+  }
+  .stage.on { display: block; }
+  .stage-wrap { position: relative; width: fit-content; max-width: min(calc(100% - 60px), 1200px); margin: 0 auto; }
+  .stage { width: auto; max-width: none; margin: 0; }
+  .stage canvas { max-height: max(220px, calc(100vh - 340px)); width: auto; max-width: 100%; margin: 0 auto; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 6px; }
+  .msg { margin-top: 12px; color: var(--muted); font-size: 14px; min-height: 1.4em; }

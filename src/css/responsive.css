@@ -1,0 +1,44 @@
+  /* ---------- 버튼 모양 통일: 네모 버튼은 모서리 12px ---------- */
+  button.ghost, button.tb-btn, .new-project, .command-trigger, .sort-trigger, .back-link { border-radius: 12px; }
+  .code-actions .cp-btn { border: 1px solid var(--line); background: none; font-size: 14px; }
+  .code-actions .cp-btn:hover { border-color: var(--accent); background: none; }
+  .pk-seg.bd-seg button, .pk-seg.bd-seg .pk-hl { height: 28px; } .bd-seg { height: 36px; box-sizing: border-box; border-radius: 12px; } .bd-seg .pk-hl { border-radius: 9px; }
+  .command-row small { color: var(--muted); font-size: 11px; }
+  .cp-sub .cp-item { min-height: 34px; height: 34px; }
+  .toast { border: 1px solid color-mix(in srgb, var(--bg) 30%, transparent); animation: toastIn .3s cubic-bezier(.2,.85,.25,1) both; text-align: center; }
+  @keyframes toastIn { from { opacity: 0; translate: 0 10px; } }
+  .pj-note { margin: 0 0 16px; padding: 12px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  .list-page { padding-top: 24px; }
+  .set-page { max-width: 640px; } .set-page h2 { margin: 28px 0 10px; font-size: 15px; } .set-page h2:first-child { margin-top: 0; }
+  .set-box { border: 1px solid var(--line); border-radius: 18px; background: var(--panel); overflow: hidden; }
+  .set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; font-size: 14px; } .set-row + .set-row { border-top: 1px solid var(--line); }
+  .set-row small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; } .set-row input { width: 18px; height: 18px; accent-color: var(--accent); } label.set-row { cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+  /* ---------- 휴대폰 (폭 560px 이하): 메뉴는 화면 아래 막대로, 글자는 줄바꿈 없이 ---------- */
+  .ghost, .tab, .new-project, .back-link, .linkbar button, .pj-meta > * { white-space: nowrap; }
+  @media (max-width: 560px) {
+    .mp-form textarea { font-size: 16px; }   /* 아이폰이 입력할 때 화면을 확대하지 않게 */
+    .app-shell { flex-direction: column-reverse; }
+    .sidebar, .sidebar.collapsed { width: 100%; height: calc(60px + env(safe-area-inset-bottom)); min-height: 0; flex: 0 0 auto; transition: none; z-index: 30; }
+    .sidebar .sidebar-panel, .sidebar.collapsed .sidebar-panel { position: static; width: 100%; height: 100%; padding: 4px 8px env(safe-area-inset-bottom); border-right: 0; border-top: 1px solid var(--line); }
+    .sidebar .sidebar-head { display: none; }
+    .sidebar .nav { display: flex; gap: 4px; height: 52px; }
+    .sidebar .nav-item, .sidebar.collapsed .nav-item { flex: 1; flex-direction: column; justify-content: center; gap: 2px; height: 52px; padding: 0; font-size: 11px; }
+    .sidebar .nav-item > span, .sidebar.collapsed .nav-item > span { max-width: none; opacity: 1; transform: none; }
+    .sidebar .nav-item svg { width: 20px; height: 20px; }
+    .workspace { height: auto; min-height: 0; }
+    .topbar { min-height: 56px; height: 56px; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; }
+    .topbar h1 { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 20px; }
+    .topbar-actions { width: auto; flex: none; gap: 8px; }
+    .command-palette { flex: none; width: 38px; }
+    .command-trigger { padding: 0; justify-content: center; } .command-trigger > span { display: none; }
+    .command-panel { position: fixed; left: 16px; right: 16px; top: 60px; width: auto; max-width: none; }
+    main { --main-pad: 16px; padding: 0 16px 40px; }
+    .workspace { --top: 0px; } .topbar { position: static; }
+    .tabs { flex-wrap: wrap; row-gap: 0; } .tabs .tab-list { margin-right: 0; gap: 0; } .tabs .tb-actions { width: 100%; margin: 0; padding: 4px 0 8px; justify-content: flex-end; }
+    .tab { padding: 0 12px; }
+    .linkbar { flex-wrap: wrap; justify-content: center; padding: 10px 12px; } .linkbar span { margin: 0; }
+    .work-area:not(.canvas) .linkslot { bottom: calc(76px + env(safe-area-inset-bottom)); }
+    .toast { width: max-content; white-space: normal !important; border-radius: 18px; }
+    .pi-bar { bottom: calc(76px + env(safe-area-inset-bottom)); white-space: nowrap; }
+  }
