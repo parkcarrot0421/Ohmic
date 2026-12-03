@@ -1,3 +1,4 @@
+part(() => {
     /* --- 코드 분석 --- */
     let an = { uses: new Map(), modes: new Map(), issues: [], consts: {} };
     function analyze(code) { return LANG === 'py' ? analyzePy(code) : analyzeCpp(code); }
@@ -60,3 +61,4 @@
       return { uses, modes, issues, consts };
     }
 
+});

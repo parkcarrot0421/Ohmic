@@ -1,3 +1,4 @@
+part(() => {
     /* --- 프로젝트 안: 작업 / 사진 기록 / 정보 --- */
     let currentId = null, currentRec = null, lastCount = 0, stateTimer = 0, stateSeq = 0;
     const flushState = () => {                             // 저장 대기 중인 핀·점퍼선을 지금 바로 저장 (다른 사진으로 바뀌기 전에. 나중에 저장되면 다음 사진의 내용이 섞임)
@@ -18,3 +19,4 @@
     const fmtDT = t => new Date(t).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     const touch = () => { const p = getProject(currentId); if (p) { p.updatedAt = Date.now(); save(); updateStats(); } };
 
+});

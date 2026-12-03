@@ -1,3 +1,4 @@
+part(() => {
     /* 최근 작업: 모든 프로젝트의 최근 사진. 누르면 그 프로젝트에서 그 사진을 엶 */
     const allPhotos = () => dbDo('readonly', st => st.getAll());
     let recentToken = 0;
@@ -17,3 +18,4 @@
         });
       }).catch(() => { $('recentEmpty').hidden = false; });
     };
+});

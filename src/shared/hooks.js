@@ -1,3 +1,4 @@
+part(() => {
   const workEmpty = $('workEmpty'), workArea = $('workArea');
   let analysis = null, detailText = '', warnLong = '', circuitIssues = [];   // circuitIssues: 사진에서 찾은 문제 [{lv:'err'(빨강)|'amb'(주황, 애매함), text, long}]
   let canvasChain = () => {}, chainNow = null, liveRid = null, canvasOpen = () => {};   // 수정본 줄(원본 → 수정본…) 화면 ↔ 캔버스 연결
@@ -8,3 +9,4 @@
   let resultThink = () => {};    // 말풍선을 바로 '생각 중(점 세 개)'으로 (말풍선 블록에서 연결)
   let resultFull = () => {};     // 다음 결과를 '생각 중 → 열림' 연출로 보여주도록 표시(말풍선 블록에서 연결)
   let copyFeedback = () => {};   // 복사 버튼 애니메이션(더보기 블록에서 연결): 1 성공 / 2 실패
+});

@@ -1,3 +1,4 @@
+part(() => {
     // 일반 화면에서는 사진 위에 연결선·창이 끼어 있지만 캔버스에서는 빠짐 → 그만큼 사진이 카드 안에서 위로 올라가므로, 바뀌는 순간 튀지 않게 보정할 거리
     const photoTop = o => { const sw = o.el.querySelector(':scope > .stage-wrap'); return sw ? sw.getBoundingClientRect().top - o.el.getBoundingClientRect().top : null; };
     const lost = o => { const sw = o.homeTop != null && o.el.querySelector(':scope > .stage-wrap'); return sw ? o.homeTop - sw.offsetTop : 0; };
@@ -37,3 +38,4 @@
       }
       setTimeout(() => { if (!on) return; showT.t = 1; icp.forEach((sp, i) => setTimeout(() => { if (!on) return; sp.t = 1; twake(); }, 60 + i * 45)); wake(); }, 380);   // 패널 아래에서 툴바가 올라오고 아이콘이 차례로 나타남
     }
+});

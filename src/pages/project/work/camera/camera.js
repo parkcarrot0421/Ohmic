@@ -1,3 +1,4 @@
+part(() => {
     /* 라즈베리파이 카메라: 파이의 작은 서버(ohmic_cam.py)에서 사진 한 장을 받아 파일로 만듦. 주소(토큰 포함)는 한 번 입력하면 이 브라우저에 저장 */
     const PI_KEY = 'ohmic.pi';
     const piUrl = raw => {                                 // 'http://주소:5000/capture?t=토큰' 모양으로 정리. 모자라면 null
@@ -76,3 +77,4 @@
       } finally { piBusy = false; }
     };
 
+});

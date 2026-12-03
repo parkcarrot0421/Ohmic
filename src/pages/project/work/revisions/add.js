@@ -1,3 +1,4 @@
+part(() => {
     async function addRevision(file) {
       const par = currentRec; if (!file || !par || !currentId) return;
       if (!(file.type.startsWith('image/') || /\.(jpe?g|jfif|png|webp|gif|bmp)$/i.test(file.name))) { notify('이미지 파일을 올려주세요.'); return; }
@@ -18,3 +19,4 @@
     revBtn.addEventListener('dragleave', () => revBtn.classList.remove('over'));
     revBtn.addEventListener('drop', e => { e.preventDefault(); revBtn.classList.remove('over'); addRevision(e.dataTransfer && e.dataTransfer.files[0]); });
 
+});

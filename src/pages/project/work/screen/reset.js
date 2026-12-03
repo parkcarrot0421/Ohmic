@@ -1,3 +1,4 @@
+part(() => {
   // 새 사진을 올리기 전 상태로 되돌림 (프로젝트를 바꿀 때 / 사진을 지울 때)
   function resetWork() {
     canvasOff(); onWorkReset();
@@ -21,3 +22,4 @@
     try { return t.toDataURL('image/jpeg', .72); } catch { return ''; }
   }
 
+});

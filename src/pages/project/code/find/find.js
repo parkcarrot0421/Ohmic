@@ -1,3 +1,4 @@
+part(() => {
     /* --- 찾기 · 바꾸기 --- */
     const fd = $('codeFind'), fdQ = $('fdQ'), fdR = $('fdR'), fdCount = $('fdCount');
     function findAll() {
@@ -51,3 +52,4 @@
     $('fdRep').addEventListener('click', replaceOne); $('fdAll').addEventListener('click', replaceEvery); $('fdX').addEventListener('click', closeFind);
     ed.addEventListener('input', () => { if (!fd.hidden) runFind(true); });
 
+});

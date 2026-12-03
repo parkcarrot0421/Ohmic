@@ -1,3 +1,4 @@
+part(() => {
     function setBoard(key) {
       boardKey = key; const B = BOARDS[key], BC = BOARD_CODE[key];
       LANG = B.lang; INDENT = LANG === 'py' ? '    ' : '  '; COMMENT = LANG === 'py' ? '#' : '//'; EXT = B.ext;
@@ -50,3 +51,4 @@
       requestAnimationFrame(() => bdSync(false));
     }
 
+});

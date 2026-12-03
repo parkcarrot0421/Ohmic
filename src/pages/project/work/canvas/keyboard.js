@@ -1,3 +1,4 @@
+part(() => {
     const typing = () => { const a = document.activeElement; return a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); };
     document.addEventListener('keydown', e => {
       if (!on || typing() || pjDialog.open || setDialog.open) return;
@@ -22,3 +23,4 @@
     sc.addEventListener('touchstart', () => { if (scrollAnim) stopScroll(); }, { passive: true });
     sc.addEventListener('pointerdown', e => { if (scrollAnim && e.target === sc) stopScroll(); });   // 스크롤 막대를 잡을 때
     addEventListener('keydown', e => { if (scrollAnim && (['PageDown', 'PageUp', 'Home', 'End'].includes(e.key) || (!on && ['ArrowDown', 'ArrowUp', ' '].includes(e.key)))) stopScroll(); });   // 페이지를 스크롤해도 툴바가 보이는 자리에 있게
+});

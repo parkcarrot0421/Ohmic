@@ -1,3 +1,4 @@
+part(() => {
   cv.addEventListener('click', e => {                                              // 터치 화면용: 선을 누르면 선택창 열기
     if (linking) {
       const r = cv.getBoundingClientRect(), k = cv.width / r.width, mx = (e.clientX - r.left) * k, my = (e.clientY - r.top) * k;
@@ -42,3 +43,4 @@
     catch { toast('복사하지 못했어요. 브라우저에서 복사를 허용해 주세요'); copyFeedback(2); }
   });
 
+});

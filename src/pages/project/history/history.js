@@ -1,3 +1,4 @@
+part(() => {
     /* 사진 기록 */
     let histToken = 0;
     function updateStats() {
@@ -34,3 +35,4 @@
         $('histEmpty').textContent = '이 브라우저에서는 사진 기록을 저장하거나 불러올 수 없어요.';
       });
     }
+});

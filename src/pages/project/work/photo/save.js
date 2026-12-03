@@ -1,3 +1,4 @@
+part(() => {
     // 사진을 올리면 기록에 저장, 기록에서 다시 연 사진은 새로 저장하지 않음
     onPhotoLoaded = (file, opts, thumb) => {
       if (!currentId) return;
@@ -25,3 +26,4 @@
       setTab('work'); fileIn.value = ''; fileIn.click(); return true;
     };
 
+});

@@ -1,3 +1,4 @@
+part(() => {
   const appSidebar = $('appSidebar'), sidebarToggle = $('sidebarToggle');
   const setSidebarCollapsed = collapsed => {
     appSidebar.classList.toggle('collapsed', collapsed);
@@ -6,3 +7,4 @@
   };
   sidebarToggle.addEventListener('click', () => { const c = !appSidebar.classList.contains('collapsed'); setSidebarCollapsed(c); try { localStorage.setItem('ohmic.sidebar', c ? 'collapsed' : ''); } catch {} });
   try { if (localStorage.getItem('ohmic.sidebar')) setSidebarCollapsed(true); } catch {}
+});

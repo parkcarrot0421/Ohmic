@@ -1,3 +1,4 @@
+part(() => {
     /* 정보 탭 */
     let infoTimer = 0;
     const onInfoInput = () => {
@@ -8,3 +9,4 @@
     $('pjDesc').addEventListener('input', onInfoInput);
     $('pjMemo').addEventListener('input', onInfoInput);
 
+});

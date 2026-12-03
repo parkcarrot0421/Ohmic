@@ -1,3 +1,4 @@
+part(() => {
     let tailRaf = 0; const tailsSoon = () => { cancelAnimationFrame(tailRaf); tailRaf = requestAnimationFrame(drawTails); };
     const tailRO = new ResizeObserver(tailsSoon);   // 카드가 커지거나(자세히 보기) 사진이 바뀌어도 다시 그림
     tailRO.observe(workGrid); addEventListener('resize', tailsSoon);
@@ -53,3 +54,4 @@
         setTimeout(() => liveMain.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
       }
     }
+});

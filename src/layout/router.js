@@ -1,3 +1,4 @@
+part(() => {
   // 페이지 이동: #/projects · #/recent · #/settings (새로고침·뒤로가기 지원)
   const PAGES = { projects: '프로젝트', recent: '최근 작업', settings: '설정', project: '프로젝트' };
   const navItems = [...document.querySelectorAll('#appSidebar .nav-item')];
@@ -35,3 +36,4 @@
   window.addEventListener('hashchange', () => showPage(pageFromHash()));
   // 첫 화면 표시는 프로젝트 목록을 불러온 뒤(새 프로젝트 블록 끝)에 합니다.
 
+});

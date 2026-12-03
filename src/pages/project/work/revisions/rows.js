@@ -1,3 +1,4 @@
+part(() => {
     const sumOf = (r, cur) => r === cur ? cur.sum : (r.snap && r.snap.sum) || r.sum;
     function makeItem() {                                   // 숨겨 둔 틀(#snapMain, #snapCircuit)을 복제해 스냅샷 한 장 만들기
       const main = stripIds(tplMain.cloneNode(true)), panel = stripIds(tplPanel.cloneNode(true));
@@ -41,3 +42,4 @@
       if (!wide) document.querySelectorAll('.work-main.snap .pair-link.b').forEach(l => { l.style.height = ''; });
       for (let i = n; i < tails.length; i++) tails[i].style.display = 'none';
     }
+});

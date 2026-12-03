@@ -1,3 +1,4 @@
+part(() => {
     /* --- 자동 기록: 2분 이상 지난 뒤 저장할 때 이전 버전을 남김 --- */
     const autoSnap = (pj, text) => { const h = pj.codeHistory || []; if (pj.code != null && pj.code !== text && pj.code.trim() && Date.now() - ((h[0] && h[0].t) || 0) > 120000) pushSnap(pj, pj.code, '자동'); };
     const codeCopyFx = copyFx($('codeCopy'));
@@ -15,3 +16,4 @@
     window.addEventListener('pagehide', flushCode);
     document.addEventListener('visibilitychange', () => { if (document.hidden) flushCode(); });
 
+});

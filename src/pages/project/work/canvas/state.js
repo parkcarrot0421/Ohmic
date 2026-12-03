@@ -1,3 +1,4 @@
+part(() => {
     const grid = document.querySelector('.work-grid'), world = $('world'), bgEl = $('canvasBg'), btn = $('cvxBtn');
     const SK = 150, SC = 25;                               // 사진·카드·화면 이동: 튕기지 않고 미끄러지듯 (임계 감쇠)
     const mkObj = el => ({ el, x: S(0, SK, SC), y: S(0, SK, SC), s: S(1, SK, SC), home: null });
@@ -49,3 +50,4 @@
       });
     }
     const settled = () => springs().every(sp => Math.abs(sp.x - sp.t) < .001 && Math.abs(sp.v) < .01);   // 거의 정확히 도착한 뒤에 화면을 바꿈 (배율 1% 차이도 10px 튐)
+});

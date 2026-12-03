@@ -1,3 +1,4 @@
+part(() => {
     const COL = ['#7f77dd', '#1d9e75', '#d85a30', '#d4537e'], NS = 'http://www.w3.org/2000/svg', wait = ms => new Promise(r => setTimeout(r, ms));
     const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5"/></svg>';
     const COMMON = {
@@ -14,3 +15,4 @@
     }
     const change = (rid, id, fn) => commit(rid, l => { const n = l.find(q => q.id === id); if (n) fn(n); return l; });
 
+});

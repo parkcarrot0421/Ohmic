@@ -1,3 +1,4 @@
+part(() => {
     /* 카드 팝업 '삭제': 고른 사진(들)을 지우고 앞뒤 사진을 이어 붙임. 지운 카드는 흐려지며 사라지고 아래 카드들이 부드럽게 올라옴 */
     removeRevs = async ids => {
       const cur = currentRec; if (!currentId || !cur) return;
@@ -30,3 +31,4 @@
       touch(); renderHistory();
     };
 
+});

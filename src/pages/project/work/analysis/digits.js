@@ -1,3 +1,4 @@
+part(() => {
   /* ---------- 숫자 0~9 템플릿 ---------- */
   const GLYPHS = '0123456789ABCDEFGHIJ';   // 학습해서 버릴 글자
   const DIGIT_MATCH = 0.62, DW = 12, DH = 16;
@@ -267,3 +268,4 @@
     return res;
   }
 
+});

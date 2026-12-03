@@ -1,3 +1,4 @@
+part(() => {
     /* --- 미니 회로 미리보기 --- */
     const prevImg = $('cxImg'), prevCv = $('cxCv'), prevEmpty = $('cxPrevEmpty');
     function renderPrev() {
@@ -37,3 +38,4 @@
       if (use) jumpToLine(use[0].line); else flash(p.id + ' 안 씀');
     });
 
+});

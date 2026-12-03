@@ -1,3 +1,4 @@
+part(() => {
     const revObj = () => { const g = groups(); return g[g.length - 1].p; };   // 가장 최근 수정본(줄의 맨 아래)
     const pairSvg = $('pairSvg'), links = [{ a: $('pairA'), b: $('pairB'), chip: $('pairChip') }];   // 이웃한 두 사진 사이마다 선 2개(사진·카드) + 변화 칩
     function link(a, b, path, k) {                           // 서로 마주 보는 모서리끼리 이음: 어디로 끌어도 이어짐
@@ -27,3 +28,4 @@
         L.chip.classList.toggle('on', !!txt && !!m); if (txt && m) { if (L.chip.textContent !== txt) L.chip.textContent = txt; L.chip.style.transform = `translate(${m[0].toFixed(1)}px,${m[1].toFixed(1)}px) scale(${(1 / z).toFixed(4)}) translate(-50%,-50%)`; }
       });
     }
+});

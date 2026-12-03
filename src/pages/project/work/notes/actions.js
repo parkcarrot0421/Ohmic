@@ -1,3 +1,4 @@
+part(() => {
     noteUI = {
       draw, wipe,
       add(main, x, y) {                                    // 자리를 정하면 선이 꽂히고 꼬리표가 열려 바로 쓸 수 있음
@@ -21,3 +22,4 @@
         commit(ref.rid, l => l.filter(q => q.id !== ref.id)); follow();
       },
     };
+});

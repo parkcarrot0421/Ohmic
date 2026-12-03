@@ -1,3 +1,4 @@
+part(() => {
   /* 선택창: Segmented Control(Connector / Digital / Analog) + 아래에서 알약이 패널로 열리는 Dynamic Menu */
   const drawBoard = () => render();                     // 선택창 안에도 render 가 따로 있어, 사진을 다시 그릴 때는 이것을 씀
   const pickUI = (() => {
@@ -117,3 +118,4 @@
     return { show, hide, sync };
   })();
 
+});

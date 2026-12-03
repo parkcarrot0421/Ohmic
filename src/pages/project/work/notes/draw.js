@@ -1,3 +1,4 @@
+part(() => {
     /* --- 화면 --- */
     const svgEl = (n, c) => { const e = document.createElementNS(NS, n); e.setAttribute('class', c); return e; };
     function viewOf(main) {
@@ -34,3 +35,4 @@
       });
       follow(500);
     }
+});

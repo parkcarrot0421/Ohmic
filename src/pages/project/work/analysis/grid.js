@@ -1,3 +1,4 @@
+part(() => {
   // 인식된 점들을 (x, y) 격자 좌표에 맞추고, 격자 밖 점은 버리고, 빠진 자리는 (선택) 채움
   function fitLayout(pts, pitch, W, Hh, fillMissing, prefer) {
     if (pts.length < 20 || !pitch) return null;
@@ -150,3 +151,4 @@
     return { cells, detected, inferred, dropped: pts.length - detected, groups, k: best.k };
   }
 
+});

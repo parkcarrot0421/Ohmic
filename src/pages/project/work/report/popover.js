@@ -1,3 +1,4 @@
+part(() => {
     /* 인식이 틀렸어요: 누른 메뉴 줄이 그대로 커지며 작성 창이 되고, 저장하면 작은 알약으로 줄어듦 (Morph Popover) */
     let openWrong = () => {};
     (() => {
@@ -86,3 +87,4 @@
       addEventListener('hashchange', () => shut(false));
     })();
     CARD_ACTIONS.edit = c => setEditing(c.main);             // 수정: 그 카드의 사진 위에 수정 창
+});

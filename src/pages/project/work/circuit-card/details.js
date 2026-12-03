@@ -1,3 +1,4 @@
+part(() => {
     /* 자세히 보기: 아래 카드가 튀지 않게 부드럽게 펼치고 접음 */
     const foldAnims = new WeakMap();
     workGrid.addEventListener('click', e => {
@@ -11,3 +12,4 @@
       foldAnims.set(d, { a, opening });
       a.onfinish = () => { d.open = opening; d.style.overflow = ''; foldAnims.delete(d); };
     });
+});

@@ -1,3 +1,4 @@
+part(() => {
     clearSnap = async main => {                            // 예전 사진의 '모두 지우기': 화면은 그대로 두고 그 사진만 뒤에서 다시 계산해 그림·말풍선·회로 정보를 바꿈
       const id = ([...items].find(([, it]) => it.main === main) || [])[0], pid = currentId;
       const rec = id && await dbDo('readonly', st => st.get(id)).catch(() => null);
@@ -77,3 +78,4 @@
       return true;
     }
     markReanalyzed = () => { if (!currentRec) return; onStateChanged(); renderHistory(); };
+});

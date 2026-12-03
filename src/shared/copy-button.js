@@ -1,3 +1,4 @@
+part(() => {
   // Copy Button: 아이콘이 체크로 바뀌고, 글자가 위로 굴러 Copy → Copied 가 되며 버튼 너비가 스프링으로 맞춰짐.
   // btn 안에 .cp-i-copy / .cp-i-ok(아이콘)와 .cp-roll > .cp-w > b ×3(기본·성공·실패 글자)가 있으면 어디서든 사용 가능.
   // 반환 함수: fx(state, snap)  state 0 기본 / 1 성공 / 2 실패, snap=true 면 애니메이션 없이 바로 적용
@@ -36,3 +37,4 @@
     return fx;
   }
 
+});

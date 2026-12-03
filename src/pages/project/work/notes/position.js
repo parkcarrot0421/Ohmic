@@ -1,3 +1,4 @@
+part(() => {
     /* --- 자리 --- */
     function holeAt(main, x, y) {                          // 지금 사진이면 누른 자리에서 가장 가까운 구멍
       const g = groups.find(q => q.main === main); if (!g || !g.live || !cells.length) return null;
@@ -18,3 +19,4 @@
       }
       return out;
     }
+});

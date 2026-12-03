@@ -1,3 +1,4 @@
+part(() => {
     const STM_TPL = [
       { id: 'blink', label: 'LED 깜빡이기', info: ['PC13 내장 LED', '기초'], code: `// LED 깜빡이기: Blue Pill 내장 LED(PC13)가 깜빡여요. (LOW일 때 켜짐)\nvoid setup() {\n  pinMode(PC13, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(PC13, LOW);\n  delay(500);\n  digitalWrite(PC13, HIGH);\n  delay(500);\n}\n` },
       { id: 'button', label: '버튼으로 LED 켜기', info: ['PA0 입력 · PC13', '입력'], code: `// 버튼으로 LED 켜기: PA0의 버튼을 누르면 PC13 LED가 켜져요.\nconst int BUTTON_PIN = PA0;\nconst int LED_PIN = PC13;\n\nvoid setup() {\n  pinMode(BUTTON_PIN, INPUT_PULLUP);\n  pinMode(LED_PIN, OUTPUT);\n}\n\nvoid loop() {\n  bool pressed = digitalRead(BUTTON_PIN) == LOW;\n  digitalWrite(LED_PIN, pressed ? LOW : HIGH);\n}\n` },
@@ -27,3 +28,4 @@
       stm32: { tpl: STM_TPL, parts: [], snip: SNIP, doc: Object.assign({}, FN_DOC, { PC13: ['PC13', 'Blue Pill 내장 LED (LOW=켜짐)'], INPUT_PULLUP: ['INPUT_PULLUP', '내부 풀업 입력'] }) },
       pi: { tpl: PI_TPL, parts: [], snip: PY_SNIP, doc: PY_DOC },
     };
+});

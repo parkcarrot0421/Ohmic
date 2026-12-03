@@ -1,3 +1,4 @@
+part(() => {
     /* --- 실행 (간이 시뮬레이터): 안전하게 작업자(Worker)에서 계산하고, 핀 값을 미리보기에 재생 --- */
     const WORKER_SRC = `
 self.onmessage = function (e) {
@@ -32,3 +33,4 @@ self.onmessage = function (e) {
   } catch (err) { if (err === 'cap') reason = 'cap'; else { self.postMessage({ error: String(err && err.message || err) }); return; } }
   self.postMessage({ events: events, end: Math.min(t, LIMIT), reason: reason });
 };`;
+});

@@ -1,3 +1,4 @@
+part(() => {
     // 사진 기록은 IndexedDB에 보관 (사진 원본 + 5V/GND·직접 연결 선택). 사용할 수 없으면 기록만 건너뜁니다.
     let dbPromise = null;
     const getDb = () => dbPromise || (dbPromise = new Promise((res, rej) => {
@@ -21,3 +22,4 @@
       return req;
     });
 
+});

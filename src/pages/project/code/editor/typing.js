@@ -1,3 +1,4 @@
+part(() => {
     let edTouched = false;                                   // 편집기를 직접 누르거나 입력한 적이 있는가 (없으면 커서 자리를 모르므로 알맞은 함수 안에 넣음)
     ['pointerdown', 'keydown'].forEach(ev => ed.addEventListener(ev, () => { edTouched = true; }));
     function placeCaret(key) {
@@ -46,3 +47,4 @@
         insertText('\n' + head.match(/^[ \t]*/)[0] + (LANG === 'py' ? (/:\s*$/.test(head) ? INDENT : '') : (/\{\s*$/.test(head) ? INDENT : '')));
       }
     });
+});

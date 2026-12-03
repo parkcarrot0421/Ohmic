@@ -1,3 +1,4 @@
+part(() => {
     function render() {
       world.style.transform = `translate(${cam.x.x.toFixed(2)}px,${cam.y.x.toFixed(2)}px) scale(${cam.z.x.toFixed(4)})`;
       objList.forEach(o => {
@@ -14,3 +15,4 @@
       }
       placeTools(); drawLinks(); drawGroups();
     }
+});

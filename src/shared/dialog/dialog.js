@@ -1,3 +1,4 @@
+part(() => {
     /* 확인 / 이름 입력 대화상자 */
     const dlg = $('pjDialog'), dlgForm = $('dlgForm'), dlgInput = $('dlgInput'), dlgOk = $('dlgOk');
     // Hold Button: 누르고 있으면 왼쪽부터 차오르고(글자는 채워진 만큼만 반전), 중간에 놓으면 스프링으로 되돌아가며 흔들림,
@@ -86,3 +87,4 @@
       });
     }
 
+});

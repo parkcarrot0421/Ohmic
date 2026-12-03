@@ -1,3 +1,4 @@
+part(() => {
     /* 프로젝트 화면 그리기 (프로젝트가 바뀔 때만 작업 영역을 비움) */
     renderProjectView = p => {
       const team = p.kind === 'team';
@@ -13,3 +14,4 @@
       }
       updateStats();
     };
+});

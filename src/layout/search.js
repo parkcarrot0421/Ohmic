@@ -1,3 +1,4 @@
+part(() => {
   const commandPalette = $('commandPalette'), commandTrigger = $('commandTrigger'), projectSearch = $('projectSearch');
   const commandRows = [...document.querySelectorAll('.command-row')];
   const commandList = $('commandList'), allRows = () => [...commandList.querySelectorAll('.command-row')];
@@ -57,3 +58,4 @@
   document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setCommandPalette(true); } });
   document.addEventListener('pointerdown', e => { if (!commandPalette.contains(e.target)) setCommandPalette(false); });
 
+});

@@ -1,3 +1,4 @@
+part(() => {
     function flushCode() {                                  // 대기 중인 저장을 바로 실행 (프로젝트를 옮기거나 창을 닫기 전에)
       clearTimeout(codeTimer);
       if (!pending) return;
@@ -18,3 +19,4 @@
       ed.scrollTop = 0; ed.scrollLeft = 0; ed.setSelectionRange(0, 0); edTouched = false;
       setCodeState('저장됨'); codeRender(); assistLoad(pj); assistSoon();
     }
+});

@@ -1,3 +1,4 @@
+part(() => {
 
     const pop = document.createElement('div');
     pop.className = 'card-pop'; pop.setAttribute('role', 'menu'); pop.setAttribute('aria-label', '카드 작업'); pop.tabIndex = -1; pop.hidden = true;
@@ -145,3 +146,4 @@
     }, true);
     addEventListener('resize', close);
     new MutationObserver(() => { if (!pop.hidden && (workArea.hidden || workArea.classList.contains('canvas') !== openedInCanvas)) close(); }).observe(workArea, { attributes: true, attributeFilter: ['class', 'hidden'] });   // 일반↔캔버스가 실제로 바뀌거나 작업 화면이 닫힐 때만 닫음
+});

@@ -1,3 +1,4 @@
+part(() => {
     /* --- 묶음(그룹) · 여러 개 선택 --- 사진+카드는 기본으로 한 묶음. 우클릭 메뉴로 해제/묶기, 기록은 사진별로 저장 */
     let grpMap = {}, selSet = new Set(), undoStack = [], redoStack = [], zBot = 0, nudgeT = 0, ctxObj = null;
     const gidOf = o => grpMap[o.key] || ('g:' + o.rid);
@@ -35,3 +36,4 @@
     guides.setAttribute('class', 'cv-guides'); guides.setAttribute('aria-hidden', 'true'); guides.append(gLx, gLy); world.append(guides);
     const mq = document.createElement('div'); mq.className = 'cv-marquee'; grid.append(mq);
     function hideOverlays() { mq.style.display = 'none'; gLx.style.display = gLy.style.display = 'none'; boxPool.forEach(el => el.style.display = 'none'); namePool.forEach(el => el.style.display = 'none'); }
+});

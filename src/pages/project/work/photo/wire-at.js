@@ -1,3 +1,4 @@
+part(() => {
   /* 마우스를 올리면 (x, y) 좌표 표시 */
   const tip = $('tip');
   const wireAt = (mx, my) => {
@@ -11,3 +12,4 @@
   const cancelHide = () => { clearTimeout(hideT); hideT = 0; };
   let pickFor = null;                                   // 선택창이 열려 있는 점퍼선
 
+});

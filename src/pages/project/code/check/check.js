@@ -1,3 +1,4 @@
+part(() => {
     /* --- 점검 탭 --- */
     const cxIssues = $('cxIssues'), cxBadge = $('cxBadge');
     let issuesKey = '';
@@ -29,3 +30,4 @@
       gmarks.innerHTML = Object.entries(best).map(([ln, lv]) => `<i class="gm ${lv}" style="top:${14 + (ln - 1) * 21 + 6}px"></i>`).join('');
     }
 
+});

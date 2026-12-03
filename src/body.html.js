@@ -1,0 +1,23 @@
+part(`
+@@include shared/effects.html
+<div class="app-shell">
+@@include layout/sidebar.html
+  <section class="workspace">
+@@include layout/topbar.html
+    <main>
+@@include pages/projects/list.html
+@@include pages/project/page.html
+@@include pages/recent/recent.html
+@@include pages/settings/settings.html
+    </main>
+  </section>
+</div>
+
+
+@@include pages/projects/new-project.html
+
+@@include shared/dialog/dialog.html
+
+@@include pages/project/work/view-settings/dialog.html
+
+`);

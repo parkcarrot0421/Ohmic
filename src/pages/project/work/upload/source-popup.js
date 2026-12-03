@@ -1,3 +1,4 @@
+part(() => {
   /* 사진 넣기 팝업: [사진 찍기 · 업로드]. 사진 찍기는 piShoot(라즈베리파이 카메라)로 사진 한 장을 받아 onShoot 이 이어받음. '+ 수정본'과 첫 사진 올리기 상자가 함께 씀 */
   function makeShootPop(anchor, onUpload, label, onShoot) {
     const pop = document.createElement('div');
@@ -39,3 +40,4 @@
     }, true);
     return api;
   }
+});

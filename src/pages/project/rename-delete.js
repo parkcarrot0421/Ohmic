@@ -1,3 +1,4 @@
+part(() => {
     /* 이름 변경 / 삭제 */
     $('pjRename').addEventListener('click', async () => {
       const p = getProject(currentId); if (!p) return;
@@ -16,3 +17,4 @@
       renderProjects(); location.hash = '#/projects';
     });
 
+});

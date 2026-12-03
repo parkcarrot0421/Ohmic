@@ -1,3 +1,4 @@
+part(() => {
     let homeTop = 0, homeMax = 0;
     function measureHomes() {                              // 닫을 때 돌아갈 원래 자리를 지금 레이아웃 기준으로 다시 잼 (같은 프레임 안에서 원상복구해 깜빡임 없음)
       const keep = objList.map(o => [o.el.style.translate, o.el.style.scale, o.el.style.width]), gH = grid.style.height, wt = world.style.transform, top0 = sc.scrollTop;
@@ -34,3 +35,4 @@
       snap(scr, sc.scrollTop); scr.t = fs != null ? fs : scroll0; scrollAnim = true;   // 사진이 돌아가는 움직임과 함께
       wake();
     }
+});

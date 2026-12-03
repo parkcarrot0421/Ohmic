@@ -1,3 +1,4 @@
+part(() => {
     /* --- 자동완성 · 함수 설명 --- */
     const acEl = $('codeAc'), tipEl = $('codeTip'), area = ed.parentElement;
     const mirror = document.createElement('div'); mirror.className = 'code-mirror'; mirror.setAttribute('aria-hidden', 'true'); area.append(mirror);
@@ -71,3 +72,4 @@
     ed.addEventListener('mouseleave', () => { clearTimeout(tipT); tipEl.classList.remove('on'); tipFor = null; });
     ed.addEventListener('scroll', () => tipEl.classList.remove('on'));
 
+});

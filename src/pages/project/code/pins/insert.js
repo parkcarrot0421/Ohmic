@@ -1,3 +1,4 @@
+part(() => {
     /* --- 핀 넣기 (이미 있는 상수는 건너뜀) --- */
     $('codePins').addEventListener('click', () => {
       const ids = pinList().map(p => p.id);
@@ -9,3 +10,4 @@
       insertText(COMMENT + ' 사진에서 가져온 핀\n' + lines.join('\n') + '\n\n'); flash(lines.length + '개 넣음');
     });
 
+});

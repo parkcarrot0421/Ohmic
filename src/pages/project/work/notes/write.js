@@ -1,3 +1,4 @@
+part(() => {
     async function send(t) {
       if (t.busy || t.sending) return;
       const text = t.ta.value.trim(); if (!text) { t.el.querySelector('.nt-ft span').textContent = '내용을 먼저 적어 주세요'; t.ta.focus({ preventScroll: true }); return; }
@@ -20,3 +21,4 @@
     }
     const tagOf = (main, rid, id) => { const v = views.get(main); return v && v.tags.get(rid + '/' + id); };
     function drawIn(t) { if (reduceMotion) return; wires(t.v); const L = t.wire.getTotalLength(); t.wire.animate([{ strokeDasharray: L, strokeDashoffset: L }, { strokeDasharray: L, strokeDashoffset: 0 }], { duration: 520, easing: 'cubic-bezier(.2,.85,.25,1)' }); t.el.classList.add('in'); t.pin.classList.add('in'); }
+});

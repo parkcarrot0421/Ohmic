@@ -1,3 +1,4 @@
+part(() => {
     /* --- 참고 탭 --- */
     const cxPT = $('cxPinTable'), cxSn = $('cxSnips'), cxFns = $('cxFns'), cxQ = $('cxQ');
     const PIN_NOTE = {
@@ -43,3 +44,4 @@
     }
     cxQ.addEventListener('input', renderFns);
 
+});

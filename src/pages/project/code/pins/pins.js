@@ -1,3 +1,4 @@
+part(() => {
     /* --- 핀 탭 --- */
     const cxRows = $('cxRows'), cxPow = $('cxPow'), cxLog = $('cxLog');
     let pinModes = {}, hot = null, simState = {}, simIn = {}, pinsKey = '';
@@ -88,3 +89,4 @@
       replaceAll(code); flash('채움');
     });
 
+});

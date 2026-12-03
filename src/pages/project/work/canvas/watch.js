@@ -1,3 +1,4 @@
+part(() => {
     const ro = new ResizeObserver(onResize); objList.forEach(o => ro.observe(o.el));
     canvasChain = type => {                                // 수정본 줄이 바뀜 (수정본 업로드, 다른 사진 불러오기 등)
       if (on) prevGroups.forEach(g => { if (g.rid) ridPos[g.rid] = posOf(g); });   // 바뀌기 전 사진별 자리 기억 (지금 사진 → 스냅샷이 되면 그 자리를 이어받음)
@@ -24,3 +25,4 @@
     };
     btn.addEventListener('click', () => (on ? exit(O.main.el) : enter()));
     canvasOpen = el => { if (on) { exit(el); return; } enter(); const o = objByEl.get(el); if (o && on) o.el.style.zIndex = ++zTop; };   // 이전 사진의 확대 버튼
+});

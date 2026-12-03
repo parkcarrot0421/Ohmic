@@ -1,3 +1,4 @@
+part(() => {
     /* 설정 */
     renderSettings = () => {
       document.querySelectorAll('[data-view]').forEach(c => { c.checked = $(c.dataset.view).checked; });
@@ -8,3 +9,4 @@
     document.querySelectorAll('[data-view]').forEach(c => c.addEventListener('change', () => { const t = $(c.dataset.view); t.checked = c.checked; t.dispatchEvent(new Event('change')); }));
     $('setPiBtn').addEventListener('click', async () => { await piSetup(); renderSettings(); });
 
+});

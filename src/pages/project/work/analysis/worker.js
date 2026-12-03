@@ -1,3 +1,4 @@
+part(() => {
   /* 인식은 뒤에서(Web Worker) 계산 → 그동안 화면이 멈추지 않음. 위 ANALYSIS 구간의 코드를 글자 그대로 워커에 넣어 같은 결과를 냄.
      워커를 못 쓰는 환경이면 null 을 돌려주고, run() 이 예전처럼 바로 계산함 */
   let worker = null, workerBad = false, jobId = 0, running = false; const jobs = new Map(), waiting = [];   // 한 번에 한 장씩
@@ -32,3 +33,4 @@ onmessage = e => { const m = e.data; try {
       if (running) waiting.push(go); else go();
     });
   }
+});

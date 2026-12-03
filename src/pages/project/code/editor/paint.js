@@ -1,3 +1,4 @@
+part(() => {
 
     const ed = $('codeEd'), hlCode = $('codeHl'), nums = $('codeNums');
     const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -41,3 +42,4 @@
     const flash = t => {
       if (t !== '저장됨') { toast(SAY[t] || t); return; }
       setCodeState(t); clearTimeout(stateTimer2); stateTimer2 = setTimeout(() => setCodeState(pending ? '저장 중…' : '저장됨'), 1800); };
+});

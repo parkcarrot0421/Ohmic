@@ -1,3 +1,4 @@
+part(() => {
     /* 수정 전 사진 카드의 말풍선: 지금 사진과 똑같이 '+N'을 누르면 문제 목록이 아래로 펼쳐지고, 다시 누르거나 다른 곳을 누르면 닫힘 */
     const snapLists = new Set();
     document.addEventListener('pointerdown', e => snapLists.forEach(a => { if (!a.box.contains(e.target)) a.close(); }));
@@ -19,3 +20,4 @@
       rb.onclick = () => (open ? api.close() : show());
       rb.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open ? api.close() : show(); } };
     }
+});

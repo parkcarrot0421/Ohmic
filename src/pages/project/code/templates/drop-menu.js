@@ -1,3 +1,4 @@
+part(() => {
     /* --- 드롭다운 (Dynamic Menu 형식: 알약이 패널로 열리고 항목이 하나씩 올라옴) --- */
     function makeDropMenu({ wrap, btn, menu, list, width = 300, maxH = 360, getItems, onOpen }) {
       let rows = [], isOpen = false, raf = 0, last = 0, gen = 0, hideT = 0;
@@ -93,3 +94,4 @@
       },
     });
 
+});

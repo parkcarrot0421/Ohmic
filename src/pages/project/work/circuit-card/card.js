@@ -1,3 +1,4 @@
+part(() => {
   // 오른쪽 '회로 정보' 패널: 핵심 5줄 + 안내 한 줄, 나머지는 '자세히 보기'
   function renderCircuit() {
     const has = cells.length > 0;
@@ -44,3 +45,4 @@
   }
   function circuitSum() { return { h: cells.length, w: wires.length + manual.length, v5: cells.filter(c => c.net).length, g: cells.filter(c => c.gnd).length, r: resistor ? 1 : 0, l: led ? 1 : 0 }; }
 
+});

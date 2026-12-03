@@ -1,3 +1,4 @@
+part(() => {
     /* 다시 분석: 고른 핀과 직접 이은 점퍼선은 그대로 두고 사진 인식만 다시 함 */
     const reRun = new Set();                               // 다시 분석하는 중인 사진 (여러 번 눌러도 한 번만)
     CARD_ACTIONS.reanalyze = async c => {
@@ -15,3 +16,4 @@
     };
     CARD_ACTIONS.wrong = c => openWrong(c);
 
+});

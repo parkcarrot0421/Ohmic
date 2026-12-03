@@ -1,3 +1,4 @@
+part(() => {
   // 사진이 없을 때의 안내(오류)는 업로드 영역 아래에, 있을 때는 사진 아래 상태 줄에
   let handleToken = 0, busyT = 0, busyOn = false;
   const busyBar = document.createElement('div');           // 사진을 분석하는 동안 아래에 뜨는 안내
@@ -18,3 +19,4 @@
     if (!holes.length || !cells.length) return baseMsg;
     return '분석 완료' + (analysis ? ` · ${(analysis.ms / 1000).toFixed(1)}초` : '');
   }
+});

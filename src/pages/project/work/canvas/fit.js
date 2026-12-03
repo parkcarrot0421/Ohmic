@@ -1,3 +1,4 @@
+part(() => {
     function fit(animate = true, list = null) {           // 사진과 패널이 한눈에 보이게 맞춤 (list: 고른 것만)
       const gw = grid.clientWidth, gH = gh.t, pad = 36, top = list ? pad : 64, bot = list ? pad : 88;   // 아래는 도구 막대, 위는 수정·연결 창 자리를 비워 둠
       let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -21,3 +22,4 @@
       });
     }
     const fitAll = () => { fit(); spaceCards(); fit(); };   // 맞춤 → 카드 간격 → 넓어진 만큼 다시 맞춤
+});

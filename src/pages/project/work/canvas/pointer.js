@@ -1,3 +1,4 @@
+part(() => {
     const objOf = el => objList.find(o => o.el === el);
     const pts = new Map(); let pinch = null, marq = null;   // 터치 두 손가락: 확대·축소 + 이동 / marq: 끌어서 고르는 사각형
     const pinchState = () => { const [a, b] = [...pts.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; };
@@ -111,3 +112,4 @@
       } else { snap(cam.x, cam.x.x - e.deltaX * k); snap(cam.y, cam.y.x - e.deltaY * k); }
       wake(); saveSoon();
     }, { passive: false });
+});

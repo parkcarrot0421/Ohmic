@@ -1,3 +1,4 @@
+part(() => {
   // 구멍마다 금속 다리가 들어온 흔적(양옆보다 어두운 가는 선)을 잰다. bx, by = 부품 몸통 위치, blockPx = 다리로 세지 않을 곳
   function legEvidence(cells, p, wires, bx, by, blockPx, far) {
     const w = cv.width, h = cv.height, d = imgData.data, n = w * h, gray = new Float32Array(n);
@@ -43,3 +44,4 @@
     return { cand, s, gain };
   }
 
+});

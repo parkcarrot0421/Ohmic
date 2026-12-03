@@ -1,3 +1,4 @@
+part(() => {
     /* --- 분석 갱신 --- */
     let assistTimer = 0;
     function refreshAssist() {
@@ -12,3 +13,4 @@
     function assistShow() { refreshAssist(); cxTab(cxIdx, false); bdSync(false); }
     function assistLoad(pj) { stopSim(true); pinModes = pj.pinModes || {}; simIn = {}; an = analyze(ed.value); pinsKey = ''; }
 
+});

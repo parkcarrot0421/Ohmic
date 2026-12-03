@@ -1,3 +1,4 @@
+part(() => {
     const cvxLayer = document.createElement('div'); cvxLayer.className = 'cvx-layer'; world.append(cvxLayer);
     function syncGhosts() {                                // 사진마다 돌아가기 버튼을 위쪽 층에 하나씩 두고 사진 오른쪽 위 끝을 따라가게 함 (화면에서 늘 같은 크기)
       const z = Math.max(.05, cam.z.x), keep = new Set();
@@ -27,3 +28,4 @@
       [...cvxLayer.children].forEach(g => { if (!keep.has(g)) g.remove(); });
     }
     function ghostsOff() { cvxLayer.textContent = ''; objList.forEach(o => { o.ghost = null; o.ghostFor = null; }); }
+});

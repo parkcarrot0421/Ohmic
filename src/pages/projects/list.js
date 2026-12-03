@@ -1,3 +1,4 @@
+part(() => {
     const STORE = 'ohmic.projects';
     const KINDS = {
       individual: { label: '개인', title: '개인 프로젝트', sub: '혼자 진행하는 프로젝트의 이름을 지어주세요.', ph: '예: LED 깜빡이 회로', w: 340, startW: 56, avatars: 1 },
@@ -36,3 +37,4 @@
     listProjects = () => [...projects].sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
     renderProjects();
 
+});

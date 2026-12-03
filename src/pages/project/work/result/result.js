@@ -1,3 +1,4 @@
+part(() => {
   /* ---------- 분석 결과 말풍선 (Goo Thinking: 점 세 개 → 한 방울 → 말풍선이 열려 결과 표시) ---------- */
   (() => {
     const res = $('result'), rb = $('rb'), rans = $('rans'), rcount = $('rcount'), rlist = $('rlist'), rlistUl = $('rlistUl');
@@ -130,3 +131,4 @@
     new MutationObserver(sync).observe(warn, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   })();
 
+});

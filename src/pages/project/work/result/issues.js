@@ -1,3 +1,4 @@
+part(() => {
   /* 선택한 점퍼 역할(5V/GND)에 따라 핀 색·저항 안내를 다시 계산 */
   const sameNet = (t, c) => c.group === t.group && (isRail(t.y) ? c.y === t.y : c.x === t.x);   // 같은 열 5개 / 전원줄은 같은 줄
   const pinList = list => list.sort((a, b) => a.y - b.y || a.x - b.x).map(c => `(${c.x},${c.y})`).join(' ');
@@ -53,3 +54,4 @@
 
   const ledSeries = () => !!(led && resistor && led.legs.some(a => a && resistor.legs.some(b => b && sameNet(a, b))));   // LED와 저항이 같은 열에서 이어짐
 
+});

@@ -1,3 +1,4 @@
+part(() => {
     function openPhoto(id, keepTab) {
       if (!keepTab) { resumeCanvas = null; setTab('work'); }
       if (currentRec && currentRec.id === id) return;       // 이미 열려 있는 사진
@@ -19,3 +20,4 @@
       }).catch(stop);
     }
     const noteLast = id => { const p = getProject(currentId); if (p && p.lastPhoto !== id) { p.lastPhoto = id; save(); } };
+});

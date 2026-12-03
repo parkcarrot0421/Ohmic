@@ -1,3 +1,4 @@
+part(() => {
   function applyRoles() {
     cells.forEach(c => { c.net = false; c.gnd = false; c.out = false; c.sig = null; });
     wires.forEach(wv => { wv.power = null; });
@@ -108,3 +109,4 @@
     renderCircuit();
   }
 
+});

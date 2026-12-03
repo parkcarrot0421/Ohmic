@@ -1,3 +1,4 @@
+part(() => {
     /* 탭 */
     const tabs = [...document.querySelectorAll('#pjTabs .tab')];
     let tabBoot = true; const TAB_KEY = 'ohmic.tab';       // 새로고침해도 보던 탭으로
@@ -24,3 +25,4 @@
       n.focus(); goTab(n.dataset.tab);
     });
 
+});

@@ -1,3 +1,4 @@
+part(() => {
     /* --- 정리 (들여쓰기) --- */
     function formatCode(src) {
       let depth = 0, inBlock = false;
@@ -18,3 +19,4 @@
       snapshot('정리'); replaceAll(out); flash('정리됨');
     });
 
+});

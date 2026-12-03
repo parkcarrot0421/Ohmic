@@ -1,3 +1,4 @@
+part(() => {
     /* --- 흐린 제안 --- */
     function fixIdea(t) {                                  // 고침을 쓸 때: 두 사진의 실제 변화로 만든 문장
       const a = gi(t.rid), me = gi(t.g.rid), b = me > a ? me : groups.length - 1; if (a < 0 || b <= a) return '';
@@ -43,3 +44,4 @@
       await wait(reduceMotion ? 0 : 380); t.busy = false; t.ta.readOnly = false; if (!t.ta.isConnected) return;
       t.ta.value += g; suggest(t); t.ta.focus({ preventScroll: true }); t.ta.setSelectionRange(t.ta.value.length, t.ta.value.length);
     }
+});

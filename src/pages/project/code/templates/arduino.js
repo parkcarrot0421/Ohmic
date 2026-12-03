@@ -1,3 +1,4 @@
+part(() => {
     /* --- 코드 탭: 아두이노 스케치를 쓰고 저장하는 기본 편집기 --- */
     let CODE_TPL = [
       { id: 'blink', label: 'LED 깜빡이기', code: `// LED 깜빡이기: 13번 핀의 LED가 0.5초 간격으로 켜졌다 꺼져요.
@@ -70,3 +71,4 @@ void loop() {
     ];
     let BLANK = CODE_TPL.find(t => t.id === 'empty');
     const TPL_INFO = { blink: ['D13 출력 · delay', '기초'], button: ['D2 입력 · D13 출력', '입력'], fade: ['D9 · analogWrite', 'PWM'], analog: ['A0 · 시리얼 출력', '아날로그'], empty: ['setup / loop만', '기본'] };
+});

@@ -1,3 +1,4 @@
+part(() => {
   function shrink(src) {                       // 분석용 크기로 줄인 사진
     const w0 = src.naturalWidth || src.width, h0 = src.naturalHeight || src.height, k = Math.min(1, MAX / Math.max(w0, h0)), c = document.createElement('canvas');
     c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
@@ -68,3 +69,4 @@
   }
 
   let shownHand = [];
+});

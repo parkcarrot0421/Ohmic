@@ -1,3 +1,4 @@
+part(() => {
     /* --- 오른쪽 패널: 탭 (Segmented Control) --- */
     const cxSeg = $('cxSeg'), cxHl = $('cxHl'), cxBtns = [...cxSeg.querySelectorAll('button')], cxPanes = ['pins', 'check', 'ref'].map(k => $('cx-' + k));
     const cxX = S(0, 300, 20);
@@ -30,3 +31,4 @@
       const n = (cxIdx + (e.key === 'ArrowRight' ? 1 : -1) + 3) % 3; cxBtns[n].focus(); cxTab(n);
     });
 
+});

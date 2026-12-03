@@ -1,3 +1,4 @@
+part(() => {
     /* --- 템플릿 (부품별 템플릿은 사진에서 고른 핀으로 채움) --- */
     let PART_TPL = [
       { id: 'servo', label: '서보', code: `#include <Servo.h>\n\nconst int SERVO_PIN = {P};\nServo servo;\n\nvoid setup() {\n  servo.attach(SERVO_PIN);\n}\n\nvoid loop() {\n  for (int a = 0; a <= 180; a += 5) {\n    servo.write(a);\n    delay(20);\n  }\n  for (int a = 180; a >= 0; a -= 5) {\n    servo.write(a);\n    delay(20);\n  }\n}\n` },
@@ -30,3 +31,4 @@
       replaceAll(code, 0); ed.scrollTop = 0; codePos();
     }
 
+});

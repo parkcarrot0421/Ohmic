@@ -1,3 +1,4 @@
+part(() => {
     function cleanup() {
       stopScroll();
       active = false; on = false; drag = null; sel = null; noClick = false; closeMenu(); setSel([]); hideOverlays(); clearTimeout(fitT); clearTimeout(pairFitT); clearTimeout(saveT);
@@ -16,3 +17,4 @@
     }
     const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
     const snap = (sp, v) => { sp.x = sp.t = v; sp.v = 0; };
+});

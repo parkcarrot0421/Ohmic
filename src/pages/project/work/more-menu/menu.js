@@ -1,3 +1,4 @@
+part(() => {
   /* ---------- 더보기 메뉴 ---------- */
   const more = $('more'), moreBtn = $('moreBtn');
   const setMore = open => { more.classList.toggle('open', open); moreBtn.setAttribute('aria-expanded', String(open)); };
@@ -12,3 +13,4 @@
   document.addEventListener('pointerdown', e => { if (!more.contains(e.target)) setMore(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') setMore(false); });
 
+});

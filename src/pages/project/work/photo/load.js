@@ -1,3 +1,4 @@
+part(() => {
   function handle(file, opts = {}) {
     if (!file || !(file.type.startsWith('image/') || /\.(jpe?g|jfif|png|webp|gif|bmp)$/i.test(file.name))) { notify('이미지 파일을 올려주세요.'); return; }
     if (!opts.photoId) workEmpty.classList.remove('restoring');
@@ -46,3 +47,4 @@
 
   window.OhmicTest = { load: f => handle(f) };   // tests/bench.html 이 사진을 넣어 분석시키는 통로 (화면 동작과 무관)
 
+});

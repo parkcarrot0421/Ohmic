@@ -1,3 +1,4 @@
+part(() => {
     function build(v, g, e) {
       const t = { key: e.rid + '/' + e.n.id, v, g, rid: e.rid, id: e.n.id, carry: e.carry, open: false, kind: '시도', ghost: '', hov: false, pos: [0, 0] };
       const el = t.el = document.createElement('div'); el.className = 'nt-tag';
@@ -72,3 +73,4 @@
     const gone = t => commit(t.rid, l => l.filter(n => n.id !== t.id));
     function reveal(t) { if (!workArea.classList.contains('canvas')) setTimeout(() => { if (t.el.isConnected) t.el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' }); }, reduceMotion ? 0 : 430); }
 
+});

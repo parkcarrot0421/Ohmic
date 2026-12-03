@@ -1,3 +1,4 @@
+part(() => {
   /* ---------- 그리기 ---------- */
   /* ---------- 인식 업그레이드: 보드만 잘라 고해상도로 다시 분석 + 보충한 자리 재확인 ---------- */
   const HI_PITCH = 22, HI_MAX = 3200;          // 2차 분석 목표 구멍 간격(px), 잘라낸 영상의 최대 크기
@@ -132,3 +133,4 @@
     return { pts: res.pts, pitch: res.pitch, digits: res.digits || 0, scale: A.scale, fit, resistor, wires, wireId, led, ms: performance.now() - t };
   }
   /*ANALYSIS-END*/
+});

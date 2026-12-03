@@ -1,3 +1,4 @@
+part(() => {
     /* ========== 코드 도우미: 핀 · 점검 · 참고 / 자동완성 / 찾기 / 기록 / 실행 ========== */
     const PWM_PINS = new Set([3, 5, 6, 9, 10, 11]);
     const isPwm = id => BOARDS[boardKey].pwm.has(id);
@@ -65,3 +66,4 @@
       return new RegExp('\\b' + n + '\\b').test(ed.value) ? n : (boardKey === 'arduino' ? (id[0] === 'D' ? String(+id.slice(1)) : id) : boardKey === 'pi' ? id.slice(4) : id);
     };
 
+});

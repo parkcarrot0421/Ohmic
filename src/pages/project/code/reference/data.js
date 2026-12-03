@@ -1,3 +1,4 @@
+part(() => {
     /* --- 참고 데이터 --- */
     let FN_DOC = {
       pinMode: ['pinMode(핀, 모드)', '핀을 입력/출력으로'], digitalWrite: ['digitalWrite(핀, 값)', 'HIGH/LOW 내보내기'], digitalRead: ['digitalRead(핀)', '핀 값 읽기 (0/1)'],
@@ -34,3 +35,4 @@
       ed.setSelectionRange(start + sn.sel[0], start + sn.sel[1]);
     }
 
+});

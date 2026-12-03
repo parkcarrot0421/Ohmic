@@ -1,3 +1,4 @@
+part(() => {
   // 점퍼선이 꽂힌 핀 종류: Connector(5V·GND) / Digital(D0~D13) / Analog(A0~A5). 디지털·아날로그는 색으로만 구분
   // 보드별 설정: 핀 목록, 언어, 파일 종류. 핀 지정 이름은 보드에 따라 D3 / PA0 / GPIO17 처럼 달라짐
   const range = (pre, a, b) => Array.from({ length: b - a + 1 }, (_, i) => pre + (a + i));
@@ -9,3 +10,4 @@
   let boardKey = 'arduino';
   const isPower = r => r === '5V' || r === 'GND' || r === '3V3';
   const roleColor = r => ROLE_COLOR[r] || (/^A\d$/.test(r || '') ? '#ffd23f' : '#ff5fa2');
+});

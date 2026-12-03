@@ -1,3 +1,4 @@
+part(() => {
     function resultHtml(box, list, need) {                  // 말풍선을 새 판단으로 바꾼 모습 (문제 있음 / 핀 선택 안내 / 이상 없음)
       const c = box.cloneNode(true), rb = c.querySelector('.rb'); c.querySelectorAll('.rlist').forEach(n => n.remove()); if (!rb) return c.innerHTML;
       const f = list[0], text = f ? f.text : need ? '바깥에서 오는 점퍼선의 연결 핀을 선택해 주세요' : '', a = rb.querySelector('.rans'), n = list.length - 1;
@@ -13,3 +14,4 @@
       rb.style.width = (text ? w + 32 + chip : 44) + 'px'; rb.style.height = (text ? h + 22 : 44) + 'px'; rb.style.borderRadius = '22px';
       return c.innerHTML;
     }
+});

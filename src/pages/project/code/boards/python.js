@@ -1,3 +1,4 @@
+part(() => {
     /* --- 보드: Arduino / STM32 (둘 다 C++ 스케치) / Raspberry Pi (Python) --- */
     const PY_KW = new Set('import from as def class return if elif else for while in not and or is try except finally with pass break continue lambda global raise yield print'.split(' '));
     const PY_CONST = new Set(['None', 'True', 'False', 'GPIO', 'BCM', 'BOARD', 'OUT', 'IN', 'HIGH', 'LOW', 'PUD_UP', 'PUD_DOWN', 'RISING', 'FALLING', 'BOTH']);
@@ -70,3 +71,4 @@
       if (lines.length) { const mm = /GPIO\.setmode\s*\([^)]*\)[^\n]*\n/.exec(code), at = mm ? mm.index + mm[0].length : 0; code = code.slice(0, at) + lines.join('\n') + '\n' + code.slice(at); }
       replaceAll(code); flash('채움');
     }
+});

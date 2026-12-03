@@ -1,3 +1,4 @@
+part(() => {
   function render() {
     if (!imgData) return;
     if (showImg.checked) ctx.putImageData(imgData, 0, 0);
@@ -64,3 +65,4 @@
     }
   }
 
+});

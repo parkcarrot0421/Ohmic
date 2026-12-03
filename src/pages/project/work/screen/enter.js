@@ -1,3 +1,4 @@
+part(() => {
   // 업로드 영역이 사라지고 작업 화면이 들어오는 전환
   let enterGen = 0, countToken = 0;
   function countUp(to, ms = 700) {
@@ -22,3 +23,4 @@
     const g = ++enterGen;
     setTimeout(() => { if (g === enterGen) go(); }, reduceMotion ? 0 : 220);
   }
+});

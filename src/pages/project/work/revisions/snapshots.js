@@ -1,3 +1,4 @@
+part(() => {
     /* 수정본: 원본 → 수정본 1 → 수정본 2 … 를 위에서 아래로 쌓아 보여줌. 지금 사진만 실시간 분석, 나머지는 저장된 모습(스냅샷) */
     const rvAdd = $('rvAdd'), tplMain = $('snapMain'), tplPanel = $('snapCircuit'), liveMain = document.querySelector('.work-main:not(.snap)'), livePanel = $('circuit');
     let revToken = 0, snapT = 0, lastChainKey = '';
@@ -68,3 +69,4 @@
       })().catch(() => null));
       return oldFills.get(rec.id).then(out => { if (!out) return; if (sum && sum.l == null) sum.l = out.l; if (rec.snap && !rec.snap.list) rec.snap.list = out.list; });
     }
+});

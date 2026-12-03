@@ -1,3 +1,4 @@
+part(() => {
     /* --- 우클릭 메뉴 --- */
     const menu = document.createElement('div'); menu.className = 'cv-menu'; menu.setAttribute('role', 'menu'); grid.append(menu);
     const MENU = [
@@ -40,3 +41,4 @@
       if (o) { closeMenu(); openCardPopup(oe, e.clientX, e.clientY, true); }   // 카드 위: 카드 작업 팝업 (배치 메뉴는 '사용자화...' 안으로)
       else openMenu(e.clientX, e.clientY);                // 빈 곳: 예전 배치 메뉴 그대로
     });
+});

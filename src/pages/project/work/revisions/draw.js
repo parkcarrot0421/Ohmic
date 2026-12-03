@@ -1,3 +1,4 @@
+part(() => {
     function renderRevs() {
       const my = ++revToken, cur = currentRec;
       if (!currentId || !cur) { rvAdd.classList.remove('on'); return setChain([], null, my); }
@@ -20,3 +21,4 @@
       rec.sum = s; onStateChanged(); renderRevs(); scheduleSnap();
     };
 
+});

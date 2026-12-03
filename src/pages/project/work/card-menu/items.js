@@ -1,3 +1,4 @@
+part(() => {
     const SHEET_W = 560;
     const ic = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
     const MENU = [
@@ -16,3 +17,4 @@
     window.OhmicCardActions = CARD_ACTIONS;
     CARD_ACTIONS.del = c => removeRevs(c.rids || [c.rid]);   // 삭제: 앞뒤 사진을 이어 붙이며 지움 (여러 장을 골라 뒀으면 전부)
 
+});

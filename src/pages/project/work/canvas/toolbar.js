@@ -1,3 +1,4 @@
+part(() => {
     /* --- 패널 아래 툴바 (Morph Tooltip): 도구 사이를 늘어나며 이동하는 하나의 툴팁 --- */
     const tb = $('cvTools'), tip = $('cvTip'), tail = $('cvTail'), thl = $('cvHl'), tbtn = [...tb.querySelectorAll('.cvtool')], labs = [...tip.querySelectorAll('.lab')].map(el => ({ el, o: S(0, 420, 32), dir: 0, w: 96 }));
     const BW = 52, PAD = 6, LEAD = [620, 36], TRAIL = [190, 19], cxp = i => PAD + i * (BW + 4) + BW / 2;
@@ -53,3 +54,4 @@
       b.addEventListener('click', () => setTool(b.dataset.tool));
     });
     $('cvBar').addEventListener('pointerleave', leave);
+});

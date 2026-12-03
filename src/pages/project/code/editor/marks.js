@@ -1,3 +1,4 @@
+part(() => {
     /* --- 줄 이동 · 되돌릴 수 있는 전체 교체 --- */
     function replaceAll(text, caret) {
       ed.focus(); ed.setSelectionRange(0, ed.value.length); insertText(text);
@@ -45,3 +46,4 @@
     document.addEventListener('selectionchange', () => { if (document.activeElement === ed) { marks.br = bracketMatch(); renderMarks(); } });
     ed.addEventListener('scroll', () => { mk.style.transform = `translate(${-ed.scrollLeft}px,${-ed.scrollTop}px)`; gmarks.style.transform = `translateY(${-ed.scrollTop}px)`; });
 
+});

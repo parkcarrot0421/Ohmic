@@ -1,3 +1,4 @@
+part(() => {
     function wrapCalls(src, names) {                           // delay·사용자 함수 호출을 (yield* …) 로 감쌈
       let out = '', i = 0; const idRe = /[A-Za-z_]\w*/y;
       while (i < src.length) {
@@ -35,3 +36,4 @@
       code = wrapCalls(code, names);
       return defs.join('\n') + '\n' + statics.join('\n') + '\n' + code + '\nreturn { setup: typeof setup === "function" ? setup : null, loop: typeof loop === "function" ? loop : null };';
     }
+});

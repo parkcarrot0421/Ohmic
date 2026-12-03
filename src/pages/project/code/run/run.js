@@ -1,3 +1,4 @@
+part(() => {
     const sim = { worker: null, on: false, ev: [], i: 0, t0: 0, end: 0, raf: 0, dog: 0 };
     const runBtn = $('codeRun');
     function setRunUI(on) { runBtn.setAttribute('aria-pressed', String(on)); runBtn.querySelector('span').textContent = on ? '정지' : '실행'; }
@@ -48,3 +49,4 @@
     runBtn.addEventListener('click', () => (sim.on ? stopSim(false) : runSim()));
 
 
+});

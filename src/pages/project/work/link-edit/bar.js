@@ -1,3 +1,4 @@
+part(() => {
   // 점퍼 연결 모드에 맞춰 버튼·안내 바 상태 동기화
   function syncLinkUI() {
     $('linkBtn').setAttribute('aria-pressed', String(linking));
@@ -16,3 +17,4 @@
       slot.classList.remove('open');
     }
   }
+});

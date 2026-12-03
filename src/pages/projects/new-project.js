@@ -1,3 +1,4 @@
+part(() => {
     /* --- 모달 --- */
     const ov = $('pmOverlay'), menu = $('pmMenu'), card = $('pmCard'), head = $('pmHead'), b1 = $('pmB1'), b2 = $('pmB2');
     const input = $('pmName'), create = $('pmCreate'), body = $('pmBody'), avBox = $('pmAvatars');
@@ -149,3 +150,4 @@
         else if (!ov.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
       }
     });
+});

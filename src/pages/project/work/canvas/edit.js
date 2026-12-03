@@ -1,3 +1,4 @@
+part(() => {
     /* 되돌리기: 사진별 이름(key)으로 위치·배율·묶음 상태를 기억 */
     const snapState = () => ({ pos: Object.fromEntries(visibleObjs().map(o => [o.key, [o.x.t, o.y.t, o.s.t]])), grp: { ...grpMap }, arranged });
     function pushUndo() { undoStack.push(snapState()); if (undoStack.length > 60) undoStack.shift(); redoStack = []; }
@@ -35,3 +36,4 @@
       if (!nudgeT) pushUndo(); clearTimeout(nudgeT); nudgeT = setTimeout(() => { nudgeT = 0; }, 700);
       arranged = true; l.forEach(o => { o.x.t += dx; o.y.t += dy; }); wake(); saveSoon();
     }
+});
