@@ -5,10 +5,9 @@
   .lg { width: min(304px, 100%); margin: 0 auto; padding-top: clamp(56px, 18vh, 176px); }
   .lg-logo { display: block; width: 176px; height: auto; margin: 0 auto 60px; overflow: visible; color: var(--ink); }
   .lg-logo path { fill: none; stroke: currentColor; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
-  .lg-logo circle { fill: currentColor; transition: fill .16s ease, filter .3s ease; }   /* i 의 점 = LED */
-  .lg-logo.on circle { fill: #34d17a; filter: drop-shadow(0 0 5px rgba(52,209,122,.75)); }
-  .lg-logo.bad circle { fill: #e5322d; animation: lgBlink .5s steps(2, jump-none) 1; }
-  @keyframes lgBlink { 0%, 50% { opacity: 1; } 25%, 75% { opacity: .15; } 100% { opacity: 1; } }
+  .lg-logo circle { fill: currentColor; transition: fill .45s ease-in-out; }   /* i 의 점 = LED */
+  .lg-logo.on circle { fill: #34d17a; }
+  .lg-logo.bad circle { fill: #e5322d; }
   .lg-f { position: relative; margin-bottom: 18px; } .lg-f[hidden] { display: none; }
   .lg-f label { display: block; margin-bottom: 7px; color: var(--muted); font-size: 13px; }
   .lg-f input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--ink) 16%, var(--bg)); border-radius: 10px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; outline: 0; transition: border-color .15s ease; }
@@ -28,4 +27,4 @@
   .lg-code button { height: 40px; padding: 0 12px; border: 0; border-radius: 7px; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; } .lg-code button:hover { color: var(--ink); }
   @media (max-height: 620px) { .lg { padding-top: 32px; } .lg-logo { width: 140px; margin-bottom: 32px; } }
   @media (prefers-color-scheme: dark) { .lg-say.bad { color: #ff6b66; } .lg-f input[aria-invalid] { border-color: #ff6b66; } .lg-f input[aria-invalid]:focus { box-shadow: inset 0 0 0 1px #ff6b66; } }
-  @media (prefers-reduced-motion: reduce) { .login, .lg-logo circle { transition: none; } .lg-logo.bad circle { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .login, .lg-logo circle { transition: none; } }

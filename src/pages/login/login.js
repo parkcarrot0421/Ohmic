@@ -8,7 +8,7 @@ part(() => {
     function tell(text, field) {
       say.textContent = text; say.classList.toggle('bad', !!field);
       [id, pw, code].forEach(i => { if (i === field) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid'); });
-      if (field) { logo.classList.remove('bad'); void logo.getBoundingClientRect(); logo.classList.add('bad'); field.focus(); }
+      if (field) { logo.classList.add('bad'); field.focus(); }
     }
     function setMode(m) {
       mode = m; const [a, b, c] = TEXT[m]; go.textContent = a; $('lgPwL').textContent = b; swap.textContent = c;
@@ -21,9 +21,9 @@ part(() => {
     swap.addEventListener('click', () => { setMode(mode === 'in' ? 'up' : 'in'); (id.value ? pw : id).focus(); });
     lost.addEventListener('click', () => { setMode('reset'); (id.value ? code : id).focus(); });
     [id, pw, code].forEach(i => i.addEventListener('input', () => { if (i.hasAttribute('aria-invalid')) tell(mode === 'up' ? '이 브라우저에만 저장돼요.' : ''); logo.classList.remove('bad'); }));
-    function enter() {                                      // i 의 점에 초록불이 켜지고 들어감
+    function enter() {                                      // i 의 점이 초록으로 다 바뀐 뒤 들어감
       logo.classList.remove('bad'); logo.classList.add('on');
-      setTimeout(() => { el.classList.add('out'); setTimeout(() => location.reload(), reduceMotion ? 0 : 260); }, reduceMotion ? 0 : 520);
+      setTimeout(() => { el.classList.add('out'); setTimeout(() => location.reload(), reduceMotion ? 0 : 260); }, reduceMotion ? 0 : 620);
     }
     function showCode(c) { form.hidden = true; $('lgAlt').hidden = true; $('lgNew').textContent = c; $('lgDone').hidden = false; $('lgCopy').focus(); }
     $('lgCopy').addEventListener('click', async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText($('lgNew').textContent); b.textContent = '복사됨'; } catch { b.textContent = '복사 안 됨'; } setTimeout(() => { b.textContent = '복사'; }, 1600); });
