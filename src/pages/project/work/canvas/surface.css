@@ -1,5 +1,5 @@
   .cvgrip, .cvscale { display: none; }
-  .work-area.canvas .cvgrip { display: block; position: absolute; left: 30px; top: calc(-22px * var(--iz, 1)); width: 54px; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 22%, var(--bg)); scale: var(--iz, 1); transform-origin: 0 0; cursor: grab; transition: background .16s ease; }
+  .work-area.canvas .cvgrip { display: block; position: absolute; left: 30px; top: calc(-22px * min(var(--ctl, 1), 2)); width: 54px; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 22%, var(--bg)); scale: min(var(--ctl, 1), 2); transform-origin: 0 0; cursor: grab; transition: background .16s ease; }
   .work-area.canvas .cvgrip:hover { background: #ff9f0a; }
   .work-area.canvas .circuit.sel .cvscale { display: block; position: absolute; right: 8px; bottom: 8px; z-index: 3; width: 14px; height: 14px; border: 2px solid var(--bg); border-radius: 4px; background: #ff9f0a; cursor: nwse-resize; }
   .work-area.canvas.nogrid .canvas-bg { background-image: none; }

@@ -1,5 +1,5 @@
   .snap .stage-wrap .cvx-btn { z-index: 3; }
-  .work-area.canvas .stage-wrap > .cvx-btn { left: calc(100% - 1px * var(--iz, 1)); top: calc(14px * var(--iz, 1)); scale: var(--iz, 1); transform-origin: 0 0; }   /* 작업 화면과 같은 자리(사진 오른쪽, 위 끝 맞춤)에서 확대·축소해도 같은 크기 */
+  .work-area.canvas .stage-wrap > .cvx-btn { left: calc(100% - 1px * var(--ctl, 1)); top: calc(14px * var(--ctl, 1)); scale: var(--ctl, 1); transform-origin: 0 0; }   /* 작업 화면과 같은 자리(사진 오른쪽, 위 끝 맞춤)에서 확대·축소해도 같은 크기 (많이 축소하면 사진과 함께 작아짐) */
   .work-area.canvas .cvx-btn .i-out { opacity: 0; transform: scale(.6) rotate(45deg); }
   .work-area.canvas .cvx-btn .i-in { opacity: 1; transform: none; }
   /* 캔버스에서는 버튼을 사진 안이 아니라 모든 카드 위의 별도 층(.cvx-layer)에 따로 그림 → 카드가 위로 올라와도 버튼은 항상 보임. 사진 안의 원래 버튼은 숨김(눌림은 위 버튼이 대신 전달) */

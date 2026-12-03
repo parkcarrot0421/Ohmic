@@ -1,5 +1,5 @@
 part(() => {
-    const PAIR_GAP = 88, CARD_GAP = 20, NEXT_GAP = 56, BTN_CLEAR = 56;   // BTN_CLEAR: 돌아가기 버튼(화면에서 항상 같은 크기)이 차지하는 38px + 카드와의 여백 18px (작업 화면과 같은 간격)   // NEXT_GAP: 사진 오른쪽 끝~카드 (사이에 확대 버튼이 들어감)
+    const PAIR_GAP = 88, CARD_GAP = 20, NEXT_GAP = 56;   // NEXT_GAP: 사진 오른쪽 끝~카드의 최소 간격 (사이에 확대 버튼이 들어감)
     const box = o => ({ l: o.x.t, t: o.y.t, r: o.x.t + o.el.offsetWidth * o.s.t, b: o.y.t + o.el.offsetHeight * o.s.t });
     function applyPos() {                                 // 기억한 배치(ridPos)대로 놓기. 처음 보는 사진은 앞 사진 묶음 바로 아래에 같은 모양(카드 위치)으로
       const gs = groups();
@@ -29,7 +29,7 @@ part(() => {
         g.p.x.t = x0; g.p.y.t = y; g.p.s.t = 1; g.p.pushY = g.c.pushY = 0;
         if (stacked()) { g.c.x.t = x0 + (pw - g.c.el.offsetWidth) / 2; g.c.y.t = y + g.p.el.offsetHeight + CARD_GAP; }
         else { g.c.x.t = x0 + (sw ? sw.offsetLeft + sw.offsetWidth : pw - PHOTO_PAD) + cardGap(); g.c.y.t = y + top; }
-        g.c.s.t = 1;   // 사진 오른쪽 끝에서 56px (축소돼 있으면 그만큼 더)
+        g.c.s.t = 1;
         y = Math.max(y + g.p.el.offsetHeight, g.c.y.t + g.c.el.offsetHeight) + PAIR_GAP;
       });
       wake();

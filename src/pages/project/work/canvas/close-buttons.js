@@ -1,7 +1,7 @@
 part(() => {
     const cvxLayer = document.createElement('div'); cvxLayer.className = 'cvx-layer'; world.append(cvxLayer);
     function syncGhosts() {                                // 사진마다 돌아가기 버튼을 위쪽 층에 하나씩 두고 사진 오른쪽 위 끝을 따라가게 함 (화면에서 늘 같은 크기)
-      const z = Math.max(.05, cam.z.x), keep = new Set();
+      const keep = new Set();
       objList.forEach(o => {
         if (o.el.hidden) return;
         if (!o.realBtn || !o.el.contains(o.realBtn)) o.realBtn = o.el.querySelector(':scope > .stage-wrap > .cvx-btn');
@@ -22,8 +22,8 @@ part(() => {
           }
         }
         keep.add(g);
-        const sw = rb.parentElement, x = o.x.x + (sw.offsetLeft + sw.offsetWidth) * o.s.x - 1 / z, y = o.y.x + sw.offsetTop * o.s.x + 14 / z;
-        g.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`; g.style.scale = (1 / z).toFixed(4);
+        const sw = rb.parentElement, x = o.x.x + (sw.offsetLeft + sw.offsetWidth) * o.s.x - ctl, y = o.y.x + sw.offsetTop * o.s.x + 14 * ctl;
+        g.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`; g.style.scale = ctl.toFixed(4); g.style.setProperty('--grow', Math.max(0, 40 / (ctl * Math.max(.05, cam.z.x)) - 30).toFixed(1) + 'px');   // 작아져도 손가락으로 누를 수 있게 눌리는 범위를 화면 40px까지 넓힘
       });
       [...cvxLayer.children].forEach(g => { if (!keep.has(g)) g.remove(); });
     }

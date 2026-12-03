@@ -2,3 +2,4 @@
   .work-area.canvas .cvx-layer { display: block; position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2147483000; pointer-events: none; }
   .cvx-layer .cvx-btn { left: 0; top: 0; transform-origin: 0 0; pointer-events: auto; will-change: translate, scale; }
   @media (prefers-color-scheme: light) { .work-area.canvas :is(.stage, .cvx-btn:not(:hover), .card-more:not(:hover)) { background: var(--bg); } }   /* 캔버스 바탕과 구별되게 */
+  @media (hover: none) { .cvx-layer .cvx-btn::after { content: ''; position: absolute; left: 0; bottom: 0; right: calc(-1 * var(--grow, 0px)); top: calc(-.5 * var(--grow, 0px)); } }   /* 터치: 보이는 크기는 그대로, 눌리는 범위만 오른쪽·위로 */

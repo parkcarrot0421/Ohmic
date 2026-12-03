@@ -28,7 +28,7 @@ part(() => {
         const t = (i ? `수정본 ${i}` : '원본') + (g.p === O.main ? ' · 지금' : '');
         if (el.textContent !== t) el.textContent = t;
         const sw = g.p.el.querySelector(':scope > .stage-wrap'), x = g.p.x.x + (sw ? sw.offsetLeft : 0) * g.p.s.x, y = g.p.y.x + (sw ? sw.offsetTop : 0) * g.p.s.x;
-        el.style.display = 'block'; el.style.opacity = clamp(bgA.x, 0, 1).toFixed(3); el.style.transform = `translate(${(x - 10 / z).toFixed(1)}px,${y.toFixed(1)}px) scale(${(1 / z).toFixed(4)}) translate(-100%,0)`;   // 사진 왼쪽 위 바깥 (가운데 변화 칩과 안 겹치게)
+        el.style.display = 'block'; el.style.opacity = clamp(bgA.x, 0, 1).toFixed(3); el.style.transform = `translate(${(x - 10 * ctl).toFixed(1)}px,${y.toFixed(1)}px) scale(${ctl.toFixed(4)}) translate(-100%,0)`;   // 사진 왼쪽 위 바깥 (가운데 변화 칩과 안 겹치게)
       });
       for (let i = gs.length; i < namePool.length; i++) namePool[i].style.display = 'none';
     }

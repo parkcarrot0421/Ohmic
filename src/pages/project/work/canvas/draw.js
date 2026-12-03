@@ -1,9 +1,10 @@
 part(() => {
     function render() {
+      ctl = ctlAt(cam.z.x);
       world.style.transform = `translate(${cam.x.x.toFixed(2)}px,${cam.y.x.toFixed(2)}px) scale(${cam.z.x.toFixed(4)})`;
       objList.forEach(o => {
         o.el.style.translate = `${o.x.x.toFixed(2)}px ${o.y.x.toFixed(2)}px`; o.el.style.scale = o.s.x.toFixed(4);
-        o.el.style.setProperty('--iz', (1 / Math.max(.05, cam.z.x * o.s.x)).toFixed(3));
+        o.el.style.setProperty('--iz', (1 / Math.max(.05, cam.z.x * o.s.x)).toFixed(3)); o.el.style.setProperty('--ctl', (ctl / Math.max(.05, o.s.x)).toFixed(3));
       });
       syncGhosts();
       const c = CELL * cam.z.x;

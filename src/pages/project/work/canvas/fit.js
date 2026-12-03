@@ -8,10 +8,9 @@ part(() => {
       if (animate) { cam.x.t = tx; cam.y.t = ty; cam.z.t = z; } else { snap(cam.x, tx); snap(cam.y, ty); snap(cam.z, z); }
       wake(); saveSoon();
     }
-    // 돌아가기 버튼은 확대·축소해도 화면에서 늘 같은 크기인데 카드는 배율대로 줄어서, 축소하면 카드가 버튼을 가림.
-    // 그래서 사진~카드 간격을 '지금 배율에서 버튼 자리 + 여백이 화면에 같은 픽셀로 남도록' 넓힘 (배율 1이면 기존 56px 그대로)
+    // 사진~카드 간격: 버튼이 가장 커졌을 때도 카드에 닿지 않게 미리 띄움 (확대·축소해도 카드가 움직이지 않음)
     const stacked = () => matchMedia('(max-width: 980px)').matches;   // 좁은 화면: 카드를 사진 아래에 두어 사진이 크게 보이게
-    const cardGap = () => Math.max(NEXT_GAP, BTN_CLEAR / Math.max(MIN_Z, cam.z.t));
+    const cardGap = () => Math.max(NEXT_GAP, CTL_W * ctlCap() + 14);
     function spaceCards() {                                // 기본 배치일 때만 (직접 옮긴 배치는 그대로)
       if (arranged || stacked()) return;
       const gap = cardGap();

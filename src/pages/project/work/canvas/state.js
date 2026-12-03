@@ -49,5 +49,13 @@ part(() => {
         return l + w < 48 || t + h < 48 || l > gw - 48 || t > gH - 48;
       });
     }
+    /* 버튼·이름표·손잡이·변화 표시의 크기: 축소해도 화면에서 같은 크기로 보이게 키우되, 버튼 두 개가 사진 높이 안에 들어올 때까지만. 더 축소하면 사진과 같은 비율로 작아짐 */
+    const CTL_MAX = 3, CTL_H = 78, CTL_W = 30;             // CTL_H: 사진 위 끝에서 아래 버튼 끝까지, CTL_W: 버튼 폭 (커지기 전)
+    let ctl = 1;                                           // 지금 크기 (render 가 프레임마다 다시 셈)
+    function ctlCap() {
+      const hs = objList.map(o => { const sw = !o.el.hidden && o.el.querySelector(':scope > .stage-wrap'); return sw ? sw.offsetHeight * o.s.t : 0; }).filter(h => h > 0);
+      return hs.length ? clamp(Math.min(...hs) * .84 / CTL_H, 1, CTL_MAX) : CTL_MAX;
+    }
+    const ctlAt = z => Math.min(1 / Math.max(.05, z), ctlCap());
     const settled = () => springs().every(sp => Math.abs(sp.x - sp.t) < .001 && Math.abs(sp.v) < .01);   // 거의 정확히 도착한 뒤에 화면을 바꿈 (배율 1% 차이도 10px 튐)
 });
