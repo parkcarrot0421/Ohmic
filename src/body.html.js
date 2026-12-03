@@ -14,6 +14,7 @@ part(`
 </div>
 
 
+@@include pages/login/login.html
 @@include pages/projects/new-project.html
 
 @@include shared/dialog/dialog.html

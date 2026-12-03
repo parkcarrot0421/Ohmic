@@ -130,7 +130,7 @@ part(() => {
       const name = input.value.trim();
       if (!name || view !== 'card') return;
       const now = Date.now();
-      const project = { id: now.toString(36) + Math.random().toString(36).slice(2, 6), name, kind, createdAt: now, updatedAt: now };
+      const project = { id: now.toString(36) + Math.random().toString(36).slice(2, 6), name, kind, createdAt: now, updatedAt: now, owner: uidOf() };
       projects.push(project); save();   // 만든 순서대로 뒤에 추가
       justMade = project.id; setTimeout(() => { justMade = null; }, 1500);
       goPage('projects');

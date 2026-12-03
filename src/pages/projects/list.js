@@ -8,8 +8,9 @@ part(() => {
     const PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-3.6 3.6-5.6 7-5.6s6.4 2 7 5.6"/></svg>';
 
     /* --- 저장 / 목록 --- */
-    const load = () => { try { const a = JSON.parse(localStorage.getItem(STORE) || '[]'); return Array.isArray(a) ? a.filter(p => p && typeof p.name === 'string' && KINDS[p.kind]) : []; } catch { return []; } };
-    const save = () => { try { localStorage.setItem(STORE, JSON.stringify(projects)); } catch {} };
+    const stored = () => { try { const a = JSON.parse(localStorage.getItem(STORE) || '[]'); return Array.isArray(a) ? a.filter(Boolean) : []; } catch { return []; } };
+    const load = () => (account ? stored().filter(p => p.owner === account.uid && typeof p.name === 'string' && KINDS[p.kind]) : []);   // 로그인한 계정의 프로젝트만
+    const save = () => { if (!account) return; try { localStorage.setItem(STORE, JSON.stringify([...stored().filter(p => p.owner !== account.uid), ...projects])); } catch {} };   // 다른 계정의 프로젝트는 그대로 둠
     const projects = load();
     const grid = $('projectGrid');
     const fmtDate = t => new Date(t).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });

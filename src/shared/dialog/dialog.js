@@ -60,13 +60,13 @@ part(() => {
     }
     askUser = o => ask(o);
     const TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
-    function ask({ title, desc = '', value = null, ok = '확인', danger = false, placeholder = '', hold = false, max = 40, label = '프로젝트 이름' }) {
+    function ask({ title, desc = '', value = null, ok = '확인', danger = false, placeholder = '', hold = false, max = 40, label = '프로젝트 이름', type = 'text' }) {
       return new Promise(resolve => {
         let result = null;
         $('dlgTitle').textContent = title;
         $('dlgDesc').textContent = desc; $('dlgDesc').hidden = !desc;
         $('dlgField').hidden = value === null;
-        dlgInput.maxLength = max; dlgInput.setAttribute('aria-label', label);
+        dlgInput.type = type; dlgInput.autocomplete = type === 'password' ? 'new-password' : 'off'; dlgInput.maxLength = max; dlgInput.setAttribute('aria-label', label);
         if (value !== null) { dlgInput.value = value; dlgInput.placeholder = placeholder; }
         dlgOk.classList.remove('hold', 'done'); dlgOk.removeAttribute('style'); dlgOk.removeAttribute('aria-label'); $('dlgCancel').classList.remove('fade');
         dlgOk.textContent = ok; dlgOk.classList.toggle('danger', danger && !hold); dlgOk.type = 'submit';
@@ -77,7 +77,7 @@ part(() => {
           dlgOk.innerHTML = `<span class="hl-label">${TRASH}${esc(ok)}</span><span class="hl-fill"></span><span class="hl-label hl-top" aria-hidden="true">${TRASH}${esc(ok)}</span><span class="hl-done" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>삭제했어요</span>`;
           holdOff = armHold(dlgOk, () => { result = true; }, () => dlg.close(), holdCtl.signal);
         }
-        dlgForm.onsubmit = e => { e.preventDefault(); if (value === null) result = true; else { result = dlgInput.value.trim(); if (!result) return; } dlg.close(); };
+        dlgForm.onsubmit = e => { e.preventDefault(); if (value === null) result = true; else { result = type === 'password' ? dlgInput.value : dlgInput.value.trim(); if (!result) return; } dlg.close(); };
         dlgInput.oninput = () => { dlgOk.disabled = !dlgInput.value.trim(); };
         $('dlgCancel').onclick = () => dlg.close();
         dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
