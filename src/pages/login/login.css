@@ -3,7 +3,7 @@
   .login { position: fixed; inset: 0; z-index: 60; overflow-y: auto; max-width: none; margin: 0; padding: 0 28px 48px; background: var(--bg); transition: opacity .28s ease; }
   .login[hidden] { display: none; } .login.out { opacity: 0; }
   .lg { width: min(304px, 100%); margin: 0 auto; padding-top: clamp(56px, 18vh, 176px); }
-  .lg-logo { display: block; width: 176px; height: auto; margin: 0 0 60px -1px; overflow: visible; color: var(--ink); }
+  .lg-logo { display: block; width: 176px; height: auto; margin: 0 auto 60px; overflow: visible; color: var(--ink); }
   .lg-logo path { fill: none; stroke: currentColor; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
   .lg-logo circle { fill: currentColor; transition: fill .16s ease, filter .3s ease; }   /* i 의 점 = LED */
   .lg-logo.on circle { fill: #34d17a; filter: drop-shadow(0 0 5px rgba(52,209,122,.75)); }
