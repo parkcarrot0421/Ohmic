@@ -1,0 +1,16 @@
+  /* 카메라 설정 */
+  #camPanel.linked [data-off], #camPanel:not(.linked) [data-on] { display: none; }
+  .cam-state { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 500; }
+  .cam-state::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+  .cam-state[data-k=on] { color: var(--ink); } .cam-state[data-k=on]::before { background: #34c76f; } .cam-state[data-k=bad]::before { background: #e5322d; }
+  .cam-state[data-k=wait]::before { background: #ff9f0a; animation: piPulse 1.2s ease-in-out infinite; }
+  .cam-code { width: 104px; font-family: ui-monospace, Menlo, monospace; letter-spacing: .1em; }
+  .cam-view { margin: 0 0 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 8px; } .cam-view[hidden] { display: none; }
+  .cam-view img { display: block; width: 100%; min-height: 120px; border-radius: 8px; } .cam-view img.turn { transform: rotate(180deg); }
+  .cam-steps { display: flex; gap: 14px; margin: 0 6px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 13px; font-weight: 500; } .cam-steps[hidden] { display: none; }
+  .cam-steps li::before { content: '·'; display: inline-block; width: 15px; } .cam-steps li[data-k=ok] { color: #1f9d55; } .cam-steps li[data-k=ok]::before { content: '✓'; }
+  .cam-steps li[data-k=bad] { color: #c9241f; } .cam-steps li[data-k=bad]::before { content: '✕'; } .cam-steps li[data-k=wait]::before { content: '…'; }
+  .cam-help { display: grid; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; } .cam-help[hidden] { display: none; }
+  .cam-help li { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 5%, transparent); }
+  .cam-help code { flex: 1; min-width: 0; overflow-x: auto; font: 12.5px ui-monospace, Menlo, monospace; white-space: nowrap; } .cam-help .ghost { flex: none; height: 34px; padding: 0 12px; background: var(--bg); font-size: 12px; }
+  @media (max-width: 560px) { #camPair { flex-direction: column; align-items: stretch; } #camPair .set-ctl { justify-content: stretch; flex-wrap: nowrap; } #camHost { flex: 1; min-width: 0; } #camCode { width: 100px; } .cam-steps { gap: 8px; } }

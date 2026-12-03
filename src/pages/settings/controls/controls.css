@@ -1,0 +1,19 @@
+  /* 스위치 · 나란한 버튼 · 입력칸 */
+  .sw { position: relative; flex: none; width: 44px; height: 26px; }
+  .sw input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .sw i { position: absolute; inset: 0; border-radius: 13px; background: color-mix(in srgb, var(--ink) 18%, transparent); transition: background .2s ease; }
+  .sw i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .28s cubic-bezier(.34,1.4,.64,1); }
+  .sw input:checked + i { background: #34c76f; } .sw input:checked + i::after { transform: translateX(18px); }
+  .sw input:focus-visible + i { outline: 2px solid color-mix(in srgb, var(--ink) 38%, transparent); outline-offset: 2px; }
+  .sw input:disabled + i { opacity: .5; }
+  .seg { display: flex; padding: 3px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  .seg label { position: relative; } .seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .seg span { display: grid; place-items: center; min-width: 58px; height: 32px; padding: 0 12px; border-radius: 9px; color: var(--muted); font-size: 13px; transition: background .18s ease, color .18s ease, box-shadow .18s ease; }
+  .seg input:checked + span { background: var(--bg); color: var(--ink); box-shadow: 0 1px 4px rgba(26,36,30,.16); }
+  .seg input:focus-visible + span { outline: 2px solid color-mix(in srgb, var(--ink) 38%, transparent); outline-offset: 1px; }
+  .set-in { width: 132px; height: 38px; padding: 0 12px; border: 1px solid transparent; border-radius: 12px; background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; outline: 0; }
+  .set-in::placeholder { color: color-mix(in srgb, var(--muted) 70%, transparent); } .set-in:focus { border-color: color-mix(in srgb, var(--ink) 38%, transparent); }
+  .set-row .ghost { flex: none; height: 38px; padding: 0 16px; font-size: 13px; font-weight: 600; } .set-row .ghost:disabled { opacity: .45; cursor: default; }
+  .set-row .set-ic { display: grid; place-items: center; width: 38px; padding: 0; }
+  @media (max-width: 560px) { .set-in { font-size: 16px; } }
+  @media (prefers-reduced-motion: reduce) { .sw i, .sw i::after, .seg span { transition: none; } }

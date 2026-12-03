@@ -8,7 +8,7 @@ part(`
 @@include pages/projects/list.html
 @@include pages/project/page.html
 @@include pages/recent/recent.html
-@@include pages/settings/settings.html
+@@include pages/settings/layout/layout.html
     </main>
   </section>
 </div>
@@ -19,5 +19,6 @@ part(`
 @@include shared/dialog/dialog.html
 
 @@include pages/project/work/view-settings/dialog.html
+@@include pages/project/work/camera/viewer.html
 
 `);

@@ -1,0 +1,7 @@
+  /* 설정 검색 */
+  .set-find { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--muted); }
+  .set-find:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 22%, transparent); }
+  .set-find input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; } .set-find input::placeholder { color: var(--muted); }
+  .set .nf { display: none !important; }
+  .set.finding .set-row { border-top: 0; } .set.finding .set-panel:not(.nf) ~ .set-panel { margin-top: 32px; }
+  @media (max-width: 560px) { .set-find input { font-size: 16px; } }

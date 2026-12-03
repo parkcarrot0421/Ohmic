@@ -24,7 +24,8 @@
 | `src/pages/project/history` | 사진 기록 탭 |
 | `src/pages/project/info` | 정보 탭 |
 | `src/pages/recent` | 최근 작업 |
-| `src/pages/settings` | 설정 |
+| `src/pages/settings` | 설정: 메뉴 틀, 검색, 화면, 카메라, 저장 공간 |
+| `pi` | 라즈베리파이에서 돌리는 카메라 프로그램과 설치 |
 
 ### 작업 탭 (`src/pages/project/work`)
 | 폴더 | 기능 |
