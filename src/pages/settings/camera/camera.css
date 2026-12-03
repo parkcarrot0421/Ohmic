@@ -1,5 +1,5 @@
   /* 카메라 설정 */
-  #camPanel.linked [data-off], #camPanel:not(.linked) [data-on] { display: none; }
+  #camPanel.linked [data-off]:not([data-other]), #camPanel.linked:not(.other) [data-other], #camPanel:not(.linked) [data-on] { display: none; }
   .cam-state { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 500; }
   .cam-state::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 22%, transparent); }
   .cam-state[data-k=on] { color: var(--ink); } .cam-state[data-k=on]::before { background: #34c76f; } .cam-state[data-k=bad]::before { background: #e5322d; }

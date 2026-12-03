@@ -20,7 +20,7 @@ part(() => {
       camCheck();
       const again = () => { camT = setTimeout(() => { if (!camSeen()) { camLive(false); return; } if (!document.hidden) camCheck(true); again(); }, 10000); }; again();
     }
-    addEventListener('hashchange', () => setTimeout(() => { if (!camSeen()) camLive(false); }));
+    addEventListener('hashchange', () => setTimeout(() => { if (!camSeen()) { camLive(false); camPanel.classList.remove('other'); } }));
     const camFree = () => { if (camShot) { URL.revokeObjectURL(camShot); camShot = ''; } };
     function camLive(on) {
       camLiveOn.checked = on; camImg.classList.toggle('turn', on && piTurned() === '180');
@@ -45,7 +45,7 @@ part(() => {
     };
     const camFind = hosts => Promise.any(hosts.map(async h => { const { r } = await piFetch(`http://${h}/ping`, 5000); if (!r.ok) throw 0; return h; }));
     const camSave = u => { piKeep(u); };
-    addEventListener('ohmic-pi', () => { camFree(); camLive(false); if (camSeen()) camCheck(); });
+    addEventListener('ohmic-pi', () => { camPanel.classList.remove('other'); camFree(); camLive(false); if (camSeen()) camCheck(); });
     ['camLink', 'camRelink'].forEach(id => $(id).addEventListener('click', () => { camLive(false); piConnect(); }));
     let camBusy = false;
     $('camPair').addEventListener('submit', async e => {
@@ -56,7 +56,7 @@ part(() => {
       try {
         const h = await camFind(camHosts()).catch(() => { throw piFail('파이를 찾지 못했어요'); });
         const { r, body } = await piFetch(`http://${h}/pair?code=${code}`, 6000).catch(() => { throw piFail('파이를 찾지 못했어요'); });
-        if (!r.ok) throw piFail(r.status === 404 ? '파이를 업데이트해 주세요' : r.status === 429 ? '1분 뒤 다시 해 주세요' : r.status === 403 ? '파이에서 페어링을 누르고 숫자를 확인해 주세요' : '연결하지 못했어요');
+        if (!r.ok) throw piFail(r.status === 404 ? '파이를 업데이트해 주세요' : r.status === 429 ? '1분 뒤 다시 해 주세요' : r.status === 403 ? '파이의 설정 → 웹 연결에 나온 숫자를 넣어 주세요' : '연결하지 못했어요');
         const { t } = JSON.parse(await body.text()); if (!t) throw piFail('연결하지 못했어요');
         $('camCode').value = ''; camSave(`http://${h}/capture?t=${encodeURIComponent(t)}`); toast('연결했어요');
       } catch (err) { toast(err && err.why || '연결하지 못했어요'); camCheck(true); $('camCode').select(); }
@@ -75,7 +75,7 @@ part(() => {
       li.forEach(x => { x.removeAttribute('data-k'); });
       const run = async (i, fn, tip) => { li[i].dataset.k = 'wait'; let ok = false; try { ok = await fn(); } catch {} li[i].dataset.k = ok ? 'ok' : 'bad'; if (!ok) toast(tip); return ok; };
       await run(0, () => camFind(url ? [new URL(url).host] : camHosts()), '파이의 전원과 와이파이를 확인해 주세요') && url &&
-        await run(1, () => piGet(url, '/state', {}, 5000), '숫자로 다시 연결해 주세요') &&
+        await run(1, () => piGet(url, '/state', {}, 5000), '다시 연결해 주세요') &&
         await run(2, async () => {
           const r = await piGet(url, '/health', {}, 12000).catch(err => { if (err.code === 404) return null; throw err; });
           return r ? JSON.parse(await r.text()).camera : !!(await piGet(url, '/capture', {}, 15000));   // 예전 파이 프로그램이면 한 장 찍어 봄

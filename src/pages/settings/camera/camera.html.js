@@ -3,9 +3,9 @@ part(`
             <h2>연결</h2>
             <div class="set-row"><span>상태</span><span class="set-ctl"><span class="cam-state" id="camState" role="status"></span><button class="ghost" type="button" id="camRelink" data-on hidden>다시 연결</button><button class="ghost set-ic" type="button" id="camAgain" aria-label="다시 확인" data-on><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></span></div>
             <div class="set-row" data-off><span>파이</span><button class="new-project" type="button" id="camLink">연결</button></div>
-            <h2 data-off>다른 방법</h2>
-            <form class="set-row" id="camPair" data-off novalidate><span>숫자로 연결</span><span class="set-ctl"><input class="set-in" id="camHost" placeholder="ohmic.local" aria-label="파이 이름 또는 주소" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80"><input class="set-in cam-code" id="camCode" placeholder="000000" aria-label="파이 화면의 6자리 숫자" inputmode="numeric" autocomplete="off" maxlength="7"><button class="ghost" type="submit">연결</button></span></form>
-            <div class="set-row" data-off><span>주소로 연결</span><button class="ghost" type="button" id="setPiBtn">입력</button></div>
+            <h2 data-off data-other>다른 방법</h2>
+            <form class="set-row" id="camPair" data-off data-other novalidate><span>숫자로 연결</span><span class="set-ctl"><input class="set-in" id="camHost" placeholder="ohmic.local" aria-label="파이 이름 또는 주소" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80"><input class="set-in cam-code" id="camCode" placeholder="000000" aria-label="파이 화면의 6자리 숫자" inputmode="numeric" autocomplete="off" maxlength="7"><button class="ghost" type="submit">연결</button></span></form>
+            <div class="set-row" data-off data-other><span>주소로 연결</span><button class="ghost" type="button" id="setPiBtn">입력</button></div>
             <div class="set-row" data-on><span>연결 끊기</span><button class="ghost danger" type="button" id="camOff">끊기</button></div>
             <h2 data-on>촬영</h2>
             <div class="set-row" data-on><span id="camModeL">촬영 버튼</span><span class="seg" role="radiogroup" aria-labelledby="camModeL"><label><input type="radio" name="camMode" value="pi"><span>파이</span></label><label><input type="radio" name="camMode" value="web"><span>웹</span></label></span></div>
