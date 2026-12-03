@@ -238,7 +238,7 @@ window.ohmicOrder = {
     'pages/project/work/canvas/menu',
     'pages/project/work/canvas/pointer',
     'pages/project/work/canvas/keyboard',
-    { code: "  })();\n\n  /* ---------- 카드 작업 팝업 ----------\n     사진 카드(수정본 포함)나 회로 정보 카드를 우클릭하거나 키보드 메뉴 키를 누르면 그 카드의 작업 팝업이 열림 (길게 눌러 열리지는 않음).\n       일반 화면 : 수정 · AI · 다시 분석 · 인식이 틀렸어요 · 메모 달기 ── 삭제\n       캔버스    : … 메모 달기 ── 그룹화 · 사용자화... ── 삭제   (사용자화... = 예전 우클릭 배치 메뉴 항목 전부, 옆으로 펼쳐짐)\n     새 버튼의 기능은 한 단계에 하나씩 CARD_ACTIONS 에 채워 넣음 (삭제만 구현됨: CARD_ACTIONS.del). 나머지는 지금 눌러도 팝업만 닫힘.\n     캔버스의 빈 곳을 우클릭하면 예전 배치 메뉴가 그대로 열림. */\n  (() => {\n" },
+    { code: "  })();\n\n  /* ---------- 카드 작업 팝업 ----------\n     사진 카드(수정본 포함)나 회로 정보 카드를 우클릭하거나 키보드 메뉴 키를 누르면 그 카드의 작업 팝업이 열림 (길게 눌러 열리지는 않음).\n       일반 화면 : 수정 · AI · 다시 분석 · 인식이 틀렸어요 · 메모 달기 ── 삭제\n       캔버스    : … 메모 달기 ── 사용자화... ── 삭제   (사용자화... = 예전 우클릭 배치 메뉴 항목 전부, 옆으로 펼쳐짐)\n     새 버튼의 기능은 한 단계에 하나씩 CARD_ACTIONS 에 채워 넣음 (삭제만 구현됨: CARD_ACTIONS.del). 나머지는 지금 눌러도 팝업만 닫힘.\n     캔버스의 빈 곳을 우클릭하면 예전 배치 메뉴가 그대로 열림. */\n  (() => {\n" },
     'pages/project/work/card-menu/items',
     'pages/project/work/card-menu/reanalyze',
     'pages/project/work/notes/place',

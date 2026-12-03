@@ -8,7 +8,6 @@ part(() => {
       { key: 'wrong', label: '인식이 틀렸어요', icon: ic('<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>') },
       { key: 'note', label: '메모 달기', icon: ic('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5"/>') },
       '-',
-      { key: 'group', label: '그룹화', canvas: true, icon: ic('<rect x="4" y="4" width="10" height="10" rx="2"/><rect x="10" y="10" width="10" height="10" rx="2"/>') },
       { key: 'custom', label: '사용자화...', canvas: true, sub: true, icon: ic('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>') },
       { hr: true, canvas: true },
       { key: 'del', label: '삭제', danger: true, icon: ic('<path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/>') },
