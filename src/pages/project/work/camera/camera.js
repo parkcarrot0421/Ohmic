@@ -62,6 +62,7 @@ part(() => {
         for (;;) {
           const w = await json('/wait', { sid }, 30000, stop.signal);
           if (w.state === 'armed' || w.state === 'shooting') continue;
+          if (w.state === 'error') { done = true; throw piFail('파이 카메라를 켜지 못했어요'); }
           if (w.state !== 'shot') { done = true; return null; }   // 파이 화면에서 취소했거나, 5분이 지났거나, 다른 창이 새로 찍기 시작함
           done = true; piBar.querySelector('span').textContent = '사진을 받는 중…';
           return await piFile(await piGet(url, '/photo', { sid }, 20000, stop.signal));
