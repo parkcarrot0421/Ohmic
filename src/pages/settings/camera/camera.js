@@ -56,7 +56,7 @@ part(() => {
       try {
         const h = await camFind(camHosts()).catch(() => { throw piFail('파이를 찾지 못했어요'); });
         const { r, body } = await piFetch(`http://${h}/pair?code=${code}`, 6000).catch(() => { throw piFail('파이를 찾지 못했어요'); });
-        if (!r.ok) throw piFail(r.status === 404 ? '파이를 업데이트해 주세요' : r.status === 429 ? '1분 뒤 다시 해 주세요' : r.status === 403 ? '숫자가 달라요' : '연결하지 못했어요');
+        if (!r.ok) throw piFail(r.status === 404 ? '파이를 업데이트해 주세요' : r.status === 429 ? '1분 뒤 다시 해 주세요' : r.status === 403 ? '파이에서 페어링을 누르고 숫자를 확인해 주세요' : '연결하지 못했어요');
         const { t } = JSON.parse(await body.text()); if (!t) throw piFail('연결하지 못했어요');
         $('camCode').value = ''; camSave(`http://${h}/capture?t=${encodeURIComponent(t)}`); toast('연결했어요');
       } catch (err) { toast(err && err.why || '연결하지 못했어요'); camCheck(true); $('camCode').select(); }
@@ -66,6 +66,7 @@ part(() => {
     $('setPiBtn').addEventListener('click', async () => { const u = await piSetup(); if (u) camSave(u); });
     $('camOff').addEventListener('click', async () => {
       if (!(await ask({ title: '연결을 끊을까요?', ok: '끊기', danger: true }))) return;
+      piBye();
       try { localStorage.setItem(PI_HOST, new URL(piLink()).host); localStorage.removeItem(PI_KEY); } catch {} camFree(); camLive(false); $('camSteps').hidden = true; camCheck();
     });
     /* 문제 해결: 파이가 응답하는지 → 토큰이 맞는지 → 카메라가 켜졌는지 */

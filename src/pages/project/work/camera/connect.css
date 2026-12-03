@@ -1,11 +1,15 @@
-  /* 파이 연결 창 */
-  .pi-link form { text-align: center; }
-  .pi-link-ic { display: grid; place-items: center; width: 72px; height: 72px; margin: 4px auto 18px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 7%, transparent); }
-  .pi-link-ic svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-  .pi-link-ic[hidden], .pi-link-num[hidden], .pi-link [hidden] { display: none; }
-  .pi-link .i-bad, .pi-link[data-k=bad] .i-cam { display: none; } .pi-link[data-k=bad] .i-bad { display: inline; }
-  .pi-link[data-k=bad] .pi-link-ic { background: var(--accent); color: #fff; }
-  .pi-link[data-k=find] .pi-link-ic { animation: piPulse 1.2s ease-in-out infinite; }
-  .pi-link-num { display: block; width: 136px; margin: 4px auto 18px; padding: 10px 0; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); font-size: 52px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  /* 파이 연결 창: 찾은 파이 이름 목록 */
+  .pi-link [hidden] { display: none; }
+  .pi-list { display: grid; gap: 8px; min-height: 64px; margin: 16px 0 0; padding: 0; list-style: none; }
+  .pi-list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 16px 10px 10px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: border-color .16s ease; }
+  .pi-list button:not(:disabled):hover { border-color: var(--accent); } .pi-list button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pi-list button:disabled { cursor: default; color: var(--muted); }
+  .pi-list i { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--muted); }
+  .pi-list button:not(:disabled) i { background: var(--accent-soft); color: var(--accent); }
+  .pi-list svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .pi-list span { display: grid; min-width: 0; } .pi-list b { overflow: hidden; font-size: 16px; letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; } .pi-list small { color: var(--muted); font-size: 13px; }
+  .pi-list .wait { display: grid; place-items: center; min-height: 64px; border: 1px dashed var(--line); border-radius: 16px; color: var(--muted); font-size: 14px; animation: piPulse 1.6s ease-in-out infinite; }
+  .pi-link p.bad { color: #c9241f; }
+  .pi-link-more { display: flex; gap: 4px; margin: 10px -8px 0; } .pi-link-more button { padding: 8px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; } .pi-link-more button:hover { color: var(--ink); }
   .pi-link .pm-actions:has(.pm-create[hidden]) .pm-back { flex: 1; }
-  @media (prefers-reduced-motion: reduce) { .pi-link[data-k=find] .pi-link-ic { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .pi-list .wait { animation: none; } }
