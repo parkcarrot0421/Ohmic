@@ -70,6 +70,7 @@ part(() => {
         raf = requestAnimationFrame(tick);
       };
       raf = requestAnimationFrame(tick);
+      return { settle: t => { if (job === me) finish(t, () => {}); } };   // 캔버스의 ⌘Z 처럼 다른 곳에서 먼저 되돌린 경우
     };
   })();
 

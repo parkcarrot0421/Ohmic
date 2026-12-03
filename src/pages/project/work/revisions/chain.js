@@ -2,6 +2,7 @@ part(() => {
     let tailRaf = 0; const tailsSoon = () => { cancelAnimationFrame(tailRaf); tailRaf = requestAnimationFrame(drawTails); };
     const tailRO = new ResizeObserver(tailsSoon);   // 카드가 커지거나(자세히 보기) 사진이 바뀌어도 다시 그림
     tailRO.observe(workGrid); addEventListener('resize', tailsSoon);
+    let chainStay = false;                                 // 되돌리는 중: 카드가 다시 나타나도 화면을 스크롤하지 않음
     async function setChain(chain, cur, my) {
       liveRid = cur ? cur.id : null;                       // 캔버스가 사진별(기록 id) 배치를 기억하는 데 씀
       const ids = new Set(chain.filter(r => r !== cur).map(r => r.id));
@@ -51,7 +52,7 @@ part(() => {
       lastChainKey = key;
       if (before && fresh.length && !reduceMotion) {        // 지금 사진이 자기 자리에서 아래로 밀려 내려가는 모습
         [[liveMain, before[0]], [livePanel, before[1]]].forEach(([e, t0]) => { const dy = t0 - e.getBoundingClientRect().top; if (Math.abs(dy) > 1) e.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.85,.25,1)' }); });
-        setTimeout(() => liveMain.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+        if (!chainStay) setTimeout(() => liveMain.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
       }
     }
 });

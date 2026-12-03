@@ -7,8 +7,22 @@ part(() => {
       visibleObjs().forEach(o => { const a = st.pos[o.key]; if (a) { o.x.t = a[0]; o.y.t = a[1]; o.s.t = a[2]; o.pushY = 0; } });
       setSel(selList()); wake(); saveSoon();
     }
-    const undo = () => { if (!undoStack.length) return; redoStack.push(snapState()); restoreState(undoStack.pop()); };
-    const redo = () => { if (!redoStack.length) return; undoStack.push(snapState()); restoreState(redoStack.pop()); };
+    const undo = () => { const st = undoStack[undoStack.length - 1]; if (!st) return; if (st.del) { st.del.undo(); return; } redoStack.push(snapState()); restoreState(undoStack.pop()); };
+    const redo = () => { const st = redoStack.pop(); if (!st) return; if (st.del) { st.del.redo(); return; } undoStack.push(snapState()); restoreState(st); };
+    canvasUndo = {                                         // 카드 삭제도 이동·정렬과 같은 목록에 { del: 작업 } 으로 쌓음 → ⌘Z 를 누르면 한 순서대로 되돌아감
+      view: () => (on ? { ...snapState(), ridPos: { ...ridPos } } : null),
+      push(job, redoing) { if (!on) return; undoStack.push({ del: job }); if (undoStack.length > 60) undoStack.shift(); if (!redoing) redoStack = []; },
+      drop(job) {                                          // 목록에서 빼고, 마지막에 한 일이었는지 알려줌
+        const i = undoStack.findIndex(x => x.del === job); if (i < 0) return false;
+        const top = i === undoStack.length - 1; undoStack.splice(i, 1); if (on && top) redoStack.push({ del: job }); return top;
+      },
+      back(view, rids, top) {                              // 되살아난 카드를 지우기 전 자리로. 지운 뒤에 다른 카드를 옮겼으면 되살아난 카드만
+        if (!on || !view) return;
+        if (top) { ridPos = { ...view.ridPos }; restoreState(view); return; }
+        groups(); visibleObjs().forEach(o => { const a = view.pos[o.key]; if (a && rids.includes(o.rid)) { o.x.t = a[0]; o.y.t = a[1]; o.s.t = a[2]; o.pushY = 0; } });
+        if (arranged) pushApart(); wake(); saveSoon();
+      },
+    };
     const canGroup = () => unitsOf(selList()).length > 1;
     const canUngroup = () => selList().some(o => unitOf(o).length > 1);
     function groupSel() { if (!canGroup()) return; pushUndo(); const id = 'u' + Date.now().toString(36); selList().forEach(o => { grpMap[o.key] = id; }); setSel(selList()); saveSoon(); }

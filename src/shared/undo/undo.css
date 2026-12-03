@@ -1,5 +1,5 @@
   /* 되돌리기 버튼 */
-  .undo { position: fixed; z-index: 85; left: 50%; bottom: 28px; transform: translateX(-50%); display: inline-flex; border-radius: 22px; box-shadow: 0 14px 36px rgba(26,36,30,.18); }
+  .undo { position: fixed; z-index: 85; left: 50%; bottom: 28px; transform: translateX(-50%); display: inline-flex; border-radius: 22px; box-shadow: 0 14px 36px rgba(26,36,30,.18); transition: bottom .3s cubic-bezier(.2,.85,.25,1); }
   .undo[hidden] { display: none; }
   .undo-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 22px; background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none; transition: background .15s ease; }
   .undo-btn:hover { background: color-mix(in srgb, var(--ink) 4%, var(--bg)); }
@@ -25,3 +25,12 @@
     .undo { bottom: calc(76px + env(safe-area-inset-bottom)); }
     body:has(.undo:not([hidden])) .pi-bar, body:has(.undo:not([hidden])) .work-area:not(.canvas) .linkslot { bottom: calc(132px + env(safe-area-inset-bottom)); }
   }
+  /* 캔버스에서는 아래 도구 막대 위로 */
+  body:has(#view-project:not([hidden]) #panel-work:not([hidden]) .work-area.canvas) .undo { left: calc(50% + 103px); bottom: 106px; }   /* 사이드바를 뺀 가운데 = 도구 막대의 가운데 */
+  body:has(#view-project:not([hidden]) #panel-work:not([hidden]) .work-area.canvas):has(.sidebar.collapsed) .undo { left: calc(50% + 28px); }
+  body:has(.undo:not([hidden])):has(#view-project:not([hidden]) #panel-work:not([hidden]) .work-area.canvas) .pi-bar { bottom: 162px; }
+  @media (max-width: 560px) {
+    body:has(#view-project:not([hidden]) #panel-work:not([hidden]) .work-area.canvas) .undo, body:has(#view-project:not([hidden]) #panel-work:not([hidden]) .work-area.canvas):has(.sidebar.collapsed) .undo { left: 50%; bottom: calc(164px + env(safe-area-inset-bottom)); }
+    body:has(.undo:not([hidden])):has(#view-project:not([hidden]) #panel-work:not([hidden]) .work-area.canvas) .pi-bar { bottom: calc(220px + env(safe-area-inset-bottom)); }
+  }
+  @media (prefers-reduced-motion: reduce) { .undo { transition: none; } }
