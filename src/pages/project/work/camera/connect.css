@@ -1,0 +1,11 @@
+  /* 파이 연결 창 */
+  .pi-link form { text-align: center; }
+  .pi-link-ic { display: grid; place-items: center; width: 72px; height: 72px; margin: 4px auto 18px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  .pi-link-ic svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .pi-link-ic[hidden], .pi-link-num[hidden], .pi-link [hidden] { display: none; }
+  .pi-link .i-bad, .pi-link[data-k=bad] .i-cam { display: none; } .pi-link[data-k=bad] .i-bad { display: inline; }
+  .pi-link[data-k=bad] .pi-link-ic { background: var(--accent); color: #fff; }
+  .pi-link[data-k=find] .pi-link-ic { animation: piPulse 1.2s ease-in-out infinite; }
+  .pi-link-num { display: block; width: 136px; margin: 4px auto 18px; padding: 10px 0; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); font-size: 52px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .pi-link .pm-actions:has(.pm-create[hidden]) .pm-back { flex: 1; }
+  @media (prefers-reduced-motion: reduce) { .pi-link[data-k=find] .pi-link-ic { animation: none; } }

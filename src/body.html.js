@@ -21,5 +21,6 @@ part(`
 
 @@include pages/project/work/view-settings/dialog.html
 @@include pages/project/work/camera/viewer.html
+@@include pages/project/work/camera/connect.html
 
 `);

@@ -1,6 +1,6 @@
 part(() => {
     /* 라즈베리파이 카메라: 파이의 작은 서버(pi/ohmic_cam.py)에서 사진 한 장을 받아 파일로 만듦. 주소(토큰 포함)는 이 브라우저에 저장. 연결은 설정 → 카메라 */
-    const PI_KEY = 'ohmic.pi', PI_MODE = 'ohmic.pi.mode', PI_TURN = 'ohmic.pi.turn';
+    const PI_KEY = 'ohmic.pi', PI_HOST = 'ohmic.pi.host', PI_MODE = 'ohmic.pi.mode', PI_TURN = 'ohmic.pi.turn';
     const piPick = (key, list) => { let v = ''; try { v = localStorage.getItem(key); } catch {} return list.includes(v) ? v : list[0]; };
     const piMode = () => piPick(PI_MODE, ['pi', 'web']), piTurned = () => piPick(PI_TURN, ['0', '180']);   // 촬영 버튼이 있는 곳 / 사진 방향
     const piUrl = raw => {                                 // 'http://주소:5000/capture?t=토큰' 모양으로 정리. 모자라면 null
@@ -11,6 +11,7 @@ part(() => {
       } catch { return null; }
     };
     const piLink = () => { try { return piUrl(localStorage.getItem(PI_KEY) || ''); } catch { return null; } };
+    const piKeep = u => { try { localStorage.setItem(PI_KEY, u); localStorage.setItem(PI_HOST, new URL(u).host); } catch {} dispatchEvent(new Event('ohmic-pi')); };   // 주소(파이 이름)는 연결을 끊어도 남겨 다음에 바로 찾음
     async function piSetup() {                             // 주소를 직접 넣기. 올바르면 돌려줌 (취소하면 null)
       let note = '', v = '';
       for (;;) {
@@ -88,10 +89,16 @@ part(() => {
       if (piBusy) return null; piBusy = true;
       const pid = currentId;
       try {
-        const url = piLink();
-        if (!url) { if (await ask({ title: '카메라가 연결되지 않았어요', ok: '설정' })) piGo(); return null; }
-        try { const f = await (piMode() === 'web' ? piWeb(url) : piRun(url)); return currentId === pid ? f : null; }   // 기다리는 사이 다른 프로젝트로 옮겼으면 넣지 않음
-        catch (e) { if (await ask({ title: '사진을 가져오지 못했어요', desc: piWhy(e, url), ok: '설정' })) piGo(); return null; }
+        for (let url = piLink(); ;) {
+          if (!url) { if (!(url = await piConnect()) || currentId !== pid) return null; }
+          try { const f = await (piMode() === 'web' ? piWeb(url) : piRun(url)); return currentId === pid ? f : null; }   // 기다리는 사이 다른 프로젝트로 옮겼으면 넣지 않음
+          catch (e) {
+            const lost = !e || !e.why || e.code === 403;   // 파이를 못 찾거나 토큰이 바뀜: 다시 연결하면 됨
+            if (!(await ask({ title: '사진을 가져오지 못했어요', desc: piWhy(e, url), ok: lost ? '다시 연결' : '설정' }))) return null;
+            if (!lost) { piGo(); return null; }
+            url = null;
+          }
+        }
       } finally { piBusy = false; }
     };
 

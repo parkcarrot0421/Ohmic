@@ -5,12 +5,12 @@ part(() => {
     const camSay = (k, text, tip = '') => { camState.dataset.k = k; if (camState.textContent !== text) camState.textContent = text; camState.title = tip; };
     let camSeq = 0, camT = 0, camShot = '';
     async function camCheck(quiet) {                         // 저장된 주소로 지금 연결되는지
-      const url = piLink(), my = ++camSeq; camPanel.classList.toggle('linked', !!url);
+      const url = piLink(), my = ++camSeq; camPanel.classList.toggle('linked', !!url); if (!quiet) $('camRelink').hidden = true;
       if (!url) { camSay('off', '연결 안 됨'); return; }
       if (!quiet) camSay('wait', '확인 중');
-      let k = 'on', text = '연결됨';
-      try { if (JSON.parse(await (await piGet(url, '/state', {}, 4000)).text()).camera === false) { k = 'bad'; text = '카메라 없음'; } } catch (e) { k = 'bad'; text = e && e.code === 403 ? '토큰 틀림' : '응답 없음'; }
-      if (my === camSeq) camSay(k, text, new URL(url).host);
+      let k = 'on', text = '연결됨', lost = false;
+      try { if (JSON.parse(await (await piGet(url, '/state', {}, 4000)).text()).camera === false) { k = 'bad'; text = '카메라 없음'; } } catch (e) { k = 'bad'; lost = true; text = e && e.code === 403 ? '토큰 틀림' : '응답 없음'; }
+      if (my === camSeq) { camSay(k, text, new URL(url).host); $('camRelink').hidden = !lost; }
     }
     function camEnter() {                                    // 카메라 메뉴가 보이는 동안 10초마다 다시 확인. 안 보이면 실시간 화면을 끔
       clearTimeout(camT);
@@ -41,10 +41,12 @@ part(() => {
     /* 연결 */
     const camHosts = () => {                                 // 적은 이름이 있으면 그것만, 없으면 흔한 이름을 함께 찾아봄
       const v = $('camHost').value.trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, ''), port = h => /:\d+$/.test(h) ? h : h + ':5000';
-      return v ? [port(v)] : ['ohmic.local:5000', 'raspberrypi.local:5000'];
+      return v ? [port(v)] : piNames();
     };
     const camFind = hosts => Promise.any(hosts.map(async h => { const { r } = await piFetch(`http://${h}/ping`, 5000); if (!r.ok) throw 0; return h; }));
-    const camSave = u => { try { localStorage.setItem(PI_KEY, u); } catch {} camFree(); camLive(false); camCheck(); };
+    const camSave = u => { piKeep(u); };
+    addEventListener('ohmic-pi', () => { camFree(); camLive(false); if (camSeen()) camCheck(); });
+    ['camLink', 'camRelink'].forEach(id => $(id).addEventListener('click', () => { camLive(false); piConnect(); }));
     let camBusy = false;
     $('camPair').addEventListener('submit', async e => {
       e.preventDefault(); if (camBusy) return;
@@ -64,7 +66,7 @@ part(() => {
     $('setPiBtn').addEventListener('click', async () => { const u = await piSetup(); if (u) camSave(u); });
     $('camOff').addEventListener('click', async () => {
       if (!(await ask({ title: '연결을 끊을까요?', ok: '끊기', danger: true }))) return;
-      try { localStorage.removeItem(PI_KEY); } catch {} camFree(); camLive(false); $('camSteps').hidden = true; camCheck();
+      try { localStorage.setItem(PI_HOST, new URL(piLink()).host); localStorage.removeItem(PI_KEY); } catch {} camFree(); camLive(false); $('camSteps').hidden = true; camCheck();
     });
     /* 문제 해결: 파이가 응답하는지 → 토큰이 맞는지 → 카메라가 켜졌는지 */
     $('camTest').addEventListener('click', async e => {
