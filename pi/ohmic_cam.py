@@ -276,34 +276,60 @@ def stream_view():
     return Response(gen(), mimetype="multipart/x-mixed-replace; boundary=f")
 
 
-KIOSK = """<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+KIOSK = r"""<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Ohmic 카메라</title><style>
+:root{--bg:#fff;--ink:#202522;--muted:#66706a;--line:#e4e8e5;--accent:#e5322d;--ok:#34d17a;--rail:148px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#0e1210;color:#fff;font-family:"Noto Sans CJK KR","Noto Sans KR",sans-serif;overflow:hidden;user-select:none;touch-action:manipulation}
-#view{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;display:none}
-#idle{position:fixed;inset:0;display:grid;place-content:center;gap:12px;text-align:center;padding:24px}
-#idle b{font-size:32px}#idle span{font-size:18px;color:#a9b5ae}#code{font:700 64px ui-monospace,monospace;letter-spacing:.12em}#code:empty{display:none}
-#ui{position:fixed;inset:0;display:none}
-#shot{position:absolute;left:50%;bottom:20px;width:92px;height:92px;margin-left:-46px;border-radius:50%;border:6px solid #fff;background:#e5322d;font-size:0}
-#shot:active{transform:scale(.92)}#shot:disabled{opacity:.5}
-#no{position:absolute;left:18px;top:18px;min-height:52px;padding:0 22px;border:0;border-radius:26px;background:rgba(0,0,0,.55);color:#fff;font:600 18px inherit}
-#msg{position:absolute;left:50%;top:22px;transform:translateX(-50%);padding:10px 18px;border-radius:20px;background:rgba(0,0,0,.55);font-size:17px;white-space:nowrap}
-body.live #view,body.live #ui{display:block}body.live #idle{display:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Pretendard","Noto Sans CJK KR","Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow:hidden;user-select:none;touch-action:manipulation;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#idle{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+#logo{width:min(30vw,38vh,260px);height:auto;overflow:visible}
+#logo path{fill:none;stroke:currentColor;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+#logo circle{fill:#b4bcb7;transition:fill .45s ease-in-out}                 /* i 의 점 = LED: 초록 준비, 빨강 문제, 회색 연결 중 */
+body[data-led=ok] #logo circle{fill:var(--ok)}body[data-led=bad] #logo circle{fill:var(--accent)}
+#t1{margin-top:min(8vh,44px);font-size:26px;font-weight:700}#t2{margin-top:8px;font-size:19px;color:var(--muted)}
+#pair{margin-top:min(6vh,32px);padding-top:min(5vh,26px);border-top:1px solid var(--line);width:min(420px,86vw)}
+#pair span{display:block;font-size:17px;color:var(--muted)}#code{margin-top:4px;font-size:54px;font-weight:700;line-height:1.2;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+#t1:empty,#t2:empty,#pair[hidden]{display:none}
+#done{position:fixed;inset:0;display:none;flex-direction:column;background:var(--bg)}
+#done img{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
+#done p{flex:none;display:flex;align-items:center;justify-content:center;gap:12px;height:84px;margin:0;font-size:24px;font-weight:700}
+#done svg{width:30px;height:30px;fill:none;stroke:#178a4b;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#live{position:fixed;inset:0;display:none;grid-template-columns:1fr var(--rail)}
+#view{width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;background:#000}
+#rail{display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;padding:18px 12px}
+#msg{align-self:start;font-size:18px;font-weight:600;line-height:1.4;text-align:center}#msg.bad{color:#c4211c}
+#shot{width:100px;height:100px;padding:0;border-radius:50%;border:5px solid var(--ink);background:var(--accent);box-shadow:inset 0 0 0 5px var(--bg);font-size:0;transition:transform .1s}
+#shot:active{transform:scale(.93)}#shot:disabled{opacity:.4}
+#no{align-self:end;width:100%;min-height:56px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:19px;font-weight:600}#no:active{background:var(--line)}
+body[data-view=live] #live{display:grid}body[data-view=done] #done{display:flex}
+body[data-view=live] #idle,body[data-view=done] #idle{display:none}
+@media (orientation:portrait){#live{grid-template:1fr auto/1fr}#rail{grid-template:auto auto/1fr auto 1fr;gap:16px;align-items:center;padding:16px 18px 22px}#msg{grid-area:1/1/2/4;justify-self:center}#shot{grid-area:2/2}#no{grid-area:2/1;align-self:center;max-width:120px;justify-self:start}}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<img id="view" alt=""><div id="idle"><b id="t1">Ohmic 카메라</b><div id="code"></div><span id="t2"></span></div>
-<div id="ui"><div id="msg">브레드보드를 화면에 가득 맞춰 주세요</div><button id="no">취소</button><button id="shot" aria-label="촬영">촬영</button></div><div id="flash"></div>
+<main id="idle"><svg id="logo" viewBox="0 0 181.1 90.4" role="img" aria-label="Ohmic"><path d="M50.64 53.12C55.13 68.5 43.33 86.38 26.15 86.38C10.51 86.38 -0.14 72.99 5.56 49.25C10.95 26.79 20.93 9 37.97 9C49.37 9 52.73 17 51.69 24.75C50.87 30.79 50.97 39.88 59.31 39.88C77.69 39.88 72.4 4 90.92 4C95.16 4 96.28 8.72 94.89 13.5C87.75 37.91 76.13 61.75 66.52 85.88C72.47 72.72 83.11 50.25 97.32 50.25C103.38 50.25 106.07 56.49 103.91 65.5C102.6 70.92 100 80.46 98.52 85.88C103.87 71.8 115.28 50.25 129.32 50.25C135.54 50.25 138 56.77 135.91 65.5C135.23 68.31 134.11 71.92 133.5 74.5C131.78 81.67 135.18 86.38 140.15 86.38C148.8 86.38 149.5 74.44 151.55 67C154.07 57.83 162.33 50 169.88 50C172.32 50 174.3 50.99 176.59 52.25C174.3 50.99 172.32 50 169.88 50C162.33 50 154.07 57.83 151.55 67C148.76 77.12 153.6 86.38 163.4 86.38C167.95 86.38 172.84 84.45 177.07 81.5"/><circle cx="143.39" cy="34.25" r="4.25"/></svg><div id="t1" role="status">연결하는 중</div><div id="t2"></div><div id="pair" hidden><span>처음 연결할 때 웹 설정에 넣을 숫자</span><div id="code"></div></div></main>
+<section id="live"><img id="view" alt="카메라 화면"><div id="rail"><div id="msg" role="status"></div><button id="shot" aria-label="촬영">촬영</button><button id="no">취소</button></div></section>
+<section id="done"><img id="pic" alt="찍은 사진"><p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5.5 5.5L20 7"/></svg>촬영했어요</p></section><div id="flash"></div>
 <script>
 const t=new URLSearchParams(location.search).get('t')||'',$=i=>document.getElementById(i);
-const api=(p,q='')=>fetch(p+'?t='+encodeURIComponent(t)+q,{cache:'no-store'});
-let live=false,sid=0,busy=false;
-function show(on){if(on===live)return;live=on;document.body.classList.toggle('live',on);if(on){$('view').src='/stream?t='+encodeURIComponent(t)+'&n='+Date.now()}else $('view').removeAttribute('src')}
-function idle(a,b,c){$('t1').textContent=a;$('t2').textContent=b;$('code').textContent=c?c.slice(0,3)+' '+c.slice(3):''}
-async function poll(){try{const r=await api('/state');if(r.status===403){show(false);idle('주소를 확인해 주세요','주소 끝의 토큰(t=…)이 맞지 않아요')}else{const s=await r.json();sid=s.sid;show(s.state==='armed'||s.state==='shooting');
-if(s.state==='armed'&&!busy)$('shot').disabled=false;
-if(s.state==='shot'&&s.age<4)idle('촬영 완료 ✓','사진을 웹으로 보냈어요');else if(s.state==='cancelled'&&s.age<3)idle('취소했어요','');else idle('Ohmic 카메라',s.camera?'':'카메라 선을 확인해 주세요',s.code)}}
-catch(e){show(false);idle('서버에 연결하는 중…','')}setTimeout(poll,300)}
-$('shot').onclick=async()=>{if(busy)return;busy=true;$('shot').disabled=true;$('flash').animate([{opacity:.9},{opacity:0}],{duration:350});try{const r=await api('/shoot','&sid='+sid);if(!r.ok)$('msg').textContent='촬영하지 못했어요. 다시 눌러 주세요'}catch(e){}busy=false};
+const url=(p,q='')=>p+'?t='+encodeURIComponent(t)+q,api=(p,q)=>fetch(url(p,q),{cache:'no-store'});
+const HELP='보드 전체가 보이게 맞춰 주세요';
+let view='',sid=0,busy=false;
+function hint(m,bad){$('msg').textContent=m;$('msg').className=bad?'bad':''}
+function show(v){if(v===view)return;view=document.body.dataset.view=v;
+if(v==='live'){hint(HELP);$('view').src=url('/stream','&n='+Date.now())}else $('view').removeAttribute('src');
+if(v==='done')$('pic').src=url('/photo','&sid='+sid);else $('pic').removeAttribute('src')}
+function idle(led,a,b,c){show('idle');document.body.dataset.led=led;$('t1').textContent=a;$('t2').textContent=b||'';$('code').textContent=c?c.slice(0,3)+' '+c.slice(3):'';$('pair').hidden=!c}
+async function poll(){try{const r=await api('/state');if(r.status===403)idle('bad','화면 주소를 확인해 주세요','주소 끝의 토큰(t=…)이 맞지 않아요');else{const s=await r.json();if(s.sid!==sid){sid=s.sid;hint(HELP)}
+if(s.state==='armed'||s.state==='shooting'){show('live');if(s.state==='armed'&&!busy)$('shot').disabled=false}
+else if(s.state==='shot'&&s.age<4)show('done');
+else if(s.state==='cancelled'&&s.age<3)idle(s.camera?'ok':'bad','촬영을 취소했어요');
+else if(!s.camera)idle('bad','카메라 선을 확인해 주세요','',s.code);
+else idle('ok','촬영할 준비가 됐어요',"웹에서 '사진 찍기'를 눌러 주세요",s.code)}}
+catch(e){idle('','연결하는 중','잠시만 기다려 주세요')}setTimeout(poll,300)}
+$('shot').onclick=async()=>{if(busy)return;busy=true;$('shot').disabled=true;hint('움직이지 마세요');$('flash').animate([{opacity:.9},{opacity:0}],{duration:350});
+let ok=false;try{const r=await api('/shoot','&sid='+sid);ok=r.ok}catch(e){}if(!ok)hint('찍지 못했어요. 다시 눌러 주세요',true);busy=false};
 $('no').onclick=()=>api('/cancel').catch(()=>{});
 document.addEventListener('contextmenu',e=>e.preventDefault());poll();
 </script></html>"""
