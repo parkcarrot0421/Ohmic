@@ -6,8 +6,7 @@
   .sidebar-head { display: flex; align-items: center; justify-content: space-between; min-height: 38px; margin: 0 4px 30px; }
   .brand { display: flex; align-items: center; gap: 10px; padding: 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -.04em; white-space: nowrap; }
   .brand-mark { width: 28px; height: 28px; display: grid; place-items: center; background: var(--accent); color: #fff; border-radius: 8px; font-size: 16px; font-weight: 900; }
-  .brand-name { min-width: 0; display: flex; align-items: baseline; gap: 7px; transition: opacity .18s ease, transform .3s ease; }
-  .brand-user { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 13px; font-weight: 500; letter-spacing: 0; } .brand-user:empty { display: none; }   /* 로그인한 이름 */
+  .brand-name { min-width: 0; overflow: hidden; letter-spacing: -.02em; text-overflow: ellipsis; transition: opacity .18s ease, transform .3s ease; }   /* 로그인한 아이디 */
   .sidebar-toggle { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; color: var(--muted); background: color-mix(in srgb, var(--ink) 6%, transparent); cursor: pointer; transition: background .2s ease, color .2s ease; }
   .sidebar-toggle:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 10%, transparent); }
   .sidebar-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .38s cubic-bezier(.2,.85,.25,1); }

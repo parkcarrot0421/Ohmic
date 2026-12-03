@@ -2,7 +2,7 @@ part(`
   <aside class="sidebar" id="appSidebar" aria-label="주 메뉴">
     <div class="sidebar-panel">
       <div class="sidebar-head">
-        <div class="brand"><span class="brand-mark">O</span><span class="brand-name">Ohmic<span class="brand-user" id="brandUser"></span></span></div>
+        <div class="brand"><span class="brand-mark">O</span><span class="brand-name" id="brandName">Ohmic</span></div>
         <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="사이드바 접기" aria-expanded="true"><svg viewBox="0 0 24 24"><path d="m14.5 6.5-5.5 5.5 5.5 5.5"/></svg></button>
       </div>
       <nav class="nav">
