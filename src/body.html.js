@@ -8,7 +8,6 @@ part(`
 @@include pages/projects/list.html
 @@include pages/project/page.html
 @@include pages/recent/recent.html
-@@include pages/settings/layout/layout.html
     </main>
   </section>
 </div>
@@ -16,6 +15,8 @@ part(`
 
 @@include pages/login/login.html
 @@include pages/projects/new-project.html
+@@include pages/settings/layout/layout.html
+@@include layout/account-menu.html
 
 @@include shared/dialog/dialog.html
 

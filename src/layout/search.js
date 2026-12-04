@@ -41,7 +41,7 @@ part(() => {
     if (command === 'new-project') openNewProject(commandTrigger);
     if (command === 'upload' && !uploadHere()) openNewProject(commandTrigger);
     if (command === 'home') goPage('projects');
-    if (command === 'settings') goPage('settings');
+    if (command === 'settings') openSettings();
   };
   commandTrigger.addEventListener('click', () => setCommandPalette(!commandPalette.classList.contains('open')));
   projectSearch.addEventListener('input', () => {
@@ -55,7 +55,7 @@ part(() => {
     if (e.key === 'Escape') { e.preventDefault(); setCommandPalette(false); commandTrigger.focus(); }
   });
   commandRows.forEach(row => row.addEventListener('click', () => runCommand(row.dataset.command)));
-  document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setCommandPalette(true); } });
+  document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && !document.querySelector('dialog[open]')) { e.preventDefault(); setCommandPalette(true); } });
   document.addEventListener('pointerdown', e => { if (!commandPalette.contains(e.target)) setCommandPalette(false); });
 
 });

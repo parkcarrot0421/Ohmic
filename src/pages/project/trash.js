@@ -21,7 +21,7 @@ part(() => {
           clearInterval(beat); trashDrop(p.id);
           if (!getProject(p.id)) { projects.splice(Math.min(at, projects.length), 0, p); save(); }
           justMade = p.id; setTimeout(() => { if (justMade === p.id) justMade = null; }, 1500);   // 되돌아온 카드가 톡 나타남
-          renderProjects(p.id); if (pageFromHash() === 'recent') renderRecent(); if (pageFromHash() === 'settings') renderSettings();
+          renderProjects(p.id); if (pageFromHash() === 'recent') renderRecent(); drawStore();
         },
       });
     }

@@ -1,7 +1,7 @@
 part(() => {
     /* 카메라 설정 */
     const camPanel = $('camPanel'), camState = $('camState'), camView = $('camView'), camImg = $('camViewImg'), camLiveOn = $('camLiveOn');
-    const camSeen = () => !$('view-settings').hidden && !camPanel.hidden && !camPanel.classList.contains('nf') && camPanel.offsetParent !== null;
+    const camSeen = () => setDlg.open && !camPanel.hidden && !camPanel.classList.contains('nf') && camPanel.offsetParent !== null;
     const camSay = (k, text, tip = '') => { camState.dataset.k = k; if (camState.textContent !== text) camState.textContent = text; camState.title = tip; };
     let camSeq = 0, camT = 0, camShot = '';
     async function camCheck(quiet) {                         // 저장된 주소로 지금 연결되는지
@@ -14,13 +14,12 @@ part(() => {
     }
     function camEnter() {                                    // 카메라 메뉴가 보이는 동안 10초마다 다시 확인. 안 보이면 실시간 화면을 끔
       clearTimeout(camT);
-      if (!camSeen()) { camLive(false); camSeq++; return; }
+      if (!camSeen()) { camLive(false); camSeq++; camPanel.classList.remove('other'); return; }
       document.querySelectorAll('[name=camMode]').forEach(r => { r.checked = r.value === piMode(); });
       document.querySelectorAll('[name=camTurn]').forEach(r => { r.checked = r.value === piTurned(); });
       camCheck();
       const again = () => { camT = setTimeout(() => { if (!camSeen()) { camLive(false); return; } if (!document.hidden) camCheck(true); again(); }, 10000); }; again();
     }
-    addEventListener('hashchange', () => setTimeout(() => { if (!camSeen()) { camLive(false); camPanel.classList.remove('other'); } }));
     const camFree = () => { if (camShot) { URL.revokeObjectURL(camShot); camShot = ''; } };
     function camLive(on) {
       camLiveOn.checked = on; camImg.classList.toggle('turn', on && piTurned() === '180');

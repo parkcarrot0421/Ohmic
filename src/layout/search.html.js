@@ -7,7 +7,7 @@ part(`
               <li><button class="command-row" type="button" data-command="new-project"><span>새 프로젝트 만들기</span></button></li>
               <li><button class="command-row" type="button" data-command="upload"><span>브레드보드 사진 올리기</span></button></li>
               <li><button class="command-row" type="button" data-command="home"><span>프로젝트 홈으로 이동</span></button></li>
-              <li><button class="command-row" type="button" data-command="settings"><span>설정 보기</span></button></li>
+              <li><button class="command-row" type="button" data-command="settings"><span>설정 열기</span></button></li>
             </ul>
             <p class="command-empty" id="commandEmpty">일치하는 항목이 없어요.</p>
           </div>

@@ -1,18 +1,18 @@
 part(() => {
-  // 페이지 이동: #/projects · #/recent · #/settings (새로고침·뒤로가기 지원)
-  const PAGES = { projects: '프로젝트', recent: '최근 작업', settings: '설정', project: '프로젝트' };
+  // 페이지 이동: #/projects · #/recent (새로고침·뒤로가기 지원). #/settings 는 보던 화면 위에 설정 창을 엶
+  const PAGES = { projects: '프로젝트', recent: '최근 작업', project: '프로젝트' };
   const navItems = [...document.querySelectorAll('#appSidebar .nav-item')];
-  let renderRecent = () => {}, renderSettings = () => {};
+  let renderRecent = () => {}, openSettings = () => {}, lastHash = '#/projects';   // openSettings(메뉴): 설정 블록에서 연결
   let refreshProjects = () => {};       // 프로젝트 목록을 정렬 순서대로 다시 그림 (새 프로젝트 블록에서 연결)
   let getProject = () => null;          // 새 프로젝트 블록에서 연결
   let renderProjectView = () => {};
   const parseHash = () => { const m = location.hash.match(/^#\/(\w+)(?:\/([\w-]+))?/); return { page: m ? m[1] : 'projects', id: m && m[2] }; };
   const pageFromHash = () => parseHash().page;
   const showPage = name => {
+    if (name === 'settings') { const { id } = parseHash(); location.replace(lastHash); openSettings(id); return; }
     if (!PAGES[name]) name = 'projects';
     let title = PAGES[name];
     if (name === 'recent') renderRecent();
-    if (name === 'settings') renderSettings();
     if (name === 'projects') refreshProjects();            // 다른 화면에서 고친 내용이 순서에 반영되게
     if (name === 'project') {
       const project = getProject(parseHash().id);
@@ -21,6 +21,7 @@ part(() => {
       title = project.name;
     }
     const navKey = name === 'project' ? 'projects' : name;   // 프로젝트 안에서도 사이드바는 '프로젝트' 유지
+    if (name === pageFromHash()) lastHash = location.hash || '#/projects';
     Object.keys(PAGES).forEach(key => { $('view-' + key).hidden = key !== name; });
     navItems.forEach(link => {
       const on = link.dataset.page === navKey;

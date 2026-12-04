@@ -21,7 +21,6 @@
 
   .sidebar.collapsed { width: 76px; flex-basis: 76px; padding-left: 10px; padding-right: 10px; }
   .sidebar.collapsed .sidebar-head { justify-content: center; margin-left: 0; margin-right: 0; }
-  .sidebar.collapsed .brand { position: absolute; left: 14px; padding: 0; }
   .sidebar.collapsed .brand-name, .sidebar.collapsed .nav-item > span { max-width: 0; opacity: 0; transform: translateX(-8px); overflow: hidden; pointer-events: none; }
   .sidebar.collapsed .sidebar-toggle { margin-left: auto; }
   .sidebar.collapsed .sidebar-toggle svg { transform: rotate(180deg); }
@@ -29,11 +28,10 @@
 
   /* Floating side menu: reference sidebar layout adapted to the app shell. */
   .sidebar { width: 206px; flex-basis: 206px; min-height: 100vh; align-items: stretch; justify-content: stretch; padding: 0; border-right: 0; background: var(--bg); overflow: visible; }
-  .sidebar-panel { position: sticky; top: 0; width: 100%; height: 100dvh; padding: 10px; border: 0; border-right: 1px solid var(--line); border-radius: 0; background: var(--panel); box-shadow: none; overflow: hidden; }
+  .sidebar-panel { position: sticky; top: 0; width: 100%; height: 100dvh; padding: 10px; border: 0; border-right: 1px solid var(--line); border-radius: 0; background: var(--panel); box-shadow: none; overflow: hidden; display: flex; flex-direction: column; }
   .sidebar .sidebar-head { position: relative; height: 44px; min-height: 44px; margin: 0 0 6px; padding: 0 6px; }
-  .sidebar .brand { min-width: 0; margin-right: 36px; padding: 0; gap: 10px; font-size: 15px; }   /* 오른쪽은 접기 버튼 자리 */
   .sidebar .brand-mark { width: 28px; height: 28px; flex: none; border-radius: 9px; }
-  .sidebar .sidebar-toggle { position: absolute; top: 4px; right: 0; width: 36px; height: 36px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  .sidebar .sidebar-toggle { position: absolute; top: 4px; left: 4px; width: 36px; height: 36px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
 
   .sidebar .nav { position: relative; gap: 2px; }
   .sidebar .nav-item { min-height: 44px; height: 44px; padding: 0 11px; border-radius: 14px; font-size: 14px; font-weight: 600; }
@@ -42,6 +40,11 @@
   .sidebar.collapsed { width: 56px; flex-basis: 56px; padding: 0; }
   .sidebar.collapsed .sidebar-panel { width: 100%; padding: 10px; }
   .sidebar.collapsed .sidebar-head { justify-content: initial; }
-  .sidebar.collapsed .brand { position: static; left: auto; opacity: 0; transform: scale(.72); pointer-events: none; }
-  .sidebar.collapsed .sidebar-toggle { left: 50%; right: auto; margin-left: 0; transform: translateX(-50%); }
+  .sidebar.collapsed .sidebar-toggle { left: 0; margin-left: 0; }
   .sidebar.collapsed .nav-item { justify-content: center; padding: 0; }
+
+  /* 로고: 맨 아래. 누르면 내 메뉴 */
+  .sidebar .brand { width: 100%; min-height: 44px; margin-top: auto; padding: 0 8px; gap: 10px; border: 0; border-radius: 14px; background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; transition: background .16s ease; }
+  .sidebar .brand:hover, .sidebar .brand[aria-expanded=true] { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  .sidebar .brand:focus-visible { outline: 2px solid color-mix(in srgb, var(--ink) 38%, transparent); outline-offset: -2px; }
+  .sidebar.collapsed .brand { gap: 0; padding: 0 4px; }

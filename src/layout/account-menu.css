@@ -1,0 +1,13 @@
+  /* 내 메뉴: 로고를 누르면 나오는 팝업 (모양과 움직임은 카드 팝업과 같음) */
+  .acct-pop { width: 264px; }
+  .acct-pop .cp-item kbd, .acct-val { margin-left: auto; padding-left: 12px; color: var(--muted); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .acct-pop .cp-item.acct-me { gap: 12px; }
+  .acct-me .brand-mark { flex: none; width: 34px; height: 34px; border-radius: 11px; font-size: 18px; }
+  .acct-id { min-width: 0; } .acct-id b { display: block; overflow: hidden; font-size: 15px; font-weight: 700; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; } .acct-id small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; line-height: 1.35; }
+  .acct-sub { width: 232px; transform-origin: 0 100%; }
+  .acct-pop:not(.drill) .acct-sub:not([hidden]) { animation: cpIn .18s cubic-bezier(.2,.85,.25,1); }
+  .acct-pop .acct-sub .cp-item { height: auto; }
+  .acct-sub::before { content: ''; position: absolute; right: 100%; top: 0; bottom: 0; width: 8px; }   /* 사이 빈틈에서 닫히지 않게 */
+  @media (max-width: 560px) { .acct-pop.sheet { bottom: calc(68px + env(safe-area-inset-bottom)); } .acct-pop .cp-item { min-height: 46px; } .acct-sub::before { display: none; } .acct-pop.drill .acct-sub { width: auto; } }
+  @media (prefers-reduced-motion: reduce) { .acct-pop:not(.drill) .acct-sub:not([hidden]) { animation: none; } }
+  @media (hover: none) { .acct-pop .cp-item kbd { display: none; } }

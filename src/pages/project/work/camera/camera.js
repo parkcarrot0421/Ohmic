@@ -83,7 +83,7 @@ part(() => {
         d.showModal(); b.focus();
       });
     }
-    const piGo = () => { location.hash = '#/settings/camera'; };
+    const piGo = () => { openSettings('camera'); };
     let piBusy = false;
     piShoot = async () => {
       if (piBusy) return null; piBusy = true;

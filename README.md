@@ -15,7 +15,7 @@
 | `src/order.js` | 조각을 이어 붙이는 순서 |
 | `src/start.js` | 조각을 모아 시작 |
 | `src/body.html.js` | 화면의 맨 바깥 틀 |
-| `src/layout` | 모든 페이지에 나오는 틀: 사이드바, 위쪽 바, 검색 |
+| `src/layout` | 모든 페이지에 나오는 틀: 사이드바, 내 메뉴, 위쪽 바, 검색 |
 | `src/shared` | 여러 곳에서 같이 쓰는 것: 색, 버튼, 대화상자, 사진 저장소 |
 | `src/pages/login` | 로그인 화면, 로고, 계정 (이 브라우저에만 저장) |
 | `src/pages/projects` | 프로젝트 목록, 새 프로젝트 |
@@ -25,7 +25,7 @@
 | `src/pages/project/history` | 사진 기록 탭 |
 | `src/pages/project/info` | 정보 탭 |
 | `src/pages/recent` | 최근 작업 |
-| `src/pages/settings` | 설정: 메뉴 틀, 검색, 화면, 카메라, 저장 공간, 계정 |
+| `src/pages/settings` | 설정 창: 메뉴 틀, 검색, 화면, 카메라, 저장 공간, 계정 |
 | `pi` | 라즈베리파이에서 돌리는 카메라 프로그램과 설치 |
 
 ### 작업 탭 (`src/pages/project/work`)

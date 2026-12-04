@@ -6,7 +6,7 @@ part(() => {
       setPage.classList.toggle('finding', !!q);
       if (!q) { setPage.querySelectorAll('.nf').forEach(e => e.classList.remove('nf')); $('setNone').hidden = true; return; }
       setPanels.forEach(p => {
-        const linked = p.classList.contains('linked'), menu = setPage.querySelector(`.set-links a[data-set=${p.dataset.set}]`).textContent.toLowerCase();
+        const linked = p.classList.contains('linked'), menu = setPage.querySelector(`.set-links [data-set=${p.dataset.set}]`).textContent.toLowerCase();
         let head = null, some = false, headSome = false, headHit = false; p.hidden = false;
         const close = () => { if (head) head.classList.toggle('nf', !headSome); };
         [...p.children].forEach(el => {

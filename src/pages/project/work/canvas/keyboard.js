@@ -1,7 +1,7 @@
 part(() => {
     const typing = () => { const a = document.activeElement; return a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); };
     document.addEventListener('keydown', e => {
-      if (!on || typing() || pjDialog.open || setDialog.open) return;
+      if (!on || typing() || pjDialog.open || setDialog.open || $('setDlg').open) return;
       const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
       if (e.key === 'Escape') { e.preventDefault(); if (menu.classList.contains('on')) closeMenu(); else if (selList().length) setSel([]); else exit(); }   // 메뉴 닫기 → 선택 해제 → 캔버스 닫기
       else if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
