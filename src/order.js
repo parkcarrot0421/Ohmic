@@ -245,6 +245,7 @@ window.ohmicOrder = {
     'pages/project/work/analysis/run',
     'pages/project/work/result/issues',
     'pages/project/work/photo/roles',
+    'pages/project/work/photo/wire-ring',
     'pages/project/work/photo/draw',
     'pages/project/work/photo/wire-at',
     'pages/project/work/pin-picker/pin-picker',

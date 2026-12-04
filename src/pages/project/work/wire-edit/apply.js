@@ -24,13 +24,13 @@ part(() => {
     for (const test of [same, near]) [...todo].forEach(mv => {
       const wv = wires.find(q => !q.from && q.plugs.length === mv.from.length && q.plugs.every((t, i) => test(t, mv.from[i]))), to = mv.to.map(cellAt);
       if (!wv || to.some(t => !t)) return; todo.delete(mv);
-      wv.was = { plugs: wv.plugs, plug: wv.plug, px: wv.px, line: wv.line, outline: wv.outline, lx: wv.lx, ly: wv.ly }; wv.from = wv.plugs; wv.plugs = to; wv.plug = to[0];
+      wv.was = { plugs: wv.plugs, plug: wv.plug, px: wv.px, line: wv.line, outline: wv.outline, lx: wv.lx, ly: wv.ly, ring: wv.ring, tightPx: wv.tightPx }; wv.from = wv.plugs; wv.plugs = to; wv.plug = to[0];
       if (!mv.shape) return;
       const px = wireInk(mv.shape); if (!px.length) return;
       const r2 = (pitch * .5) ** 2, old = new Set(wv.px), now = new Set(px);
       cells.forEach(c => { if (!c.covered) return; const x = Math.round(c.px), y = Math.round(c.py); let hit = false; for (let dy = -2; dy <= 2 && !hit; dy++) for (let dx = -2; dx <= 2; dx++) { const q = (y + dy) * w + x + dx; if (old.has(q) && !now.has(q)) { hit = true; break; } } if (hit) { c.covered = false; c.wasCovered = true; } });   // 선이 비켜난 구멍은 더는 가려지지 않음
       const mid = mv.shape.c[(mv.shape.c.length * .37) | 0]; let lab = px[0], ld = 1e9; for (const q of px) { const d = (q % w - mid[0]) ** 2 + ((q / w | 0) - mid[1]) ** 2; if (d < ld) { ld = d; lab = q; } if (d < r2 * .01) break; }
-      wv.px = wv.line = px; wv.outline = ringOf(px, w, cv.height); wv.lx = lab % w; wv.ly = lab / w | 0;
+      wv.px = wv.line = wv.tightPx = px; wv.ring = undefined; wv.outline = ringOf(px, w, cv.height);   // 옮긴 선은 저장된 모양이 곧 점퍼선 자리 wv.lx = lab % w; wv.ly = lab / w | 0;
     });
     if (!wireId || !wires.some(wv => wv.from)) return;
     wireId0 = wireId; wireId = wireId.slice(); wires.forEach((wv, i) => { if (!wv.from || wv.px === wv.was.px) return; for (let q = 0; q < wireId.length; q++) if (wireId[q] === i) wireId[q] = -1; if (wv.kind === 'external') for (const q of wv.px) wireId[q] = i; });

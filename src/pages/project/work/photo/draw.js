@@ -14,14 +14,13 @@ part(() => {
       ctx.stroke();
     }
     const W0 = cv.width;
-    wires.forEach((wv, i) => {                                   // 점퍼선 테두리: 보드 안 점퍼는 옅은 흰색(선택 불가), 밖에서 오는 점퍼는 마우스를 올리거나 역할을 고르면 표시
+    wires.forEach((wv, i) => {                                   // 점퍼선 테두리(점퍼선에만 딱 맞게, photo/wire-ring): 보드 안 점퍼는 옅은 흰색(선택 불가), 밖에서 오는 점퍼는 마우스를 올리거나 역할을 고르면 표시
       let color = null;
       if (wv.kind === 'internal') color = wv.power ? ROLE_COLOR[wv.power] : 'rgba(255,255,255,0.5)';
       else if (wv.role) color = roleColor(wv.role);
       else if (i === hover) color = '#ffb000';
       if (!color) return;
-      ctx.fillStyle = color;
-      for (const q of wv.outline) ctx.fillRect(q % W0, (q / W0) | 0, 1, 1);
+      drawRing(wv, color);
     });
     const rad = Math.max(2, (pitch || 12) * 0.2);
     ctx.fillStyle = '#19e36b';
