@@ -41,7 +41,7 @@ part(() => {
       const W = J.wires.map((v, i) => ({ ...v, L: L[i], ok: L[i].ok, s: L[i].ok ? wrZero(L[i].rig) : null, now: v.holes.map(h => h.slice()) })), out = new ImageData(J.w, J.h); out.data.set(J.data);
       const keep = new Set(old);                           // 꼭 맞는 선부터, 남은 것만 한 칸 다른 선과 (applyMoves 와 같은 차례)
       for (const gap of [0, 1]) [...keep].forEach(mv => { const w = W.find(q => q.ok && !q.back && q.holes.length === mv.from.length && q.holes.every((h, k) => Math.abs(h[0] - mv.from[k][0]) <= gap && Math.abs(h[1] - mv.from[k][1]) <= gap)); if (!w || !mv.s || !mv.s.e || mv.s.e.length !== w.s.e.length) return; keep.delete(mv); w.back = true; w.s = clone(mv.s); w.now = mv.to.map(h => h.slice()); seat(J, w); });
-      E = { ...c, J, W, top, ui, photo, out, g: top.getContext('2d'), u: ui.getContext('2d'), shade: new Float32Array(J.w * J.h), sel: null, end: 0, drag: null, aim: null, hover: null, hoverTail: null, z: 1, undo: [], keep: [...keep], changed: false, saveT: 0 };
+      E = { ...c, J, W, top, ui, photo, out, g: top.getContext('2d'), u: ui.getContext('2d'), shade: new Float32Array(J.w * J.h), sel: null, end: 0, drag: null, aim: null, hover: null, hoverTail: null, ptr: null, touch: false, nearKey: '', z: 1, undo: [], keep: [...keep], changed: false, saveT: 0 };
       W.forEach(w => { if (w.ok) w.pose = wrPose(w.L.rig, w.s, J.p, J.w, J.h); });
       const fit = () => { if (E) for (const k of [top, ui]) { k.style.left = photo.offsetLeft + 'px'; k.style.top = photo.offsetTop + 'px'; k.style.width = photo.offsetWidth + 'px'; k.style.height = photo.offsetHeight + 'px'; } };
       E.ro = new ResizeObserver(fit); E.ro.observe(photo); fit();
@@ -59,6 +59,7 @@ part(() => {
       const c = wrPaint(E.out.data, J.data, J.w, J.h, list(), J.p, box, E.shade); if (c) E.g.putImageData(E.out, 0, 0, c[0], c[1], c[2] - c[0] + 1, c[3] - c[1] + 1);
     }
     const knob = w => { const m = 8 / E.z, t = w.pose.tail; return [clamp(t[0], m, E.J.w - 1 - m), clamp(t[1], m, E.J.h - 1 - m)]; };   // 밖에서 오는 끝의 손잡이
+    const near = w => { if (!E.ptr) return 0; const [a, b] = knob(w); return clamp((64 - Math.hypot(E.ptr[0] - a, E.ptr[1] - b) * E.z) / 32, 0, 1); };   // 0~1: 화면에서 64px 안으로 들어오면 나타나기 시작
     const zoomOf = () => E.ui.getBoundingClientRect().width / E.J.w || 1;   // 사진 1픽셀이 화면에서 차지하는 크기
     function lines() {                                     // 표시는 흰 손잡이와 안내선만. 확대해도 화면에서 같은 크기
       const { u, J } = E, z = E.z = zoomOf(), dark = 'rgba(20,26,22,.55)'; u.clearRect(0, 0, J.w, J.h);
@@ -66,7 +67,7 @@ part(() => {
       const d = E.drag, tail = d ? d.kind === 'tail' && d.w : E.hoverTail;
       if (tail) { const g = 2 / z, box = () => u.strokeRect(g, g, J.w - g * 2, J.h - g * 2); u.strokeStyle = 'rgba(255,255,255,.85)'; u.lineWidth = 4 / z; box(); u.strokeStyle = 'rgba(20,26,22,.6)'; u.lineWidth = 1.5 / z; u.setLineDash([6 / z, 5 / z]); box(); u.setLineDash([]); }   // 끌 수 있는 길 = 사진 테두리
       new Set(d ? [] : [E.hover, E.sel]).forEach(w => { if (w) w.pose.ends.forEach((q, k) => handle(...q.P, 5, w === E.sel && k === E.end)); });
-      new Set(d ? [tail] : [E.hover, E.sel, tail]).forEach(w => { if (w && w.pose.tail) handle(...knob(w), w === tail ? 7 : 5, w === tail); });
+      E.W.forEach(w => { if (!w.ok || !w.pose.tail) return; const a = w === tail ? 1 : d ? 0 : Math.max(near(w), E.touch && w === E.sel ? 1 : 0); if (a < .02) return; u.globalAlpha = a; handle(...knob(w), w === tail ? 7 : 4 + a, w === tail); u.globalAlpha = 1; });   // 선 끝 손잡이: 마우스가 가까이 올수록 진해짐 (터치는 고른 선만)
       if (E.aim) { const { px, py } = E.aim; u.strokeStyle = dark; ring(px, py, 8, 4); u.strokeStyle = '#fff'; ring(px, py, 8, 2); }   // 꽂힐 구멍
     }
     const watch = S2 => { if (E !== S2) return; if (Math.abs(zoomOf() / E.z - 1) > .02) lines(); requestAnimationFrame(() => watch(S2)); };
@@ -140,7 +141,7 @@ part(() => {
       const tell = w => toast(WHY[w.L.why] || WHY.shape);
       ui.addEventListener('pointerdown', e => {
         if (!E || e.button > 1 || canvasHand() || e.button === 1 || (e.ctrlKey && /Mac/i.test(navigator.platform))) return;
-        if (E.drag) { e.stopPropagation(); return; }         // 두 번째 손가락
+        E.touch = e.pointerType === 'touch'; if (E.drag) { e.stopPropagation(); return; }         // 두 번째 손가락
         const [x, y] = at(e), h = hit(x, y);
         if (!h) { if (E.sel) select(null); return; }        // 빈 곳: 캔버스가 받아 화면을 옮김
         e.stopPropagation(); if (document.activeElement && document.activeElement.blur && document.activeElement !== document.body) document.activeElement.blur();
@@ -151,8 +152,8 @@ part(() => {
         E.drag = { ...h, x, y, id: e.pointerId, s: clone(h.w.s), moved: false, touch: e.pointerType === 'touch' }; if (open2) panel(true); lines();
       });
       ui.addEventListener('pointermove', e => {
-        if (!E) return; const [x, y] = at(e), d = E.drag;
-        if (!d) { const h = e.pointerType === 'touch' ? null : hit(x, y), w = h && h.kind !== 'no' ? h.w : null, t = h && h.kind === 'tail' ? h.w : null; ui.style.cursor = !h ? '' : h.kind === 'no' ? 'not-allowed' : 'grab'; if (w !== E.hover || t !== E.hoverTail) { E.hover = w; E.hoverTail = t; lines(); } return; }
+        if (!E) return; const [x, y] = at(e), d = E.drag; E.touch = e.pointerType === 'touch'; E.ptr = E.touch ? null : [x, y];
+        if (!d) { const h = e.pointerType === 'touch' ? null : hit(x, y), w = h && h.kind !== 'no' ? h.w : null, t = h && h.kind === 'tail' ? h.w : null; ui.style.cursor = !h ? '' : h.kind === 'no' ? 'not-allowed' : 'grab'; const nk = E.W.map(q => (q.ok && q.pose.tail ? Math.round(near(q) * 12) : 0)).join(); if (w !== E.hover || t !== E.hoverTail || nk !== E.nearKey) { E.hover = w; E.hoverTail = t; E.nearKey = nk; lines(); } return; }
         if (e.pointerId !== d.id) return; e.stopPropagation();
         if (!d.moved) { const z = E.ui.getBoundingClientRect().width / E.J.w; if (Math.hypot(x - d.x, y - d.y) * z < 4) return; d.moved = true; mark(); }
         ui.style.cursor = 'grabbing'; const w = d.w, s = w.s;
@@ -167,7 +168,7 @@ part(() => {
         if (d.kind === 'head') { if (a && e.type !== 'pointercancel') drop(d.w, d.k, a); else { d.w.s = d.s; E.undo.pop(); paint(d.w); lines(); commit(); } } else { lines(); commit(); }
       };
       ui.addEventListener('pointerup', up); ui.addEventListener('pointercancel', up);
-      ui.addEventListener('pointerleave', () => { if (E && (E.hover || E.hoverTail) && !E.drag) { E.hover = E.hoverTail = null; lines(); } });
+      ui.addEventListener('pointerleave', () => { if (E && !E.drag) { E.ptr = null; E.nearKey = ''; if (E.hover || E.hoverTail || E.W.some(q => q.pose && q.pose.tail)) { E.hover = E.hoverTail = null; lines(); } } });
       ui.addEventListener('click', e => e.stopPropagation());
       ui.addEventListener('contextmenu', e => { if (!E) return; const h = hit(...at(e)); if (!h) return; e.preventDefault(); e.stopPropagation(); if (E.drag) return; if (h.kind === 'no') { tell(h.w); return; } const P = h.w.pose.ends, [x, y] = at(e); select(h.w, h.kind === 'head' ? h.k : P.length > 1 && Math.hypot(x - P[1].P[0], y - P[1].P[1]) < Math.hypot(x - P[0].P[0], y - P[0].P[1]) ? 1 : 0); });
     }
