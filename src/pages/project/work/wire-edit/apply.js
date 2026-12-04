@@ -16,11 +16,14 @@ part(() => {
     wires.forEach(wv => { if (!wv.from) return; Object.assign(wv, wv.was); delete wv.from; delete wv.was; });
     cells.forEach(c => { if (c.wasCovered) { c.covered = true; delete c.wasCovered; } });
     if (wireId0) { wireId = wireId0; wireId0 = null; }
+    if (led && led.was) { led.legs = led.was; delete led.was; }
   }
   function applyMoves() {
     if (!moves.length || !cells.length) return;
     const near = (t, f) => Math.abs(t.x - f[0]) <= 1 && Math.abs(t.y - f[1]) <= 1, same = (t, f) => t.x === f[0] && t.y === f[1], w = cv.width;
-    const todo = new Set(moves);                           // 꼭 맞는 선부터 짝지은 뒤, 남은 것만 한 칸 다른 선과 (다시 분석해 한 칸 다르게 보여도 같은 선으로 봄)
+    const lm = moves.find(m => m.kind === 'led');            // LED: 다리 두 구멍만 바꿈
+    if (lm && led && led.legs[0] && led.legs[1] && !led.was) { const to = lm.to.map(cellAt), ok = led.legs.every((t, i) => Math.abs(t.x - lm.from[i][0]) <= 1 && Math.abs(t.y - lm.from[i][1]) <= 1); if (ok && to.every(Boolean)) { led.was = led.legs; led.legs = to; } }
+    const todo = new Set(moves.filter(m => !m.kind));                           // 꼭 맞는 선부터 짝지은 뒤, 남은 것만 한 칸 다른 선과 (다시 분석해 한 칸 다르게 보여도 같은 선으로 봄)
     for (const test of [same, near]) [...todo].forEach(mv => {
       const wv = wires.find(q => !q.from && q.plugs.length === mv.from.length && q.plugs.every((t, i) => test(t, mv.from[i]))), to = mv.to.map(cellAt);
       if (!wv || to.some(t => !t)) return; todo.delete(mv);

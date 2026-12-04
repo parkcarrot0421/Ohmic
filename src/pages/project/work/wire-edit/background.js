@@ -45,7 +45,7 @@ part(() => {
       const edge = gx < -.62 || gx > WL_LX + .62;
       if (wlRail(gy)) return gx < 1.45 || gx > 60.55 ? (gx > -1.7 && gx < WL_LX + 1.7 ? 'railEnd' : 'out') : 'in';
       if (edge) return gx > -1.7 && gx < WL_LX + 1.7 ? 'label' : 'out';
-      return gy < 3.35 || gy > WL_LY - 3.35 ? 'number' : 'in';
+      return gy < 3.6 || gy > WL_LY - 3.6 ? 'number' : 'in';
     };
     for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
       const i = y * bw + x, m = M[i]; if (!m && (!near[i] || busy[(by + y) * w + bx + x])) continue;
@@ -57,7 +57,7 @@ part(() => {
     const vert = [...side(6), ...side(5).map(s => s + Math.sign(s) * .5)].map(s => ({ f: (gx, gy) => [gx, gy + s], cost: Math.abs(s) * .05 }));
     const cands = {
       in: inner, out: [...(turn ? [{ f: turn, cost: -25 }] : []), ...vert],
-      number: [...(turn ? [{ f: turn, cost: -25 }] : lab ? [] : [{ f: (gx, gy) => [WL_LX - gx, WL_LY - gy], cost: -3 }]), ...side(4).map(s => ({ f: (gx, gy) => [gx + s * 5, gy], cost: 4, x: true })), ...inner],
+      number: [0, ...side(6)].map(k => ({ f: (gx, gy) => [5 * Math.round((gx - 2.5) / 5) + 2.5 + 5 * k, gy], cost: Math.abs(k) * .5, x: true })),   // 숫자 줄: 숫자 사이 빈 바탕으로 (다른 숫자를 옮겨 오면 틀린 숫자가 생김)
       label: [...(turn ? [{ f: turn, cost: -40 }] : lab ? [{ f: (gx, gy) => [gx + swap(gx), gy], cost: -40 }] : []), ...vert],
       railEnd: [...(lab && lab[0] === 'move' ? [LT] : []), ...Array.from({ length: 13 }, (_, k) => 63.2 + k * .15), 60.8, 61.2, 61.6].map(s => ({ f: (gx, gy) => [gx + (gx < 31 ? s : -s), gy], cost: s < 63 ? 4 : 0, lim: true })),
     };

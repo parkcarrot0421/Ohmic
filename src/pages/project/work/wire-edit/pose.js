@@ -98,10 +98,10 @@ part(() => {
       const W = t.w, H = t.h, d = t.pix; u = Math.min(W - 1.001, Math.max(0, u)); v = Math.min(H - 1.001, Math.max(0, v)); const x = u | 0, y = v | 0, a = u - x, b = v - y, i = (y * W + x) * 4, j = i + W * 4, k0 = (1 - a) * (1 - b), k1 = a * (1 - b), k2 = (1 - a) * b, k3 = a * b, al = (d[i + 3] * k0 + d[i + 7] * k1 + d[j + 3] * k2 + d[j + 7] * k3) / 255; if (al < .004) return;
       const o = q * 4; for (let n = 0; n < 3; n++) out[o + n] = out[o + n] * (1 - al) + d[i + n] * k0 + d[i + 4 + n] * k1 + d[j + n] * k2 + d[j + 4 + n] * k3;
     };
-    for (const { L, pose } of list) { const r = L.rig; wrMesh(wrRibbon(pose.C, r.R2, 0, r.out ? p * 4 : 0), r.cabS.w, r.cabS.h, v => wrTri(v, c, w, dark(r.cabS))); r.ends.forEach((E, k) => { if (E.head) wrQuad(E.head, pose.ends[k].map, v => wrTri(v, c, w, dark({ sh: E.head.sh, w: E.head.w, h: E.head.h }))); }); }
+    for (const { L, pose } of list) { const r = L.rig; if (!r) continue; wrMesh(wrRibbon(pose.C, r.R2, 0, r.out ? p * 4 : 0), r.cabS.w, r.cabS.h, v => wrTri(v, c, w, dark(r.cabS))); r.ends.forEach((E, k) => { if (E.head) wrQuad(E.head, pose.ends[k].map, v => wrTri(v, c, w, dark({ sh: E.head.sh, w: E.head.w, h: E.head.h }))); }); }
     for (let y = c[1]; y <= c[3]; y++) for (let x = c[0]; x <= c[2]; x++) { const s = shade[y * w + x]; if (s > .004) { const o = (y * w + x) * 4; out[o] *= 1 - s; out[o + 1] *= 1 - s; out[o + 2] *= 1 - s; } }
     const inside = (pose, k) => { const q = pose.ends[k]; return q && !q.bare ? [q.J[0] - q.e[0] * p * .4, q.J[1] - q.e[1] * p * .4] : 0; };   // 선의 끝은 머리 속에 숨김
-    for (const { L, pose } of list) { const r = L.rig; wrMesh(wrRibbon(pose.C, r.R1, inside(pose, 0), r.out ? p * 4 : inside(pose, 1)), r.cab.w, r.cab.h, v => wrTri(v, c, w, over(r.cab))); r.ends.forEach((E, k) => { if (E.head) wrQuad(E.head, pose.ends[k].map, v => wrTri(v, c, w, over(E.head))); }); }
+    for (const { L, pose } of list) { const r = L.rig; if (!r) continue; wrMesh(wrRibbon(pose.C, r.R1, inside(pose, 0), r.out ? p * 4 : inside(pose, 1)), r.cab.w, r.cab.h, v => wrTri(v, c, w, over(r.cab))); r.ends.forEach((E, k) => { if (E.head) wrQuad(E.head, pose.ends[k].map, v => wrTri(v, c, w, over(E.head))); }); }
     return c;
   }
   const wrShape = (rig, pose) => ({ c: pose.C.map(q => q.map(v => Math.round(v * 10) / 10)), hw: Math.round(rig.hw * 100) / 100, head: rig.ends.map((E, k) => (E.head ? E.head.hull.map(q => pose.ends[k].map(...q).map(v => Math.round(v * 10) / 10)) : null)) });   // 저장해 두면 층을 다시 나누지 않아도 선의 자리를 앎

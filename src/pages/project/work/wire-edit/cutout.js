@@ -78,7 +78,7 @@ part(() => {
      돌려주는 것: 선마다 { ok, why, box, patch(선을 지운 배경), rig } */
   function wlSplit(J) {
     const { w, h, p, data } = J, n = w * h, rgb = [0, 1, 2].map(c => { const t = new Float32Array(n); for (let i = 0; i < n; i++) t[i] = data[i * 4 + c]; return t; }), map = wlMap(J.cells, w, h);
-    if (!map) return J.wires.map(() => ({ ok: false, why: 'shape' }));
+    if (!map) return { wires: J.wires.map(() => ({ ok: false, why: 'shape' })), led: { ok: false, why: 'shape' } };
     const own = new Int16Array(n), all = new Uint8Array(n); J.wires.forEach((v, k) => { for (const q of v.px) { own[q] = k + 1; all[q] = 1; } });
     const others = ([bx, by, bw, bh], k, m) => {     // 다른 선과 부품이 있는 자리
       const on = (x, y) => { x = Math.round(x) - bx; y = Math.round(y) - by; if (x >= 0 && y >= 0 && x < bw && y < bh) m[y * bw + x] = 1; };
@@ -88,7 +88,13 @@ part(() => {
     };
     const busy = wlBusy(J, map, wlGrow(all, w, h, p * .7), rgb), gray = new Float32Array(n); for (let i = 0; i < n; i++) gray[i] = (rgb[0][i] + rgb[1][i] + rgb[2][i]) / 3;
     let lab; const labels = () => (lab === undefined ? lab = wlLabels(map, gray, busy, w, h) : lab);
-    return J.wires.map((v, k) => {
+    const ledOf = () => {                            // LED: LED 자리를 빼고 '놓인 것'을 다시 셈 (LED 둘레에서도 무늬를 가져올 수 있게)
+      if (!J.led) return { ok: false, why: 'none' };
+      const J2 = { ...J, parts: J.parts.filter(b => b !== J.led.bbox && !(J.led.bbox && b.join() === J.led.bbox.join())), legs: J.legs.filter(l => !J.led.legs.some(t => Math.hypot(l[0] - t[0], l[1] - t[1]) < 1)) };
+      let b2 = null; const busyOf = ([bx, by, bw, bh], M) => { if (!b2) { const m = wlGrow(all, w, h, p * .7); for (let i = 0; i < M.length; i++) if (M[i]) m[(by + (i / bw | 0)) * w + bx + i % bw] = 1; b2 = wlBusy(J2, map, m, rgb); } return b2; };
+      try { return wlSplitLed(J2, map, rgb, busyOf, labels()); } catch (err) { return { ok: false, why: 'shape' }; }
+    };
+    const out = J.wires.map((v, k) => {
       if (!v.plugs.length || v.plugs.length > 2 || (v.kind === 'internal' && v.plugs.length !== 2) || (v.kind === 'external' && v.plugs.length !== 1)) return { ok: false, why: 'over' };
       let x0 = w, y0 = h, x1 = 0, y1 = 0, inPart = 0; for (const q of v.px) { const x = q % w, y = q / w | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (J.parts.some(b => x > b[0] && x < b[1] && y > b[2] && y < b[3])) inPart++; }
       if (inPart > v.px.length * .25) return { ok: false, why: 'part' };
@@ -100,5 +106,6 @@ part(() => {
       const patch = new Uint8ClampedArray(bw * bh * 4); for (let i = 0; i < bw * bh; i++) if (wide[i]) { for (let c = 0; c < 3; c++) patch[i * 4 + c] = B[c][i]; patch[i * 4 + 3] = 255; }
       return { ok: true, box, patch, rig };
     });
+    return { wires: out, led: ledOf() };
   }
 });
