@@ -13,7 +13,7 @@ part(() => {
     function liveData() {
       const parts = [resistor && resistor.bbox, led && led.bbox].filter(Boolean), legs = [];
       [[resistor, resistor && resistor.bbox], [led, led && led.bbox]].forEach(([o, b]) => { if (o && b) (o.was || o.legs).forEach(t => { if (t) legs.push([t.px, t.py, (b[0] + b[1]) / 2, (b[2] + b[3]) / 2]); }); });
-      return { w: cv.width, h: cv.height, p: pitch, data: new Uint8ClampedArray(imgData.data), cells: cells.map(c => ({ x: c.x, y: c.y, px: c.px, py: c.py, inferred: c.inferred, group: c.group })), parts, legs,
+      return { w: cv.width, h: cv.height, p: pitch, data: new Uint8ClampedArray(imgData.data), cells: cells.map(c => ({ x: c.x, y: c.y, px: c.px, py: c.py, inferred: c.inferred, group: c.group })), parts, legs, res: resistor && resistor.bbox ? { bbox: resistor.bbox, legs: resistor.legs.filter(Boolean).map(t => [t.px, t.py]) } : null,
         wires: wires.map(wv => { const o = wv.was || wv; return { kind: wv.kind, plugs: o.plugs.map(t => [t.px, t.py]), holes: o.plugs.map(t => [t.x, t.y]), px: Array.from(o.px) }; }), taken: [...(resistor ? resistor.legs : []), ...(led ? (led.was || led.legs) : [])].filter(Boolean).map(t => t.x + ',' + t.y),
         led: (() => { const g = led && (led.was || led.legs); return g && g[0] && g[1] && led.px ? { px: Array.from(led.px), bbox: led.bbox, legs: g.map(t => [t.px, t.py, t.x, t.y]) } : null; })() };
     }
@@ -60,13 +60,14 @@ part(() => {
     const moved = w => w.ok && !wrSame(w.s), ledMoved = () => !!E.D && (!!E.D.off || E.D.now.some((h, i) => h[0] !== E.D.holes[i][0] || h[1] !== E.D.holes[i][1]));
     const list = () => [...E.W.filter(moved).map(w => ({ L: w.L, pose: w.pose })), ...(ledMoved() ? [{ L: E.D.L }] : [])];
     const cellPx = h => { const c = E.J.cells.find(q => q.x === h[0] && q.y === h[1]); return c ? [c.px, c.py] : null; };
-    function ledQ() { const D = E.D; if (!D) return null; const o = D.off || [0, 0], [A, B] = D.now.map(cellPx); if (!A || !B) return null; return ledPose(D.L, [A[0] + o[0], A[1] + o[1]], [B[0] + o[0], B[1] + o[1]], E.J.p); }
+    function ledQ() { const D = E.D; if (!D) return null; const o = D.off || [0, 0], [A, B] = D.now.map(cellPx); if (!A || !B) return null; return ledPose(D.L, [A[0] + o[0], A[1] + o[1]], [B[0] + o[0], B[1] + o[1]], E.J.p, E.J.w, E.J.h); }
     function paint(w) {                                    // w: 모양이 바뀐 선 (없으면 전부)
       const { J } = E; let box = null;
       if (w) { w.pose = wrPose(w.L.rig, w.s, J.p, J.w, J.h); const b = wrBox(w.L.rig, w.pose, J.p), a = w.box || b, h = w.L.box; box = [Math.min(a[0], b[0], h[0]) - 2, Math.min(a[1], b[1], h[1]) - 2, Math.max(a[2], b[2], h[0] + h[2]) + 2, Math.max(a[3], b[3], h[1] + h[3]) + 2]; w.box = b; }
       if (ledMoved()) box = null;                          // LED를 옮겼으면 전체를 다시 그림 (LED가 두 번 겹쳐 그려지지 않게)
-      const c = wrPaint(E.out.data, J.data, J.w, J.h, list(), J.p, box, E.shade); if (c) E.g.putImageData(E.out, 0, 0, c[0], c[1], c[2] - c[0] + 1, c[3] - c[1] + 1);
-      if (ledMoved()) { const q = ledQ(); if (q) ledDraw(E.g, E.D.L, q); }
+      const c = wrPaint(E.out.data, J.data, J.w, J.h, list(), J.p, box, E.shade); if (!c) return;
+      if (ledMoved()) { const q = ledQ(); if (q) ledPaint(E.out.data, J.w, J.h, E.D.L, q, c); }
+      E.g.putImageData(E.out, 0, 0, c[0], c[1], c[2] - c[0] + 1, c[3] - c[1] + 1);
     }
     const knob = w => { const m = 8 / E.z, t = w.pose.tail; return [clamp(t[0], m, E.J.w - 1 - m), clamp(t[1], m, E.J.h - 1 - m)]; };   // 밖에서 오는 끝의 손잡이
     const near = w => { if (!E.ptr) return 0; const [a, b] = knob(w); return clamp((64 - Math.hypot(E.ptr[0] - a, E.ptr[1] - b) * E.z) / 32, 0, 1); };   // 0~1: 화면에서 64px 안으로 들어오면 나타나기 시작

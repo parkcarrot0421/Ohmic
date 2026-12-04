@@ -36,6 +36,12 @@ part(() => {
     for (let ox = -.6; ox <= .6; ox += .08) for (let oy = -.32; oy <= .33; oy += .08) { const v = score((x, y) => { t[0] = WL_LX + ox - x; t[1] = WL_LY + oy - y; return t; }); if (v > best[0] + .02) best = [v, 'turn', ox, oy]; }
     return best[1] ? best.slice(1) : null;
   }
+  function wlDigits(J, map, rgb) {                 // 숫자 줄에서 숫자가 찍힌 자리 (5칸마다 되풀이): 가장 어두운 위치
+    if (J._digits != null) return J._digits;
+    const { w, h } = J, q = [0, 0]; let best = 1.5, bv = -1;
+    for (let ph = 0; ph < 5; ph += .125) { const v = []; for (let gx = ph; gx < WL_LX; gx += 5) for (const gy of [2.95, WL_LY - 2.95]) { let d = 0; for (const o of [-.1, 0, .1]) for (const t of [-.2, 0, .2]) { map.toImg(gx + o, gy + t, q); const x = Math.round(q[0]), y = Math.round(q[1]); if (x >= 0 && y >= 0 && x < w && y < h) { const i = y * w + x; d = Math.max(d, 255 - (rgb[0][i] + rgb[1][i] + rgb[2][i]) / 3); } } v.push(d); } v.sort((a, b) => a - b); const m = v[v.length >> 1] || 0; if (m > bv) { bv = m; best = ph; } }   // 가운데값: 전선 같은 큰 어두운 것에 끌려가지 않게
+    return (J._digits = best);
+  }
   function wlFill(J, map, rgb, busy, lab, box, M) {   // box 안에서 M(1)인 곳을 채운 색 [r,g,b] (box 크기)
     const [bx, by, bw, bh] = box, { w, h, p } = J, n = bw * bh, G = [0, 0], q = [0, 0], out = [0, 1, 2].map(() => new Float32Array(n));
     for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) for (let c = 0; c < 3; c++) out[c][y * bw + x] = rgb[c][(by + y) * w + bx + x];
@@ -53,11 +59,12 @@ part(() => {
     }
     const turn = lab && lab[0] === 'turn' ? (gx, gy) => [WL_LX + lab[1] - gx, WL_LY + lab[2] - gy] : null, swap = gx => (gx < 31 ? LT : -LT);
     const side = k => Array.from({ length: k }, (_, i) => [i + 1, -i - 1]).flat();
+    const ph = wlDigits(J, map, rgb), blank = gx => { const c = ph + 5 * Math.round((gx - ph) / 5), d = gx - c, a = Math.abs(d); return a >= 2 ? gx : c + (d < 0 ? -1 : 1) * (1.2 + a * .4); };   // 숫자 한가운데서 두 칸 안쪽은 숫자 옆 빈 바탕으로 좁혀 가져옴
     const inner = side(24).map(s => ({ f: (gx, gy) => [gx + (wlRail(gy) && wlInY(gy) ? s * 6 : s), gy], cost: Math.abs(s) * .02, x: true }));
     const vert = [...side(6), ...side(5).map(s => s + Math.sign(s) * .5)].map(s => ({ f: (gx, gy) => [gx, gy + s], cost: Math.abs(s) * .05 }));
     const cands = {
       in: inner, out: [...(turn ? [{ f: turn, cost: -25 }] : []), ...vert],
-      number: [0, ...side(6)].map(k => ({ f: (gx, gy) => [5 * Math.round((gx - 2.5) / 5) + 2.5 + 5 * k, gy], cost: Math.abs(k) * .5, x: true })),   // 숫자 줄: 숫자 사이 빈 바탕으로 (다른 숫자를 옮겨 오면 틀린 숫자가 생김)
+      number: [...[0, ...side(6)].map(k => ({ f: (gx, gy) => [blank(gx) + 5 * k, gy], cost: Math.abs(k) * .5, x: true }))],   // 숫자 줄: 5칸씩 옮겨 같은 무늬를, 숫자 자리는 옆의 빈 바탕으로 (다른 숫자를 옮겨 오면 틀린 숫자가 생김)
       label: [...(turn ? [{ f: turn, cost: -40 }] : lab ? [{ f: (gx, gy) => [gx + swap(gx), gy], cost: -40 }] : []), ...vert],
       railEnd: [...(lab && lab[0] === 'move' ? [LT] : []), ...Array.from({ length: 13 }, (_, k) => 63.2 + k * .15), 60.8, 61.2, 61.6].map(s => ({ f: (gx, gy) => [gx + (gx < 31 ? s : -s), gy], cost: s < 63 ? 4 : 0, lim: true })),
     };
@@ -66,22 +73,37 @@ part(() => {
       for (let j = 0; j < 4; j++) { const yy = Math.min(h - 1, Math.max(0, iy + j - 1)) * w; let t = 0; for (let i = 0; i < 4; i++) t += wx[i] * rgb[c][yy + Math.min(w - 1, Math.max(0, ix + i - 1))]; s += wy[j] * t; }
       return s;
     };
+    const U = (() => { const a = [0, 0], b = [0, 0]; map.toGrid(bx + bw / 2, by + bh / 2, G); map.toImg(G[0], G[1], a); map.toImg(G[0], G[1] + .1, b); const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; })();   // 사진에서 보드 세로 방향 (1px)
     const T = Math.max(3, Math.round(p / 3)), tw = Math.ceil(bw / T) + 1, th = Math.ceil(bh / T) + 1;
     for (const name in zones) {
       const z = zones[name]; if (!z.m.length) continue;
       const ring = z.r.length >= 24 ? z.r : Object.values(zones).flatMap(q2 => q2.r), step = Math.max(1, (ring.length / 1500) | 0), list = [];
-      const src = (f, e, o) => { const t = f.f(e[1], e[2]); if (f.lim && (t[0] < -1.55 || t[0] > WL_LX + 1.55)) return false; if (f.x && (t[0] < -.55 || t[0] > WL_LX + .55) && wlInY(e[2])) return false; map.toImg(t[0], t[1], o); if (o[0] < 2 || o[1] < 2 || o[0] > w - 3 || o[1] > h - 3) return false; return !busy[Math.round(o[1]) * w + Math.round(o[0])]; };
+      const src = (f, e, o) => { const t = f.f(e[1], e[2]); if (f.lim && (t[0] < -1.55 || t[0] > WL_LX + 1.55)) return false; if (f.x && (t[0] < -.55 || t[0] > WL_LX + .55) && wlInY(e[2])) return false; map.toImg(t[0], t[1], o); if (f.oy) { o[0] += U[0] * f.oy; o[1] += U[1] * f.oy; } if (o[0] < 2 || o[1] < 2 || o[0] > w - 3 || o[1] > h - 3) return false; return !busy[Math.round(o[1]) * w + Math.round(o[0])]; };
+      let todo = z.m.length;
+      if (name === 'number') {                       // 숫자 줄(전원 줄과 본판 사이 홈): 가로로 같은 무늬 → 같은 높이의 왼쪽·오른쪽 가장 가까운 맨 바탕을 이어 채움 (숫자 자리는 건너뜀)
+        const at = (gx, gy) => { if ((gx < -.55 || gx > WL_LX + .55)) return null; const dd = gx - ph - 5 * Math.round((gx - ph) / 5); if (Math.abs(dd) < 1.1) return null; map.toImg(gx, gy, q); const x = Math.round(q[0]), y = Math.round(q[1]); if (x < 2 || y < 2 || x > w - 3 || y > h - 3) return null; for (let yy = y - 1; yy <= y + 1; yy++) for (let xx = x - 1; xx <= x + 1; xx++) if (busy[yy * w + xx]) return null; const lx = x - bx, ly = y - by; if (lx >= 0 && ly >= 0 && lx < bw && ly < bh && M[ly * bw + lx]) return null; return [0, 1, 2].map(c => px(c, q[0], q[1])); };
+        for (const e of z.m) {
+          const i = e[0]; if (!left[i]) continue; let A = null, B = null, ta = 0, tb = 0;
+          for (let t = .1; t < 12 && !A; t += .1) { A = at(e[1] - t, e[2]); ta = t; }
+          for (let t = .1; t < 12 && !B; t += .1) { B = at(e[1] + t, e[2]); tb = t; }
+          if (!A && !B) continue; const u = A && B ? ta / (ta + tb) : A ? 0 : 1;
+          for (let c = 0; c < 3; c++) out[c][i] = (A ? A[c] : B[c]) * (1 - u) + (B ? B[c] : A[c]) * u;
+          left[i] = 0; todo--;
+        }
+      }
+      if (!todo) continue;
+      const score = f => { const d = []; let mean = [0, 0, 0];
+        for (let i = 0; i < ring.length; i += step) { if (!src(f, ring[i], q)) continue; const x = Math.round(q[0]), y = Math.round(q[1]), e = [0, 1, 2].map(c => out[c][ring[i][0]] - rgb[c][y * w + x]); d.push(e); mean = mean.map((v, c) => v + e[c]); }
+        if (d.length < 12) return 500 + f.cost;
+        mean = mean.map(v => v / d.length); const er = d.map(e => (Math.abs(e[0] - mean[0]) + Math.abs(e[1] - mean[1]) + Math.abs(e[2] - mean[2])) / 3).sort((a, b) => a - b);
+        return er[er.length >> 1] + .35 * er[(er.length * .9) | 0] + f.cost + Math.abs(f.oy || 0) * .6; };
       for (const f of cands[name] || vert) {
         let use = 0; for (let i = 0; i < z.m.length; i += 7) if (left[z.m[i][0]] && src(f, z.m[i], q)) use++;
-        if (!use) continue;
-        const d = []; let mean = [0, 0, 0];
-        for (let i = 0; i < ring.length; i += step) { if (!src(f, ring[i], q)) continue; const x = Math.round(q[0]), y = Math.round(q[1]), e = [0, 1, 2].map(c => out[c][ring[i][0]] - rgb[c][y * w + x]); d.push(e); mean = mean.map((v, c) => v + e[c]); }
-        if (d.length < 12) { list.push({ f, e: 500 + f.cost }); continue; }
-        mean = mean.map(v => v / d.length); const er = d.map(e => (Math.abs(e[0] - mean[0]) + Math.abs(e[1] - mean[1]) + Math.abs(e[2] - mean[2])) / 3).sort((a, b) => a - b);
-        list.push({ f, e: er[er.length >> 1] + .35 * er[(er.length * .9) | 0] + f.cost });
+        if (use) list.push({ f, e: score(f) });
       }
       list.sort((a, b) => a.e - b.e);
-      let todo = z.m.length;
+      for (const it of list.slice(0, 3)) for (const oy of [-1, 1, -2, 2, -3, 3]) { const f = { ...it.f, oy }, e = score(f); if (e < it.e) { it.e = e; it.f = f; } }   // 보드 좌표가 조금 어긋난 곳(전원 줄 등)에서도 가로줄이 이어지게 위아래로 맞춤 (좋은 후보만)
+      list.sort((a, b) => a.e - b.e);
       for (const { f } of list) {
         if (!todo) break;
         const ok = new Float32Array(tw * th), D = [0, 1, 2].map(() => new Float32Array(tw * th));   // 밝기 차이를 굵은 칸마다 모아 부드럽게 퍼뜨림

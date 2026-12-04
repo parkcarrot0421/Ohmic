@@ -13,7 +13,7 @@ let cv = { width: 0, height: 0 }, imgData = null, srcImg = null, wireId = null; 
       // 확대 그림만 화면 쪽에서 잘라 줌 (워커와 화면의 확대 방식이 미묘하게 달라 결과가 달라지지 않게): 1차 분석 → 자를 자리 → 확대 그림 → 나머지 분석
       const post = `\nlet st = null;
 onmessage = e => { const m = e.data; try {
-  if (m.split) { const out = wlSplit(m.split), bufs = []; out.wires.forEach(v => { if (v.ok) bufs.push(v.patch.buffer); }); if (out.led.ok) bufs.push(out.led.patch.buffer, out.led.sprite.pix.buffer); postMessage({ id: m.id, out }, bufs); return; }
+  if (m.split) { const out = wlSplit(m.split), bufs = []; out.wires.forEach(v => { if (v.ok) bufs.push(v.patch.buffer); }); if (out.led.ok) { bufs.push(out.led.patch.buffer, out.led.sprite.pix.buffer);  } postMessage({ id: m.id, out }, bufs); return; }
   if (m.data) { cv = { width: m.w, height: m.h }; imgData = { data: m.data }; srcImg = { width: m.sw }; const t = performance.now(), F = photoFirst(); st = { id: m.id, F, cv, imgData, ms: performance.now() - t }; if (F.R) { postMessage({ id: m.id, rect: F.R }); return; } }
   if (!st || st.id !== m.id) { postMessage({ id: m.id, err: 'stale' }); return; }
   const out = photoCore(st.F, m.hi); out.ms += st.ms; st = null; postMessage({ id: m.id, out });
