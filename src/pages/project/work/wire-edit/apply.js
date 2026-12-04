@@ -29,7 +29,7 @@ part(() => {
       const px = wireInk(mv.shape); if (!px.length) return;
       const r2 = (pitch * .5) ** 2, old = new Set(wv.px), now = new Set(px);
       cells.forEach(c => { if (!c.covered) return; const x = Math.round(c.px), y = Math.round(c.py); let hit = false; for (let dy = -2; dy <= 2 && !hit; dy++) for (let dx = -2; dx <= 2; dx++) { const q = (y + dy) * w + x + dx; if (old.has(q) && !now.has(q)) { hit = true; break; } } if (hit) { c.covered = false; c.wasCovered = true; } });   // 선이 비켜난 구멍은 더는 가려지지 않음
-      const mid = mv.shape.c[Math.min(mv.shape.c.length - 1, 24)]; let lab = px[0], ld = 1e9; for (const q of px) { const d = (q % w - mid[0]) ** 2 + ((q / w | 0) - mid[1]) ** 2; if (d < ld) { ld = d; lab = q; } if (d < r2 * .01) break; }
+      const mid = mv.shape.c[(mv.shape.c.length * .37) | 0]; let lab = px[0], ld = 1e9; for (const q of px) { const d = (q % w - mid[0]) ** 2 + ((q / w | 0) - mid[1]) ** 2; if (d < ld) { ld = d; lab = q; } if (d < r2 * .01) break; }
       wv.px = wv.line = px; wv.outline = ringOf(px, w, cv.height); wv.lx = lab % w; wv.ly = lab / w | 0;
     });
     if (!wireId || !wires.some(wv => wv.from)) return;

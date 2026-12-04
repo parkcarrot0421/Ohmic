@@ -7,13 +7,13 @@
   .work-area:not(.canvas) .linkslot { position: fixed; left: 50%; bottom: 28px; z-index: 70; width: max-content; max-width: calc(100vw - 24px); translate: -50% 0; }   /* 화면 아래에 떠서 사진과 버튼을 밀지 않음 */
   .work-area:not(.canvas) .linkbar { margin: 0; background: var(--bg); box-shadow: 0 14px 34px rgba(26,36,30,.18); }
   body:has(.work-area:not(.canvas) .linkslot.open) .toast { bottom: 92px; }
-  .work-main.editing .stage, .work-main.linking .stage { box-shadow: 0 0 0 3px var(--accent); }   /* 어느 사진을 고치는 중인지 */
-  .linkbar { display: flex; align-items: center; gap: 8px; width: max-content; max-width: 100%; margin: 4px auto 12px; padding: 7px 7px 7px 16px; border: 1px solid var(--accent); border-radius: 22px; background: var(--accent-soft); font-size: 13px; transform-origin: 50% 100%; animation: lbPop .55s cubic-bezier(.2,.85,.25,1) both; }
+  .work-main.editing .stage, .work-main.linking .stage { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 45%, transparent); }   /* 어느 사진을 고치는 중인지 */
+  .linkbar { display: flex; align-items: center; gap: 8px; width: max-content; max-width: 100%; margin: 4px auto 12px; padding: 6px 6px 6px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); box-shadow: 0 14px 34px rgba(26,36,30,.16); font-size: 13px; transform-origin: 50% 100%; animation: lbPop .55s cubic-bezier(.2,.85,.25,1) both; }
   .linkbar.leaving { animation: lbOut .25s cubic-bezier(.2,.85,.25,1) both; pointer-events: none; }
   @keyframes lbPop { 0% { opacity: 0; transform: translateY(26px) scale(.8); } 55% { opacity: 1; transform: translateY(-3px) scale(1.04); } 100% { opacity: 1; transform: none; } }
   @keyframes lbOut { to { opacity: 0; transform: translateY(10px) scale(.92); } }
   @media (prefers-reduced-motion: reduce) { .linkbar, .linkbar.leaving { animation: none; } }
-  .linkbar span { margin-right: 4px; }
+  .linkbar span { margin-right: 4px; color: var(--muted); }
 
   /* 캔버스: 수정 창은 사진 바로 위에 떠서 나타남 (사진·카드 자리를 밀지 않음) */
   .work-area.canvas .linkslot { position: absolute; left: 50%; bottom: 100%; width: max-content; translate: -50% 0; z-index: 4; pointer-events: none; transition: visibility 0s .25s; }
@@ -21,5 +21,5 @@
   .work-area.canvas .linkslot > div { overflow: visible; padding: 0; display: flex; flex-direction: column; justify-content: flex-end; }   /* 자리를 펼쳐 두지 않음 (캔버스를 닫을 때 접히며 튀지 않게). 창은 아래 끝에 맞춰 위로 */
   .work-area.canvas .linkbar { max-width: none; margin: 0 auto calc(8px * var(--iz, 1)); scale: var(--iz, 1); transform-origin: 50% 100%; white-space: nowrap; flex-wrap: nowrap; }   /* 축소해도 창과 버튼은 같은 크기 */
   .work-area.canvas .work-main.editing .cvgrip, .work-area.canvas .work-main.linking .cvgrip { visibility: hidden; }
-  .linkbar button { height: 30px; padding: 0 14px; border: 0; border-radius: 15px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
-  .linkbar .lb-done { background: var(--accent); color: #fff; }
+  .linkbar button { height: 32px; padding: 0 14px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .linkbar .lb-done { background: var(--ink); color: var(--bg); }

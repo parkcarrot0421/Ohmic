@@ -1,11 +1,11 @@
 part(() => {
   /* ---------- 점퍼선 편집: 편집 상태 ----------
-     캔버스 카드 팝업의 '편집'에서 시작. 점퍼선을 끌면 옮겨지고(머리) 휘어지며(선), 우클릭하면 오른쪽 수정 바가 나옴.
+     캔버스 카드 팝업의 '편집'에서 시작. 점퍼선을 끌면 옮겨지고(머리) 휘어지며(선), 밖에서 오는 끝을 끌면 사진 테두리를 따라 움직임. 우클릭하면 오른쪽 수정 바가 나옴.
      끌어 놓을 때마다 회로를 다시 계산하고 저장함. 원본 사진은 바뀌지 않음 */
   (() => {
     const WHY = { over: '다른 선과 겹쳐 있어 옮길 수 없어요', part: '부품과 겹쳐 있어 옮길 수 없어요', shape: '선의 모양을 알아보지 못했어요' };
     let E = null, starting = 0, runs = 0, saving = Promise.resolve(); const kept = new Map();   // kept: 나눠 둔 층 (같은 사진을 다시 편집할 때 바로 열림. 최근 3장)
-    const grid = document.querySelector('.work-grid'), clone = s => ({ e: s.e.map(e => ({ ...e })), bx: s.bx, by: s.by });
+    const grid = document.querySelector('.work-grid'), clone = s => ({ e: s.e.map(e => ({ ...e })), bx: s.bx, by: s.by, out: s.out ? s.out.slice() : null });
     const bar = document.createElement('div'); bar.className = 'linkslot wire-slot';
     bar.innerHTML = '<div><div class="linkbar"><span>점퍼선을 끌어 옮기고, 우클릭해 모양을 바꿔요</span><button type="button" data-wr="undo">되돌리기</button><button type="button" data-wr="reset">처음으로</button><button type="button" class="lb-done" data-wr="done">끝내기</button></div></div>';
     const say = bar.querySelector('span'), [bUndo, bReset] = bar.querySelectorAll('button');
@@ -41,35 +41,40 @@ part(() => {
       const W = J.wires.map((v, i) => ({ ...v, L: L[i], ok: L[i].ok, s: L[i].ok ? wrZero(L[i].rig) : null, now: v.holes.map(h => h.slice()) })), out = new ImageData(J.w, J.h); out.data.set(J.data);
       const keep = new Set(old);                           // 꼭 맞는 선부터, 남은 것만 한 칸 다른 선과 (applyMoves 와 같은 차례)
       for (const gap of [0, 1]) [...keep].forEach(mv => { const w = W.find(q => q.ok && !q.back && q.holes.length === mv.from.length && q.holes.every((h, k) => Math.abs(h[0] - mv.from[k][0]) <= gap && Math.abs(h[1] - mv.from[k][1]) <= gap)); if (!w || !mv.s || !mv.s.e || mv.s.e.length !== w.s.e.length) return; keep.delete(mv); w.back = true; w.s = clone(mv.s); w.now = mv.to.map(h => h.slice()); seat(J, w); });
-      E = { ...c, J, W, top, ui, photo, out, g: top.getContext('2d'), u: ui.getContext('2d'), shade: new Float32Array(J.w * J.h), sel: null, end: 0, drag: null, aim: null, hover: null, undo: [], keep: [...keep], changed: false, saveT: 0 };
-      W.forEach(w => { if (w.ok) w.pose = wrPose(w.L.rig, w.s, J.p); });
+      E = { ...c, J, W, top, ui, photo, out, g: top.getContext('2d'), u: ui.getContext('2d'), shade: new Float32Array(J.w * J.h), sel: null, end: 0, drag: null, aim: null, hover: null, hoverTail: null, z: 1, undo: [], keep: [...keep], changed: false, saveT: 0 };
+      W.forEach(w => { if (w.ok) w.pose = wrPose(w.L.rig, w.s, J.p, J.w, J.h); });
       const fit = () => { if (E) for (const k of [top, ui]) { k.style.left = photo.offsetLeft + 'px'; k.style.top = photo.offsetTop + 'px'; k.style.width = photo.offsetWidth + 'px'; k.style.height = photo.offsetHeight + 'px'; } };
       E.ro = new ResizeObserver(fit); E.ro.observe(photo); fit();
       paint(); lines(); sync();
       c.main.prepend(bar); void bar.offsetWidth; syncBar(bar, bar.querySelector('.linkbar'), true); c.main.classList.add('wiring');
       say.textContent = matchMedia('(hover: none)').matches ? '점퍼선을 끌어 옮기고, 눌러서 모양을 바꿔요' : '점퍼선을 끌어 옮기고, 우클릭해 모양을 바꿔요';
-      canvasFocus(c.main); listen(ui);
+      canvasFocus(c.main); listen(ui); watch(E);
     }
     /* 꽂힌 구멍(now)에 맞게 옮겨진 거리를 다시 셈 */
     function seat(J, w) { w.now.forEach((h, k) => { const t = J.cells.find(q => q.x === h[0] && q.y === h[1]), home = h[0] === w.holes[k][0] && h[1] === w.holes[k][1]; w.s.e[k].dx = home || !t ? 0 : t.px - w.plugs[k][0]; w.s.e[k].dy = home || !t ? 0 : t.py - w.plugs[k][1]; }); }
     const moved = w => w.ok && !wrSame(w.s), list = () => E.W.filter(moved).map(w => ({ L: w.L, pose: w.pose }));
     function paint(w) {                                    // w: 모양이 바뀐 선 (없으면 전부)
       const { J } = E; let box = null;
-      if (w) { w.pose = wrPose(w.L.rig, w.s, J.p); const b = wrBox(w.L.rig, w.pose, J.p), a = w.box || b, h = w.L.box; box = [Math.min(a[0], b[0], h[0]) - 2, Math.min(a[1], b[1], h[1]) - 2, Math.max(a[2], b[2], h[0] + h[2]) + 2, Math.max(a[3], b[3], h[1] + h[3]) + 2]; w.box = b; }
+      if (w) { w.pose = wrPose(w.L.rig, w.s, J.p, J.w, J.h); const b = wrBox(w.L.rig, w.pose, J.p), a = w.box || b, h = w.L.box; box = [Math.min(a[0], b[0], h[0]) - 2, Math.min(a[1], b[1], h[1]) - 2, Math.max(a[2], b[2], h[0] + h[2]) + 2, Math.max(a[3], b[3], h[1] + h[3]) + 2]; w.box = b; }
       const c = wrPaint(E.out.data, J.data, J.w, J.h, list(), J.p, box, E.shade); if (c) E.g.putImageData(E.out, 0, 0, c[0], c[1], c[2] - c[0] + 1, c[3] - c[1] + 1);
     }
-    function lines() {
-      const { u, J } = E, p = J.p; u.clearRect(0, 0, J.w, J.h); u.lineCap = u.lineJoin = 'round';
-      const path = w => { u.beginPath(); w.pose.C.forEach((q, i) => (i ? u.lineTo(...q) : u.moveTo(...q))); u.stroke(); }, dot = (x, y, r) => { u.beginPath(); u.arc(x, y, r, 0, 7); u.stroke(); };
-      if (E.hover && E.hover !== E.sel && !E.drag) { u.strokeStyle = 'rgba(255,255,255,.85)'; u.lineWidth = Math.max(2, p * .1); path(E.hover); E.hover.pose.ends.forEach(q => dot(...q.P, p * .4)); }
-      if (E.sel && !E.drag) { u.strokeStyle = '#e5322d'; u.lineWidth = Math.max(2, p * .11); u.setLineDash([p * .1, p * .42]); path(E.sel); u.setLineDash([]); E.sel.pose.ends.forEach((q, k) => { u.globalAlpha = k === E.end || E.sel.pose.ends.length < 2 ? 1 : .4; dot(...q.P, p * .42); }); u.globalAlpha = 1; }
-      if (E.aim) { u.strokeStyle = '#e5322d'; u.lineWidth = Math.max(2.5, p * .16); dot(E.aim.px, E.aim.py, p * .46); }
+    const knob = w => { const m = 8 / E.z, t = w.pose.tail; return [clamp(t[0], m, E.J.w - 1 - m), clamp(t[1], m, E.J.h - 1 - m)]; };   // 밖에서 오는 끝의 손잡이
+    const zoomOf = () => E.ui.getBoundingClientRect().width / E.J.w || 1;   // 사진 1픽셀이 화면에서 차지하는 크기
+    function lines() {                                     // 표시는 흰 손잡이와 안내선만. 확대해도 화면에서 같은 크기
+      const { u, J } = E, z = E.z = zoomOf(), dark = 'rgba(20,26,22,.55)'; u.clearRect(0, 0, J.w, J.h);
+      const ring = (x, y, r, w) => { u.beginPath(); u.arc(x, y, r / z, 0, 7); u.lineWidth = w / z; u.stroke(); }, handle = (x, y, r, on) => { u.save(); u.shadowColor = 'rgba(0,0,0,.35)'; u.shadowBlur = 4; u.shadowOffsetY = 1; u.fillStyle = '#fff'; u.beginPath(); u.arc(x, y, r / z, 0, 7); u.fill(); u.restore(); u.strokeStyle = dark; ring(x, y, r, 1); if (on) { u.fillStyle = '#202522'; u.beginPath(); u.arc(x, y, r * .45 / z, 0, 7); u.fill(); } };
+      const d = E.drag, tail = d ? d.kind === 'tail' && d.w : E.hoverTail;
+      if (tail) { const g = 2 / z, box = () => u.strokeRect(g, g, J.w - g * 2, J.h - g * 2); u.strokeStyle = 'rgba(255,255,255,.85)'; u.lineWidth = 4 / z; box(); u.strokeStyle = 'rgba(20,26,22,.6)'; u.lineWidth = 1.5 / z; u.setLineDash([6 / z, 5 / z]); box(); u.setLineDash([]); }   // 끌 수 있는 길 = 사진 테두리
+      new Set(d ? [] : [E.hover, E.sel]).forEach(w => { if (w) w.pose.ends.forEach((q, k) => handle(...q.P, 5, w === E.sel && k === E.end)); });
+      new Set(d ? [tail] : [E.hover, E.sel, tail]).forEach(w => { if (w && w.pose.tail) handle(...knob(w), w === tail ? 7 : 5, w === tail); });
+      if (E.aim) { const { px, py } = E.aim; u.strokeStyle = dark; ring(px, py, 8, 4); u.strokeStyle = '#fff'; ring(px, py, 8, 2); }   // 꽂힐 구멍
     }
+    const watch = S2 => { if (E !== S2) return; if (Math.abs(zoomOf() / E.z - 1) > .02) lines(); requestAnimationFrame(() => watch(S2)); };
     function sync() { bUndo.disabled = !E.undo.length; bReset.disabled = !E.W.some(moved); }
     const shot = () => E.W.map(w => (w.ok ? { s: clone(w.s), now: w.now.map(h => h.slice()) } : null));
     let lastTag = '', lastAt = 0;
     function mark(tag = '') { const t = Date.now(); if (tag && tag === lastTag && t - lastAt < 900) { lastAt = t; return; } lastTag = tag; lastAt = t; E.undo.push(shot()); if (E.undo.length > 60) E.undo.shift(); }   // 슬라이더를 움직이는 동안은 되돌리기 한 번으로
-    function put(st) { E.W.forEach((w, i) => { if (!w.ok) return; w.glide = 0; w.s = clone(st[i].s); w.now = st[i].now.map(h => h.slice()); seat(E.J, w); w.pose = wrPose(w.L.rig, w.s, E.J.p); w.box = wrBox(w.L.rig, w.pose, E.J.p); }); paint(); lines(); fill(); commit(); }
+    function put(st) { E.W.forEach((w, i) => { if (!w.ok) return; w.glide = 0; w.s = clone(st[i].s); w.now = st[i].now.map(h => h.slice()); seat(E.J, w); w.pose = wrPose(w.L.rig, w.s, E.J.p, E.J.w, E.J.h); w.box = wrBox(w.L.rig, w.pose, E.J.p); }); paint(); lines(); fill(); commit(); }
     const undo = () => { const st = E && E.undo.pop(); if (st) { lastTag = ''; put(st); } };
     const reset = () => { if (!E || !E.W.some(moved)) return; mark(); put(E.W.map(w => (w.ok ? { s: wrZero(w.L.rig), now: w.holes.map(h => h.slice()) } : null))); };
     const result = S2 => [...S2.keep, ...S2.W.filter(moved).map(w => ({ from: w.holes, to: w.now.map(h => h.slice()), s: clone(w.s), shape: wrShape(w.L.rig, w.pose) }))];
@@ -83,6 +88,10 @@ part(() => {
       clearTimeout(S2.saveT); const c = document.createElement('canvas'), mv = result(S2); c.width = S2.J.w; c.height = S2.J.h; c.getContext('2d').putImageData(S2.out, 0, 0);
       const img = mv.length ? c.toDataURL('image/jpeg', .92) : '';
       saving = saving.then(() => saveWires(S2.rid, mv, img)).catch(() => { toast('저장하지 못했어요'); });
+    }
+    const home = w => { const q = w.L.rig.c[w.L.rig.c.length - 1]; return wrEdge(q[0], q[1], E.J.w, E.J.h); };
+    function setOut(w, x, y) {                              // 밖에서 오는 끝을 가장 가까운 테두리로. 처음 자리 가까이에 오면 처음 자리로
+      const e = wrEdge(x, y, E.J.w, E.J.h), h = home(w); w.s.out = e.side === h.side && Math.hypot(e.p[0] - h.p[0], e.p[1] - h.p[1]) < E.J.p * .7 ? null : e.p;
     }
     let soonT = 0; const soon = () => { clearTimeout(soonT); sync(); soonT = setTimeout(() => { soonT = 0; if (!E) return; if (E.drag) soon(); else commit(); }, 220); };
     function end() {                                       // 돌려주는 것: 저장이 끝나면 풀리는 약속
@@ -106,12 +115,14 @@ part(() => {
     const at = e => { const r = E.ui.getBoundingClientRect(); return [(e.clientX - r.left) * E.J.w / r.width, (e.clientY - r.top) * E.J.h / r.height]; };
     const seg = (x, y, a, b) => { const X = b[0] - a[0], Y = b[1] - a[1], t = clamp(((x - a[0]) * X + (y - a[1]) * Y) / (X * X + Y * Y || 1), 0, 1); return Math.hypot(x - a[0] - X * t, y - a[1] - Y * t); };
     function hit(x, y) {                                   // 누른 자리의 선: 머리(옮기기) 또는 선(휘기)
-      const p = E.J.p; let best = null;
+      const p = E.J.p, tails = []; let best = null;
       for (const w of E.W) {
         if (!w.ok) { const q = Math.round(y) * E.J.w + Math.round(x); w.ink = w.ink || new Set(w.px); if (w.ink.has(q) && !best) best = { w, d: p, kind: 'no' }; continue; }
+        if (w.pose.tail) { const [a, b] = knob(w), d = Math.hypot(x - a, y - b); if (d < Math.min(16 / zoomOf(), p * 1.2)) tails.push({ w, d, kind: 'tail' }); }   // 선 끝 손잡이: 화면에서 16px 안쪽만
         w.pose.ends.forEach((q, k) => { const d = seg(x, y, q.P, q.J), m = q.bare ? p * .75 : p * 1.05; if (d < m && (!best || d < best.d)) best = { w, d, kind: 'head', k }; });
         const C = w.pose.C; for (let i = 1; i < C.length; i++) { const d = seg(x, y, C[i - 1], C[i]); if (d < Math.max(p * .6, w.L.rig.hw * 1.3) && (!best || d < best.d - p * .25)) best = { w, d, kind: 'line', u: i / (C.length - 1) }; }
       }
+      for (const t of tails) if (!best || best.kind === 'no' || t.d < best.d || (best.w === t.w && best.kind === 'line')) best = t;   // 같은 선이면 끝 손잡이가 먼저, 다른 선과는 가까운 쪽
       return best;
     }
     function holeNear(x, y, w, k) {                         // 놓을 수 있는 가장 가까운 구멍: 다른 선·부품 다리가 꽂힌 곳은 빼고, 양 끝이 꽂힌 선은 선 길이 안에서
@@ -141,11 +152,12 @@ part(() => {
       });
       ui.addEventListener('pointermove', e => {
         if (!E) return; const [x, y] = at(e), d = E.drag;
-        if (!d) { const h = e.pointerType === 'touch' ? null : hit(x, y), w = h && h.kind !== 'no' ? h.w : null; ui.style.cursor = !h ? '' : h.kind === 'no' ? 'not-allowed' : 'grab'; if (w !== E.hover) { E.hover = w; lines(); } return; }
+        if (!d) { const h = e.pointerType === 'touch' ? null : hit(x, y), w = h && h.kind !== 'no' ? h.w : null, t = h && h.kind === 'tail' ? h.w : null; ui.style.cursor = !h ? '' : h.kind === 'no' ? 'not-allowed' : 'grab'; if (w !== E.hover || t !== E.hoverTail) { E.hover = w; E.hoverTail = t; lines(); } return; }
         if (e.pointerId !== d.id) return; e.stopPropagation();
         if (!d.moved) { const z = E.ui.getBoundingClientRect().width / E.J.w; if (Math.hypot(x - d.x, y - d.y) * z < 4) return; d.moved = true; mark(); }
         ui.style.cursor = 'grabbing'; const w = d.w, s = w.s;
         if (d.kind === 'head') { const en = s.e[d.k], st = d.s.e[d.k]; en.dx = st.dx + x - d.x; en.dy = st.dy + y - d.y; E.aim = holeNear(w.plugs[d.k][0] + en.dx, w.plugs[d.k][1] + en.dy, w, d.k); }
+        else if (d.kind === 'tail') setOut(w, x, y);
         else { const n = w.pose.n, off = ((x - d.x) * n[0] + (y - d.y) * n[1]) / (E.J.p * .06), b1 = Math.sin(Math.PI * d.u) ** 2, b2 = 1.6 * b1 * Math.cos(Math.PI * d.u), q = Math.max(.12, b1 * b1 + b2 * b2); s.bx = Math.round(clamp(d.s.bx + off * b1 / q, -100, 100)); s.by = Math.round(clamp(d.s.by + off * b2 / q, -100, 100)); fill(); }   // 잡은 곳이 손을 따라오도록 휨
         paint(w); lines();
       });
@@ -155,7 +167,7 @@ part(() => {
         if (d.kind === 'head') { if (a && e.type !== 'pointercancel') drop(d.w, d.k, a); else { d.w.s = d.s; E.undo.pop(); paint(d.w); lines(); commit(); } } else { lines(); commit(); }
       };
       ui.addEventListener('pointerup', up); ui.addEventListener('pointercancel', up);
-      ui.addEventListener('pointerleave', () => { if (E && E.hover && !E.drag) { E.hover = null; lines(); } });
+      ui.addEventListener('pointerleave', () => { if (E && (E.hover || E.hoverTail) && !E.drag) { E.hover = E.hoverTail = null; lines(); } });
       ui.addEventListener('click', e => e.stopPropagation());
       ui.addEventListener('contextmenu', e => { if (!E) return; const h = hit(...at(e)); if (!h) return; e.preventDefault(); e.stopPropagation(); if (E.drag) return; if (h.kind === 'no') { tell(h.w); return; } const P = h.w.pose.ends, [x, y] = at(e); select(h.w, h.kind === 'head' ? h.k : P.length > 1 && Math.hypot(x - P[1].P[0], y - P[1].P[1]) < Math.hypot(x - P[0].P[0], y - P[0].P[1]) ? 1 : 0); });
     }
@@ -178,9 +190,10 @@ part(() => {
       else if (pn.classList.contains('open')) { pn.classList.remove('open'); hideT = setTimeout(() => { pn.hidden = true; }, 320); if (E) canvasFocus(E.main); }
     }
     const focusFor = () => (matchMedia('(max-width: 560px)').matches ? canvasFocus(E.main, 0, pn.offsetHeight) : canvasFocus(E.main, pn.offsetWidth + 24));   // 사진이 수정 바에 가리지 않게
-    const num = k => (k === 'bx' || k === 'by' ? E.sel.s[k] : E.sel.s.e[E.end][k]);
+    const num = k => Math.round(k === 'bx' || k === 'by' ? E.sel.s[k] : E.sel.s.e[E.end][k]);
     function fill() {
       if (!E || !E.sel) return; const w = E.sel, h = w.now[E.end], a = document.activeElement, val = (el, v) => { if (el !== a || !pn.contains(a) || el.type === 'range') el.value = v; };
+      $('wrFrom').hidden = !w.pose.tail; if (w.pose.tail) { const sd = w.s.out ? wrEdge(w.s.out[0], w.s.out[1], E.J.w, E.J.h).side : home(w).side; pn.querySelectorAll('[name=wrSide]').forEach(r => { r.checked = +r.value === sd; }); }
       $('wrEnds').hidden = w.s.e.length < 2; pn.querySelectorAll('[name=wrEnd]').forEach(r => { r.checked = +r.value === E.end; });
       val($('wrX0'), h[0]); val($('wrY0'), ROWS(h[1])); val($('wrAng'), num('ang')); val($('wrAngR'), num('ang'));
       pn.querySelectorAll('[data-num]').forEach(i => val(i, num(i.dataset.num)));
@@ -188,15 +201,22 @@ part(() => {
     }
     function set(k, v, tag) {
       if (!E || !E.sel) return; v = Math.round(+v); if (!Number.isFinite(v)) return; mark(tag || k);
-      const t = k === 'bx' || k === 'by' ? E.sel.s : E.sel.s.e[E.end]; t[k] = k === 'ang' ? v > 180 ? v - 360 : v < -180 ? v + 360 : v : clamp(v, -100, 100); paint(E.sel); lines(); fill(); soon();
+      const t = k === 'bx' || k === 'by' ? E.sel.s : E.sel.s.e[E.end];
+      if (k === 'ang') { const a = (v - t.ang) * Math.PI / 180, c = Math.cos(a), n = Math.sin(a), x = t.tx, y = t.ty; t.ang = v > 180 ? v - 360 : v < -180 ? v + 360 : v; t.tx = x * c - y * n; t.ty = x * n + y * c; }   // 기울어진 채로 함께 돌아 머리 길이가 그대로
+      else { t[k] = clamp(v, -100, 100); if (k === 'tx' || k === 'ty') { const o = k === 'tx' ? 'ty' : 'tx', l = Math.hypot(t.tx, t.ty); if (l > 100) t[o] = Math.sign(t[o]) * Math.sqrt(Math.max(0, 1e4 - t[k] * t[k])); } }
+      paint(E.sel); lines(); fill(); soon();
     }
     $('wrX').addEventListener('click', () => { if (E) select(null); else panel(false); });
     $('wrAngR').addEventListener('input', e => set('ang', e.target.value)); $('wrAng').addEventListener('input', e => { if (/^-?\d+$/.test(e.target.value.trim())) set('ang', e.target.value); });
     pn.querySelectorAll('[data-num]').forEach(i => i.addEventListener('input', () => { if (/^-?\d+$/.test(i.value.trim())) set(i.dataset.num, i.value); }));
     pn.querySelectorAll('.wr-in input').forEach(i => { i.addEventListener('blur', () => fill()); i.addEventListener('focus', () => i.select()); i.addEventListener('keydown', e => { if (e.key === 'Enter') i.blur(); else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && (i.dataset.num || i.id === 'wrAng')) { e.preventDefault(); const k = i.dataset.num || 'ang'; set(k, num(k) + (e.key === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 10 : 1)); i.value = num(k); } }); });
-    pn.querySelectorAll('[data-zero]').forEach(b => b.addEventListener('click', () => { if (!E || !E.sel) return; const ks = b.dataset.zero.split(','); if (ks.every(k => !num(k))) return; lastTag = ''; ks.forEach(k => set(k, 0, 'zero')); lastTag = ''; }));
+    pn.querySelectorAll('[data-zero]').forEach(b => b.addEventListener('click', () => { if (!E || !E.sel) return; const ks = b.dataset.zero.split(','); if (b.dataset.zero === 'out') { if (!E.sel.s.out) return; mark(); E.sel.s.out = null; paint(E.sel); lines(); fill(); commit(); return; } if (ks.every(k => !num(k))) return; lastTag = ''; ks.forEach(k => set(k, 0, 'zero')); lastTag = ''; }));
     $('wrAll').addEventListener('click', () => { if (!E || !E.sel || !moved(E.sel)) return; mark(); const w = E.sel; w.s = wrZero(w.L.rig); w.now = w.holes.map(h => h.slice()); paint(w); lines(); fill(); commit(); });
     pn.querySelectorAll('[name=wrEnd]').forEach(r => r.addEventListener('change', () => { if (E && E.sel) { E.end = +r.value; lines(); fill(); } }));
+    pn.querySelectorAll('[name=wrSide]').forEach(r => r.addEventListener('change', () => {   // 그 변에서 머리와 가장 가까운 자리로
+      if (!E || !E.sel || !E.sel.pose.tail) return; const w = E.sel, P = w.pose.ends[0].P, { w: W2, h: H2, p } = E.J, k = +r.value, m = p * 2, x = clamp(P[0], m, W2 - 1 - m), y = clamp(P[1], m, H2 - 1 - m); mark();
+      if (k === home(w).side) w.s.out = null; else w.s.out = [[0, y], [x, 0], [W2 - 1, y], [x, H2 - 1]][k]; paint(w); lines(); fill(); commit();
+    }));
     const place = () => {                                  // 위치 칸에 적은 구멍으로
       if (!E || !E.sel) return; const x = parseInt($('wrX0').value, 10), y = rowOf($('wrY0').value), w = E.sel, k = E.end; if (x === w.now[k][0] && y === w.now[k][1]) return;
       const c = y === null ? null : E.J.cells.find(q => q.x === x && q.y === y), ok = c && holeNear(c.px, c.py, w, k) === c;
