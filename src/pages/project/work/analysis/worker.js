@@ -13,6 +13,7 @@ let cv = { width: 0, height: 0 }, imgData = null, srcImg = null, wireId = null; 
       // 확대 그림만 화면 쪽에서 잘라 줌 (워커와 화면의 확대 방식이 미묘하게 달라 결과가 달라지지 않게): 1차 분석 → 자를 자리 → 확대 그림 → 나머지 분석
       const post = `\nlet st = null;
 onmessage = e => { const m = e.data; try {
+  if (m.split) { const out = wlSplit(m.split), bufs = []; out.forEach(v => { if (v.ok) bufs.push(v.patch.buffer); }); postMessage({ id: m.id, out }, bufs); return; }
   if (m.data) { cv = { width: m.w, height: m.h }; imgData = { data: m.data }; srcImg = { width: m.sw }; const t = performance.now(), F = photoFirst(); st = { id: m.id, F, cv, imgData, ms: performance.now() - t }; if (F.R) { postMessage({ id: m.id, rect: F.R }); return; } }
   if (!st || st.id !== m.id) { postMessage({ id: m.id, err: 'stale' }); return; }
   const out = photoCore(st.F, m.hi); out.ms += st.ms; st = null; postMessage({ id: m.id, out });
@@ -22,9 +23,14 @@ onmessage = e => { const m = e.data; try {
       worker.onmessage = e => { const d = e.data, f = jobs.get(d.id); if (!f) return;
         if (d.rect) { let hi = null; try { hi = hiCrop(f.src, d.rect); } catch {} if (hi) worker.postMessage({ id: d.id, hi }, [hi.buffer]); else { jobs.delete(d.id); f.done(null); next(); } return; }
         jobs.delete(d.id); if (d.err) console.warn('분석 워커:', d.err); f.done(d.out || null); next(); };
-      worker.onerror = () => { workerBad = true; worker = null; jobs.forEach(f => f.done(null)); jobs.clear(); waiting.length = 0; running = false; };
+      worker.onerror = () => { workerBad = true; worker = null; jobs.forEach(f => f.done(null)); jobs.clear(); running = false; waiting.splice(0).forEach(go => go()); };
     } catch { workerBad = true; worker = null; }
     return worker;
+  }
+  async function splitAsync(J) {                         // 점퍼선 편집: 사진을 층으로 나눔 (wire-edit)
+    if (!getWorker()) return wlSplit(J);
+    const out = await new Promise(done => { const go = () => { if (!worker) { done(null); return; } running = true; const n = ++jobId; jobs.set(n, { done }); worker.postMessage({ id: n, split: J }); }; if (running) waiting.push(go); else go(); });
+    return out || (worker ? null : wlSplit(J));
   }
   async function analyzeAsync(src, w, h, id) {
     if (!getWorker()) return null;

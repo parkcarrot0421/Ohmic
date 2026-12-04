@@ -9,20 +9,20 @@ part(() => {
 
   let quiet = false;                           // true면 화면 글자·회로 카드는 건드리지 않고 분석만
   function withPhoto(src, rec, fn, m) {          // 지금 사진을 잠깐 치워 두고 다른 사진(rec)을 분석해 fn을 실행한 뒤, 지금 사진으로 그대로 되돌림 (한 번에 끝나서 화면에는 안 보임)
-    const keep = [imgData, srcImg, holes, cells, pitch, plug, resistor, led, wires, wireId, hover, manual, linking, linkFrom, warnLong, shownHand, analysis];
+    const keep = [imgData, srcImg, holes, cells, pitch, plug, resistor, led, wires, wireId, hover, manual, linking, linkFrom, warnLong, shownHand, analysis, moves, shownImg, wireId0];
     const keepRoles = [...roles], size = [cv.width, cv.height], warnText = warn.textContent, warnCls = warn.className, gl = $('gridLines'), boxes = [showImg.checked, gl.checked];
     quiet = true;
     try {
       m = m || shrink(src);
       cv.width = m.w; cv.height = m.h; imgData = m.id; srcImg = src;
       roles.clear(); (rec.roles || []).forEach(([k, v]) => roles.set(k, v));
-      manual = (rec.manual || []).map(m => m.slice()); linking = false; linkFrom = null;
+      manual = (rec.manual || []).map(m => m.slice()); linking = false; linkFrom = null; moves = rec.moves || []; shownImg = m.shown || null; wireId0 = null;
       showImg.checked = gl.checked = true;
       run(m.pre);
       return cells.length ? fn() : null;
     } finally {
       quiet = false;
-      [imgData, srcImg, holes, cells, pitch, plug, resistor, led, wires, wireId, hover, manual, linking, linkFrom, warnLong, shownHand, analysis] = keep;
+      [imgData, srcImg, holes, cells, pitch, plug, resistor, led, wires, wireId, hover, manual, linking, linkFrom, warnLong, shownHand, analysis, moves, shownImg, wireId0] = keep;
       roles.clear(); keepRoles.forEach(([k, v]) => roles.set(k, v));
       [cv.width, cv.height] = size; warn.textContent = warnText; warn.className = warnCls; [showImg.checked, gl.checked] = boxes;
       render();
@@ -45,7 +45,7 @@ part(() => {
     } else if (res.pts.length) {
       extra = ' 좌표 격자를 맞추지 못해 점만 표시했어요(보드 전체가 보이게 찍어주세요).';
     }
-    plug = null; ({ resistor, wires, wireId, led } = P); hover = -1; if (!quiet) pick.classList.remove('on');
+    plug = null; ({ resistor, wires, wireId, led } = P); hover = -1; wireId0 = null; if (!quiet) pick.classList.remove('on');
     if (cells.length) {
       const roleAt = wv => {                   // 저장된 5V/GND 선택 찾기. 꽂힌 칸 판정이 한 칸 옮겨졌으면 바로 옆 칸에 저장된 것을 이어받음
         const k = wv.plug.x + ',' + wv.plug.y; if (roles.has(k)) return roles.get(k);
@@ -56,6 +56,7 @@ part(() => {
         return null;
       };
       wires.forEach(wv => { wv.role = wv.kind === 'external' ? roleAt(wv) : null; });
+      applyMoves();                            // 편집에서 옮긴 점퍼선 반영
     }
     if (quiet) { analysis = { detected: fit ? fit.detected : null, inferred: fit ? fit.inferred : 0, covered: fit ? fit.covered || 0 : 0, dropped: fit ? fit.dropped : 0, groups: fit ? fit.groups : null, digits: res.digits || 0, ms: 0 }; applyRoles(); return; }
     baseMsg = holes.length

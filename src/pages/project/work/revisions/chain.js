@@ -50,6 +50,7 @@ part(() => {
       const key = chainNow.groups.map(g => g.id).join(',');
       canvasChain(key !== lastChainKey || fresh.length ? 'update' : 'refresh');   // 회로만 고쳤을 때(점퍼선·5V 등)는 캔버스 배치·확대를 건드리지 않고 칩 글자만 갱신
       lastChainKey = key;
+      shown.forEach(r => { if (r !== cur && r.snapOld && wireEditing() !== r.id) refreshWires(r.id); });   // 편집한 뒤 다시 그리지 못한 사진
       if (before && fresh.length && !reduceMotion) {        // 지금 사진이 자기 자리에서 아래로 밀려 내려가는 모습
         [[liveMain, before[0]], [livePanel, before[1]]].forEach(([e, t0]) => { const dy = t0 - e.getBoundingClientRect().top; if (Math.abs(dy) > 1) e.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.85,.25,1)' }); });
         if (!chainStay) setTimeout(() => liveMain.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);

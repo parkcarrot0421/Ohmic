@@ -16,7 +16,7 @@ part(() => {
       scheduleSnap();
       stateTimer = setTimeout(() => {
         stateTimer = 0;
-        rec.roles = [...roles]; rec.manual = manual.map(m => m.slice()); rec.holes = +num.textContent || rec.holes;
+        rec.roles = [...roles]; rec.manual = manual.map(m => m.slice()); rec.moves = moves; rec.movedImg = movedUrl(); rec.holes = +num.textContent || rec.holes;
         dbDo('readwrite', st => st.put(rec)).then(touch).catch(() => {});
       }, 500);
     };

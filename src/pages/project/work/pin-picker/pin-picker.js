@@ -109,7 +109,7 @@ part(() => {
     });
     itemsEl.addEventListener('click', e => {
       const b = e.target.closest('.pk-item'); if (!b || hover < 0 || !wires[hover]) return;
-      const wv = wires[hover], key = wv.plug.x + ',' + wv.plug.y, role = b.dataset.role;
+      const wv = wires[hover], key = wireKey(wv), role = b.dataset.role;
       wv.role = wv.role === role ? null : role;                                   // 같은 핀을 다시 누르면 선택 해제
       if (wv.role) roles.set(key, wv.role); else roles.delete(key);
       onStateChanged();

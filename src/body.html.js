@@ -21,6 +21,7 @@ part(`
 @@include shared/dialog/dialog.html
 
 @@include pages/project/work/view-settings/dialog.html
+@@include pages/project/work/wire-edit/panel.html
 @@include pages/project/work/camera/viewer.html
 @@include pages/project/work/camera/connect.html
 

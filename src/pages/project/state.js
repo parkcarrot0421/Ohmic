@@ -5,7 +5,7 @@ part(() => {
       if (!stateTimer) return;
       clearTimeout(stateTimer); stateTimer = 0;
       const rec = currentRec; if (!rec) return;
-      rec.roles = [...roles]; rec.manual = manual.map(m => m.slice());
+      rec.roles = [...roles]; rec.manual = manual.map(m => m.slice()); rec.moves = moves; rec.movedImg = movedUrl();
       dbDo('readwrite', st => st.put(rec)).catch(() => {});
     };
     onPhotoStart = opts => {                               // 새 사진: 앞 사진 기록에서 손을 떼고 분석 (분석 중에 앞 사진 기록을 고치지 않게). 새 기록은 onPhotoLoaded 가 만듦

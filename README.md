@@ -40,6 +40,7 @@
 | `circuit-card` | 회로 정보 카드 |
 | `pin-picker` | 점퍼선 핀 고르기 |
 | `link-edit` | 점퍼 연결, 수정 |
+| `wire-edit` | 편집: 점퍼선을 사진에서 떼어 옮기고 모양 바꾸기 |
 | `revisions` | 수정본 |
 | `notes` | 메모 |
 | `canvas` | 캔버스 |

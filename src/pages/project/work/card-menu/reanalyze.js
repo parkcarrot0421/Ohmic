@@ -3,7 +3,7 @@ part(() => {
     const reRun = new Set();                               // 다시 분석하는 중인 사진 (여러 번 눌러도 한 번만)
     CARD_ACTIONS.reanalyze = async c => {
       if (busyOn || reRun.has(c.rid)) return;
-      reRun.add(c.rid);
+      wireEditEnd(); reRun.add(c.rid);
       try {
         if (!c.live) { let ok = false; try { ok = await reanalyzeSnap(c.rid); } catch {} if (!ok) toast('다시 분석하지 못했어요'); return; }
         const my = ++handleToken, src = srcImg; if (!src) return;

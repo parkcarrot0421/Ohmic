@@ -10,14 +10,14 @@ part(() => {
       if (!(src.naturalWidth || src.width) || !(src.naturalHeight || src.height)) return fail();
       if (my !== handleToken) return;
       setBusy(opts.photoId ? '사진을 불러오는 중…' : '사진을 분석하는 중…');
-      const m = await (opts.m || preAnalyze(src));         // 지금 화면은 그대로 쓸 수 있음. 다 끝난 뒤 한 번에 바뀜
+      const m = await (opts.m || preAnalyze(src)), shown = opts.state ? await movedImage(opts.state, m.w, m.h) : null;         // 지금 화면은 그대로 쓸 수 있음. 다 끝난 뒤 한 번에 바뀜
       if (my !== handleToken) return;
       setBusy('');
       if (canvasProject() !== pid) return;
-      onPhotoStart(opts);                                  // 핀·점퍼선을 비우기 전에 앞 사진 기록을 마무리
+      wireEditEnd(); onPhotoStart(opts);                                  // 핀·점퍼선을 비우기 전에 앞 사진 기록을 마무리
       cv.width = m.w; cv.height = m.h; ctx.putImageData(m.id, 0, 0); imgData = m.id; srcImg = src;
-      roles.clear(); manual = []; linking = false; editEl = null; linkFrom = null; syncLinkUI(); cv.style.cursor = '';
-      if (opts.state) { (opts.state.roles || []).forEach(([k, v]) => roles.set(k, v)); manual = (opts.state.manual || []).map(m => m.slice()); }
+      moves = []; shownImg = null; roles.clear(); manual = []; linking = false; editEl = null; linkFrom = null; syncLinkUI(); cv.style.cursor = '';
+      if (opts.state) { (opts.state.roles || []).forEach(([k, v]) => roles.set(k, v)); manual = (opts.state.manual || []).map(m => m.slice()); moves = opts.state.moves || []; shownImg = shown; }
       const thumb = makeThumb();
       $('dropMsg').textContent = '';
       bar.classList.add('on'); stage.classList.add('on');

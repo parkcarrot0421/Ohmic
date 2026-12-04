@@ -47,7 +47,7 @@ part(() => {
     const EXP = { '하단 전원': 100, '아래 단자': 315, '위 단자': 315, '상단 전원': 100 }, g = analysis && analysis.groups;
     if (g && Object.keys(EXP).some(k => (g[k] || 0) < EXP[k] * .75)) add('amb', '보드가 일부만 보이는 것 같아요');
     if (analysis && cells.length && analysis.inferred / cells.length > .35) add('amb', '인식이 불안정해요 · 사진을 다시 찍어 보세요');
-    const stale = [...roles.keys()].filter(k => !ext.some(w => w.plug.x + ',' + w.plug.y === k)).length;
+    const stale = [...roles.keys()].filter(k => !ext.some(w => wireKey(w) === k)).length;
     if (stale) add('amb', `예전에 고른 핀 ${stale}개가 선과 안 맞아요`);
     return out;
   }

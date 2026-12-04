@@ -1,7 +1,7 @@
 part(() => {
   function render() {
     if (!imgData) return;
-    if (showImg.checked) ctx.putImageData(imgData, 0, 0);
+    if (showImg.checked) ctx.putImageData(shownImg && shownImg.width === cv.width && shownImg.height === cv.height ? shownImg : imgData, 0, 0);
     else { ctx.fillStyle = '#0b100d'; ctx.fillRect(0, 0, cv.width, cv.height); }
     // 좌표 격자선: 가로·세로로 바로 옆에 있는 좌표끼리 연결
     if (cells.length && $('gridLines').checked) {

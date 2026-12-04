@@ -55,6 +55,7 @@ part(() => {
     async function recalcSnap(id, pid, rec, change, th) {
       const url = URL.createObjectURL(rec.blob), src = await loadImg(url); URL.revokeObjectURL(url);
       const m = src && await preAnalyze(src);               // 오래 걸리는 계산은 뒤에서
+      if (m) m.shown = await movedImage(rec, m.w, m.h);
       if (!src || currentId !== pid || !items.has(id)) return false;
       Object.assign(rec, change);
       const keep = [circuitIssues, detailText], cur = currentRec; let out = null;
@@ -72,10 +73,22 @@ part(() => {
       snap.res = resultHtml(items.get(id).main.querySelector('.result'), snap.list, need);
       const now = await dbDo('readonly', st => st.get(id)).catch(() => null);   // 기다리는 사이 바뀐 다른 내용(틀린 점 등)은 그대로 둠
       if (!now) return false;
-      Object.assign(now, change, { snap, sum: snap.sum, holes: snap.sum ? snap.sum.h : now.holes });
+      Object.assign(now, change, { snap, sum: snap.sum, holes: snap.sum ? snap.sum.h : now.holes }); if ((now.movedImg || '') === (rec.movedImg || '')) delete now.snapOld;
       await saveRec(now); renderRevs(); renderHistory(); touch();
       if (th) await th.finish(snap.res, snap.list);
       return true;
     }
+    wireSource = async id => {                             // 편집: 예전 사진의 인식 결과 (옮기기 전)
+      const pid = currentId, rec = await dbDo('readonly', st => st.get(id)).catch(() => null); if (!rec || !rec.blob) return null;
+      const url = URL.createObjectURL(rec.blob), src = await loadImg(url); URL.revokeObjectURL(url);
+      const m = src && await preAnalyze(src); if (!src || currentId !== pid) return null;
+      const J = withPhoto(src, { ...rec, moves: [] }, () => wireData(), m);
+      return J && { J, moves: rec.moves || [] };
+    };
+    saveWires = (id, moves, movedImg) => dbDo('readwrite', st => {   // 편집: 예전 사진에 옮긴 내용을 저장. snapOld = 저장된 모습을 다시 그려야 함
+      const g = st.get(id); g.onsuccess = () => { const r = g.result; if (r) { Object.assign(r, { moves, movedImg, snapOld: true }); st.put(r); } }; return g;
+    }).then(r => !!r);
+    const redoing = new Set();
+    refreshWires = async id => { if (redoing.has(id)) return; redoing.add(id); try { await reanalyzeSnap(id); } catch {} finally { redoing.delete(id); } };
     markReanalyzed = () => { if (!currentRec) return; onStateChanged(); renderHistory(); };
 });

@@ -20,6 +20,7 @@ part(() => {
       if (e.target.closest('.cvscale')) kind = 'scale';
       else if (tool === 'hand' || space || e.button === 1) kind = 'pan';                  // 손 도구 · Space+드래그 · 가운데 버튼: 화면 이동
       else if (tool === 'zoom' && !hard) { zoomAt(e, e.altKey ? 1 / 1.4 : 1.4); return; } // 확대 도구: 클릭 확대, Alt+클릭 축소
+      else if (e.target.closest('.wr-ui')) kind = 'pan';                                  // 점퍼선 편집 중: 사진의 빈 곳은 화면 이동
       else if (e.target.closest('.cvgrip')) kind = 'move';                                // 사진 위 손잡이
       else if (!o) kind = e.pointerType === 'touch' ? 'pan' : 'marquee';                 // 빈 곳: 끌어서 고르기 (터치는 화면 이동)
       else if (!ctl) kind = hard ? 'press' : 'move';   // 사진(점퍼선 고르기)·말풍선 위는 5px 넘게 끌 때부터 이동, 그냥 누르면 원래 클릭 동작

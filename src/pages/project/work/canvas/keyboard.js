@@ -1,4 +1,5 @@
 part(() => {
+    canvasHand = () => tool === 'hand' || tool === 'zoom' || space;
     const typing = () => { const a = document.activeElement; return a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); };
     document.addEventListener('keydown', e => {
       if (!on || typing() || pjDialog.open || setDialog.open || $('setDlg').open) return;

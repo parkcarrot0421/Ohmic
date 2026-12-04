@@ -4,6 +4,7 @@ part(() => {
     const inLane = fn => (lane = lane.then(fn, fn));
     removeRevs = (ids, redo) => inLane(() => removeNow(ids, redo));
     async function removeNow(ids, redo) {
+      await wireEditEnd();                                   // 편집하던 것까지 저장한 뒤 지움 (되돌리면 그대로 돌아오게)
       const cur = currentRec, pid = currentId; if (!pid || !cur) return;
       ids = [...new Set((ids || []).filter(Boolean))]; if (!ids.length) return;
       const order = chainNow ? chainNow.groups.map(g => g.rid) : [cur.id], liveGone = ids.includes(cur.id);
@@ -59,7 +60,7 @@ part(() => {
       const rec = job.live && (!currentRec || currentRec.id === job.near) ? job.recs.find(r => r.id === job.live) : null;   // 그사이 다른 사진을 열었으면 그대로 둠
       if (rec) {
         if (workArea.hidden) workEmpty.classList.add('restoring');
-        flushState(); handle(new File([rec.blob], rec.name, { type: rec.type }), { photoId: rec.id, rec, state: { roles: rec.roles, manual: rec.manual } });
+        flushState(); handle(new File([rec.blob], rec.name, { type: rec.type }), { photoId: rec.id, rec, state: { roles: rec.roles, manual: rec.manual, moves: rec.moves, movedImg: rec.movedImg } });
       }
       touch(); renderHistory();
     }

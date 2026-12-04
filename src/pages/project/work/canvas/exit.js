@@ -23,7 +23,7 @@ part(() => {
     }
     function exit(focusEl) {
       if (!on) return;
-      saveView(); on = false; sel = null; drag = null; noClick = false; clearTimeout(fitT); clearTimeout(pairFitT); workArea.classList.remove('grabbing');
+      wireEditEnd(); saveView(); on = false; sel = null; drag = null; noClick = false; clearTimeout(fitT); clearTimeout(pairFitT); workArea.classList.remove('grabbing');
       icp.forEach(sp => { sp.t = 1; }); twake();          // 들어가는 도중에 닫아도 아이콘이 작은 채로 남지 않게
       measureHomes();
       workArea.style.minHeight = workArea.offsetHeight + 'px';   // 닫히는 동안 페이지가 먼저 짧아져 스크롤이 끌려가지 않게 (끝나면 cleanup 에서 풂)

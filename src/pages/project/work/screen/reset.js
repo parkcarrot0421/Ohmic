@@ -1,10 +1,10 @@
 part(() => {
   // 새 사진을 올리기 전 상태로 되돌림 (프로젝트를 바꿀 때 / 사진을 지울 때)
   function resetWork() {
-    canvasOff(); onWorkReset();
+    wireEditEnd(); canvasOff(); onWorkReset();
     handleToken++; setBusy(''); workEmpty.classList.remove('restoring');   // 분석 중이던 사진은 버림
     imgData = null; holes = []; cells = []; pitch = 0; plug = null; resistor = null; led = null; wires = []; wireId = null; hover = -1; baseMsg = '';
-    manual = []; linking = false; editEl = null; linkFrom = null; roles.clear();
+    moves = []; shownImg = null; wireId0 = null; manual = []; linking = false; editEl = null; linkFrom = null; roles.clear();
     syncLinkUI(); cv.style.cursor = '';
     analysis = null; detailText = ''; circuitIssues = [];
     ctx.clearRect(0, 0, cv.width, cv.height);
