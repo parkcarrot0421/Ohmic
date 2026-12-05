@@ -14,8 +14,8 @@ part(() => {
       const parts = [resistor && resistor.bbox, led && led.bbox].filter(Boolean), legs = [];
       [[resistor, resistor && resistor.bbox], [led, led && led.bbox]].forEach(([o, b]) => { if (o && b) (o.was || o.legs).forEach(t => { if (t) legs.push([t.px, t.py, (b[0] + b[1]) / 2, (b[2] + b[3]) / 2]); }); });
       return { w: cv.width, h: cv.height, p: pitch, data: new Uint8ClampedArray(imgData.data), cells: cells.map(c => ({ x: c.x, y: c.y, px: c.px, py: c.py, inferred: c.inferred, group: c.group })), parts, legs, res: resistor && resistor.bbox ? { bbox: resistor.bbox, legs: resistor.legs.filter(Boolean).map(t => [t.px, t.py]) } : null,
-        wires: wires.map(wv => { const o = wv.was || wv; return { kind: wv.kind, plugs: o.plugs.map(t => [t.px, t.py]), holes: o.plugs.map(t => [t.x, t.y]), px: Array.from(o.px) }; }), taken: [...(resistor ? resistor.legs : []), ...(led ? (led.was || led.legs) : [])].filter(Boolean).map(t => t.x + ',' + t.y),
-        led: (() => { const g = led && (led.was || led.legs); return g && g[0] && g[1] && led.px ? { px: Array.from(led.px), bbox: led.bbox, legs: g.map(t => [t.px, t.py, t.x, t.y]) } : null; })() };
+        wires: wires.map(wv => { const o = wv.was || wv; return { kind: wv.kind, plugs: o.plugs.map(t => [t.px, t.py]), holes: o.plugs.map(t => [t.x, t.y]), px: Array.from(o.px) }; }), taken: [...(resistor ? resistor.legs : []), ...(led ? (ledLegsOf(led) || led.was || led.legs) : [])].filter(Boolean).map(t => t.x + ',' + t.y),
+        led: (() => { const g = ledLegsOf(led); return g && led.px ? { px: Array.from(led.px), bbox: led.bbox, legs: g.map(t => [t.px, t.py, t.x, t.y]) } : null; })() };
     }
     wireData = liveData;                                   // 예전 사진(스냅샷)도 같은 것을 씀
     async function start(c) {
@@ -24,7 +24,7 @@ part(() => {
       let J = null, old = [];
       setBusy(BUSY);
       try {
-        if (c.live) { if (!cells.length || (!wires.length && !(led && led.legs[0] && led.legs[1]))) { toast('옮길 수 있는 점퍼선이 없어요'); return; } J = liveData(); old = moves; }
+        if (c.live) { if (!cells.length || (!wires.length && !ledLegsOf(led))) { toast('옮길 수 있는 점퍼선이 없어요'); return; } J = liveData(); old = moves; }
         else { const got = await wireSource(c.rid); if (!got) { toast('사진을 불러오지 못했어요'); return; } J = got.J; old = got.moves; }
         if (my !== starting || (!J.wires.length && !J.led)) { if (my === starting) toast('옮길 수 있는 점퍼선이 없어요'); return; }
         const key = `${c.rid}|${J.w}x${J.h}|` + J.wires.map(v => v.holes.join('/') + ':' + v.px.length).join(';') + '|' + (J.led ? J.led.legs.map(t => t[2] + ',' + t[3]).join('/') : '');
@@ -33,6 +33,7 @@ part(() => {
         if (my !== starting || !c.main.isConnected || !workArea.classList.contains('canvas') || (c.live && imgData && imgData.width !== J.w)) return;
         const LW = L.wires; if (!LW.some(v => v.ok) && !L.led.ok) { toast(LW.length && (LW.length === 1 || LW.every(v => v.why === LW[0].why)) ? WHY[LW[0].why] : '옮길 수 있는 점퍼선이 없어요'); return; }
         open(c, J, L, old);
+        if (c.live && L.led.ok && led && !led.was && !(led.legs[0] && led.legs[1])) toast('LED 다리 자리는 짐작했어요 · 다르면 끌어서 맞춰 주세요');
       } catch (err) { console.warn('점퍼선 편집:', err); if (my === starting) toast('점퍼선을 나누지 못했어요'); }
       finally { if (run === runs && busyBar.lastElementChild.textContent === BUSY) setBusy(''); }
     }

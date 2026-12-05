@@ -12,6 +12,17 @@ part(() => {
     return px;
   }
   function ringOf(px, w, h) { const on = new Uint8Array(w * h), ring = new Set(), R = 3; for (const q of px) on[q] = 1; for (const q of px) { const x = q % w, y = q / w | 0; if (x > 0 && y > 0 && x < w - 1 && y < h - 1 && on[q - 1] && on[q + 1] && on[q - w] && on[q + w]) continue; for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const a = x + dx, b = y + dy; if (dx * dx + dy * dy <= R * R && a >= 0 && b >= 0 && a < w && b < h && !on[b * w + a]) ring.add(b * w + a); } } return Int32Array.from(ring); }
+  function ledLegsOf(L) {                         // LED 다리 두 구멍. 인식에서 못 정한 다리는 렌즈 자리로 짐작 (편집에서 LED를 옮길 수 있게)
+    if (!L || !L.px || !L.body || !cells.length) return null; const g = L.was || L.legs; if (g[0] && g[1]) return g;
+    const used = new Set([...(resistor ? resistor.legs : []), ...wires.flatMap(wv => (wv.was || wv).plugs)].filter(Boolean).map(t => t.x + ',' + t.y));
+    const at = (x, y) => cells.find(c => c.x === x && c.y === y && !used.has(x + ',' + y)), [bx, by] = L.body;
+    const near = (X, Y, ok = () => true) => { let b = null, bd = 1e9; for (const c of cells) { if (used.has(c.x + ',' + c.y) || !ok(c)) continue; const d = Math.hypot(c.px - X, c.py - Y); if (d < bd) { bd = d; b = c; } } return b; };
+    const pair = (a, sx) => { for (const k of [2, 1, 3]) { const b = at(a.x + sx * k, a.y) || at(a.x - sx * k, a.y); if (b) return [a, b].sort((u, v) => u.x - v.x); } return null; };
+    const one = g[0] || g[1];
+    if (one) { const mid = near(bx, one.py, c => c.y === one.y), sx = mid ? Math.sign(mid.x - one.x) || (bx > one.px ? 1 : -1) : (bx > one.px ? 1 : -1); return pair(one, sx); }   // 한쪽만: 렌즈 쪽으로 두 칸 옆 (같은 줄)
+    const c0 = near(bx, (L.bbox ? L.bbox[3] : by + pitch) + pitch * .6); if (!c0) return null;   // 둘 다 못 정함: 렌즈 아래 끝 바로 밑 구멍 양옆
+    return (at(c0.x - 1, c0.y) && at(c0.x + 1, c0.y)) ? [at(c0.x - 1, c0.y), at(c0.x + 1, c0.y)] : pair(c0, 1);
+  }
   function undoMoves() {                           // 처음 인식한 상태로
     wires.forEach(wv => { if (!wv.from) return; Object.assign(wv, wv.was); delete wv.from; delete wv.was; });
     cells.forEach(c => { if (c.wasCovered) { c.covered = true; delete c.wasCovered; } });
@@ -22,7 +33,8 @@ part(() => {
     if (!moves.length || !cells.length) return;
     const near = (t, f) => Math.abs(t.x - f[0]) <= 1 && Math.abs(t.y - f[1]) <= 1, same = (t, f) => t.x === f[0] && t.y === f[1], w = cv.width;
     const lm = moves.find(m => m.kind === 'led');            // LED: 다리 두 구멍만 바꿈
-    if (lm && led && led.legs[0] && led.legs[1] && !led.was) { const to = lm.to.map(cellAt), ok = led.legs.every((t, i) => Math.abs(t.x - lm.from[i][0]) <= 1 && Math.abs(t.y - lm.from[i][1]) <= 1); if (ok && to.every(Boolean)) { led.was = led.legs; led.legs = to; } }
+    const lg = lm && led && !led.was ? ledLegsOf(led) : null;
+    if (lg) { const to = lm.to.map(cellAt), ok = lg.every((t, i) => Math.abs(t.x - lm.from[i][0]) <= 1 && Math.abs(t.y - lm.from[i][1]) <= 1); if (ok && to.every(Boolean)) { led.was = led.legs; led.legs = to; } }
     const todo = new Set(moves.filter(m => !m.kind));                           // 꼭 맞는 선부터 짝지은 뒤, 남은 것만 한 칸 다른 선과 (다시 분석해 한 칸 다르게 보여도 같은 선으로 봄)
     for (const test of [same, near]) [...todo].forEach(mv => {
       const wv = wires.find(q => !q.from && q.plugs.length === mv.from.length && q.plugs.every((t, i) => test(t, mv.from[i]))), to = mv.to.map(cellAt);
