@@ -26,13 +26,14 @@ part(() => {
   function ledPaint(out, W, H, L, q, clip) {
     const { p } = q, put = (x, y) => (y * W + x) * 4, inClip = (x, y) => x >= clip[0] && y >= clip[1] && x <= clip[2] && y <= clip[3];
     { const sx = q.C[0] + p * .15, sy = q.C[1] + p * .3, R = q.r * 1.25; for (let y = Math.max(clip[1], Math.floor(sy - R)); y <= Math.min(clip[3], Math.ceil(sy + R)); y++) for (let x = Math.max(clip[0], Math.floor(sx - R)); x <= Math.min(clip[2], Math.ceil(sx + R)); x++) { const d = Math.hypot(x - sx, y - sy) / R; if (d >= 1) continue; const k = 1 - .24 * (1 - d * d), o = put(x, y); out[o] *= k; out[o + 1] *= k; out[o + 2] *= k; } }   // 렌즈 그림자
-    const drawLeg = (line, RR, prof) => {            // 다리: 중심선을 따라, 잰 단면 색(바탕에 대한 비율)을 곱해 그림 → 바탕 밝기에 자연스럽게 맞음
+    const drawLeg = (line, g, fl, len) => {           // 다리: 중심선을 따라 사진에서 뜬 다리(바탕에 대한 비율)를 곱해 그림 → 바탕 밝기에 맞고 빛·굵기는 사진 그대로. 뒤집은 다리는 그림도 뒤집음
+      const { prof } = g, tex = g.tex, RR = tex ? g.TR : g.RR, NB = tex ? g.TB : prof[0].length, NA = g.NA;
+      const val = (c, u, at) => { const k = Math.min(NB - 2, u | 0), f = u - k; if (!tex) return prof[c][k] * (1 - f) + prof[c][k + 1] * f; const v = Math.max(0, Math.min(NA - 1, at * NA - .5)), a = Math.min(NA - 2, v | 0), h = v - a, T = tex[c], r0 = T[a * NB + k] * (1 - f) + T[a * NB + k + 1] * f, r1 = T[(a + 1) * NB + k] * (1 - f) + T[(a + 1) * NB + k + 1] * f; return r0 * (1 - h) + r1 * h; };
       let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; line.forEach(q => { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); });
-      const NB = prof[0].length;
       for (let y = Math.max(clip[1], Math.floor(y0 - RR - 1)); y <= Math.min(clip[3], Math.ceil(y1 + RR + 1)); y++) for (let x = Math.max(clip[0], Math.floor(x0 - RR - 1)); x <= Math.min(clip[2], Math.ceil(x1 + RR + 1)); x++) {
-        let bd = 1e9, side = 1; for (let k = 1; k < line.length; k++) { const A = line[k - 1], B = line[k], X = B[0] - A[0], Y = B[1] - A[1], t = Math.max(0, Math.min(1, ((x - A[0]) * X + (y - A[1]) * Y) / (X * X + Y * Y || 1))), dx = x - A[0] - X * t, dy = y - A[1] - Y * t, d = Math.hypot(dx, dy); if (d < bd) { bd = d; side = Math.sign(dx * -Y + dy * X) || 1; } }
-        if (bd >= RR) continue; const u = Math.max(0, Math.min(NB - 1, (side * bd + RR) / (2 * RR) * NB - .5)), k = Math.min(NB - 2, u | 0), f = u - k, o = put(x, y);   // 단면 끝은 1(바탕 그대로)이라 테두리 없이 섞임
-        for (let c = 0; c < 3; c++) out[o + c] = Math.min(255, out[o + c] * (prof[c][k] * (1 - f) + prof[c][k + 1] * f));
+        let bd = 1e9, side = 1, at = 0, run = 0; for (let k = 1; k < line.length; k++) { const A = line[k - 1], B = line[k], X = B[0] - A[0], Y = B[1] - A[1], t = Math.max(0, Math.min(1, ((x - A[0]) * X + (y - A[1]) * Y) / (X * X + Y * Y || 1))), dx = x - A[0] - X * t, dy = y - A[1] - Y * t, d = Math.hypot(dx, dy); if (d < bd) { bd = d; side = Math.sign(dx * -Y + dy * X) || 1; at = run + t * Math.hypot(X, Y); } run += Math.hypot(X, Y); }
+        if (bd >= RR) continue; const u = Math.max(0, Math.min(NB - 1, (side * fl * bd + RR) / (2 * RR) * NB - .5)), o = put(x, y), al = Math.min(1, at / (len || 1));   // 단면 끝은 1(바탕 그대로)이라 테두리 없이 섞임
+        for (let c = 0; c < 3; c++) out[o + c] = Math.min(255, out[o + c] * val(c, u, al));
       }
     };
     const dp = [1, .8, .58, .55, .62, .78, .62, .55, .58, .8, 1], DEF = { RR: p * .17, prof: [dp, dp, dp] };   // 다리를 하나도 못 찾았을 때
@@ -42,8 +43,8 @@ part(() => {
     [q.A, q.B].forEach((Hh, i) => {
       const g = (L.legStrips || [])[i] || DEF, T = q.att[i], c = g.c || [Hh, T], P0 = c[0], P1 = c[c.length - 1], v0 = [P1[0] - P0[0], P1[1] - P0[1]], l0 = Math.hypot(...v0) || 1, v1 = [T[0] - Hh[0], T[1] - Hh[1]], l1 = Math.hypot(...v1) || 1, s = l1 / l0, rot = Math.atan2(v1[1], v1[0]) - Math.atan2(v0[1], v0[0]), cs = Math.cos(rot) * s, sn = Math.sin(rot) * s, fl = (q.m > .5 ? -1 : 1) * (g.copy ? -1 : 1);   // 빌려 온 다리는 휜 방향을 뒤집어 대칭으로
       const cc = c.map(pt => { const x = pt[0] - P0[0], y = pt[1] - P0[1], al = (x * v0[0] + y * v0[1]) / l0, pr = (-x * v0[1] + y * v0[0]) / l0 * fl, X = (al * v0[0] - pr * v0[1]) / l0, Y = (al * v0[1] + pr * v0[0]) / l0; return [Hh[0] + X * cs - Y * sn, Hh[1] + X * sn + Y * cs]; });
-      const e = cc[cc.length - 1], dd = [q.C[0] - e[0], q.C[1] - e[1]], dl = Math.hypot(...dd) || 1; let k = 0; while (k < Math.min(dl, p * .7) && alphaAt(e[0] + dd[0] / dl * k, e[1] + dd[1] / dl * k) < .97) k++; if (k) cc.push([e[0] + dd[0] / dl * k, e[1] + dd[1] / dl * k]);   // 렌즈 그림이 덮는 곳까지만 이어 (비치는 렌즈 밑으로 다리가 보이지 않게)
-      drawLeg(cc, g.RR, g.prof);
+      const e = cc[cc.length - 1], dd = [q.C[0] - e[0], q.C[1] - e[1]], dl = Math.hypot(...dd) || 1; let k = 0; while (k < Math.min(dl, p * .7) && alphaAt(e[0] + dd[0] / dl * k, e[1] + dd[1] / dl * k) < .97) k++; const len = cc.reduce((a, q2, j) => a + (j ? Math.hypot(q2[0] - cc[j - 1][0], q2[1] - cc[j - 1][1]) : 0), 0); if (k) cc.push([e[0] + dd[0] / dl * k, e[1] + dd[1] / dl * k]);   // 렌즈 그림이 덮는 곳까지만 이어 (비치는 렌즈 밑으로 다리가 보이지 않게)
+      drawLeg(cc, g, fl, len);
     });
     /* 렌즈: 오린 그림을 그대로 새 자리로 (뒤집기·돌리기만) */
     const cs = [[S.x, S.y], [S.x + S.w, S.y], [S.x + S.w, S.y + S.h], [S.x, S.y + S.h]].map(q.map), xs = cs.map(c => c[0]), ys = cs.map(c => c[1]);
