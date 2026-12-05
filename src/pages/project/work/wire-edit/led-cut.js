@@ -110,24 +110,29 @@ part(() => {
       return { RR: Wd, prof };
     };
     const skipLed = new Uint8Array(n), lensBig = wlGrow(lens, bw, bh, p * .45); for (let i = 0; i < n; i++) skipLed[i] = lensBig[i] || resG[i] || hole[i] ? 1 : 0;
-    const texOf = line => {                             // 다리 그림: 중심선을 따라 사진의 다리를 바탕(메운 보드)에 대한 비율로 그대로 떠 둠 → 옮겨도 빛·굵기·색이 사진과 같음
-      const NA = 48, TB = 21, TR = Math.max(3, p * .35), tex = [0, 1, 2].map(() => new Float32Array(NA * TB).fill(1)), seg = [0];
+    const texOf = (line, pf) => {                       // 다리 그림: 중심선을 따라 사진 속 다리의 색을 그대로 떠 둠 → 옮겨도 빛·색이 사진과 같고, 뒤가 비치지 않게 덮어 그림
+      const NB = pf.prof[0].length, lum = k => (pf.prof[0][k] + pf.prof[1][k] + pf.prof[2][k]) / 3, mid = (NB - 1) / 2; let lo = -1, hi = -1;
+      for (let k = 0; k < NB; k++) if (lum(k) < .95 && Math.abs(k - mid) < NB * .35) { if (lo < 0) lo = k; hi = k; }
+      const dOf = k => ((k + .5) / NB * 2 - 1) * pf.RR, body = [dOf(lo) - pf.RR / NB * 2, dOf(hi) + pf.RR / NB * 2];   // 밝은 가장자리까지 넣음   // 다리 몸의 폭 (중심선에서의 거리)
+      const NA = 48, TB = 9, col = [0, 1, 2].map(() => new Float32Array(NA * TB)), ok = new Uint8Array(NA * TB), seg = [0];
       for (let k = 1; k < line.length; k++) seg.push(seg[k - 1] + Math.hypot(line[k][0] - line[k - 1][0], line[k][1] - line[k - 1][1]));
       const tot = seg[seg.length - 1] || 1, at = s0 => { let k = 1; while (k < line.length - 1 && seg[k] < s0) k++; const A = line[k - 1], Bq = line[k], L0 = seg[k] - seg[k - 1] || 1, f = Math.max(0, Math.min(1, (s0 - seg[k - 1]) / L0)); return [A[0] + (Bq[0] - A[0]) * f, A[1] + (Bq[1] - A[1]) * f, -(Bq[1] - A[1]) / L0, (Bq[0] - A[0]) / L0]; };
       const smp = (ch, x, y) => { const X = Math.max(0, Math.min(bw - 1.001, x)), Y = Math.max(0, Math.min(bh - 1.001, y)), ix = X | 0, iy = Y | 0, a = X - ix, b = Y - iy, i = iy * bw + ix; return (ch[i] * (1 - a) + ch[i + 1] * a) * (1 - b) + (ch[i + bw] * (1 - a) + ch[i + bw + 1] * a) * b; };
       for (let a = 0; a < NA; a++) { const [px, py, nx, ny] = at((a + .5) / NA * tot); for (let b = 0; b < TB; b++) {
-        const d = ((b + .5) / TB * 2 - 1) * TR, x = px + nx * d, y = py + ny * d, i = Math.round(Math.max(0, Math.min(bh - 1, y))) * bw + Math.round(Math.max(0, Math.min(bw - 1, x)));
-        if (resG[i] || !M[i] || al[i] > .05) continue;     // 저항 다리, 메우지 않은 곳(보드 그대로), 렌즈 그림이 덮는 곳은 바탕 그대로
-        const e = Math.min(1, (1 - Math.abs(d) / TR) * 3);   // 가장자리는 바탕으로 서서히
-        for (let c = 0; c < 3; c++) tex[c][a * TB + b] = 1 + (Math.max(.15, Math.min(1.2, smp(im[c], x, y) / Math.max(8, smp(B[c], x, y)))) - 1) * e;
+        const d = body[0] + (b + .5) / TB * (body[1] - body[0]), x = px + nx * d, y = py + ny * d, i = Math.round(Math.max(0, Math.min(bh - 1, y))) * bw + Math.round(Math.max(0, Math.min(bw - 1, x)));
+        if (resG[i] || al[i] > .05 || hole[i] && !legOK[i]) continue;   // 저항 다리, 렌즈 그림이 덮는 곳, 다리가 아닌 구멍은 빼고 옆에서 채움
+        for (let c = 0; c < 3; c++) col[c][a * TB + b] = smp(im[c], x, y); ok[a * TB + b] = 1;
       } }
-      return { tex, NA, TB, TR };
+      const all = [0, 0, 0]; let na = 0; for (let j = 0; j < NA * TB; j++) if (ok[j]) { for (let c = 0; c < 3; c++) all[c] += col[c][j]; na++; }
+      if (!na) return {};
+      for (let b = 0; b < TB; b++) for (let a = 0; a < NA; a++) { const j = a * TB + b; if (ok[j]) continue; let best = -1, bd = 1e9; for (let a2 = 0; a2 < NA; a2++) if (ok[a2 * TB + b] && Math.abs(a2 - a) < bd) { bd = Math.abs(a2 - a); best = a2; } for (let c = 0; c < 3; c++) col[c][j] = best < 0 ? all[c] / na : col[c][best * TB + b]; }   // 빈 칸은 같은 줄의 가까운 칸으로
+      return { col, NA, TB, body };
     };
     const lensNear = wlGrow(lens, bw, bh, p * .8);
     const legOut = legs.map(g => {                     // LED 다리: 구멍 → 렌즈 의 중심선(휜 모양)과 굵기·단면 색
       if (!g.m) return null; const c = wlPath(g.m, bw, bh, g.H, 20, lensStop) || wlPath(g.m, bw, bh, g.H, 20, lensNear); if (!c) return null;   // 렌즈 바로 밑까지 못 가면 조금 떨어진 곳까지
       const pf = crossOf(c, skipLed); if (!pf) return null;
-      return { c: c.map(q => [q[0] + x0, q[1] + y0]), ...pf, ...texOf(c) };
+      return { c: c.map(q => [q[0] + x0, q[1] + y0]), ...pf, ...texOf(c, pf) };
     });
     if (!legOut[0] && legOut[1]) legOut[0] = { ...legOut[1], copy: true }; if (!legOut[1] && legOut[0]) legOut[1] = { ...legOut[0], copy: true };   // 한쪽 다리를 못 찾으면 다른 쪽 다리 모양을 씀
     /* 가려졌던 저항 다리: 보이는 끝의 방향으로 나와 구멍으로 들어가게 이어 그림 */
