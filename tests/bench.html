@@ -10,34 +10,37 @@
   button { padding: 8px 14px; border-radius: 10px; border: 1px solid #c9cfcb; background: #fff; cursor: pointer; }
 </style></head><body>
 <h1>Ohmic 구멍 인식 벤치마크</h1>
-<p>tests/images 의 사진을 하나씩 분석해 직접 인식 수·보충 수·점퍼선 수를 잽니다. 실행: <code>python3 -m http.server -d ~/Desktop/Ohmic 8765</code> 후 <code>http://localhost:8765/tests/bench.html</code></p>
+<p>tests/images 의 사진을 하나씩 분석해 직접 인식 수·보충 수·점퍼선 수와 LED·저항·점퍼선이 꽂힌 자리(cases.json 의 led·resistor·wireAt)를 잽니다. 실행: <code>python3 -m http.server -d ~/Desktop/Ohmic 8765</code> 후 <code>http://localhost:8765/tests/bench.html</code></p>
 <button id="go">다시 실행</button> <span id="st"></span>
-<table><thead><tr><th>사진</th><th>설명</th><th>전체</th><th>직접 인식</th><th>보충 (가려짐)</th><th>직접 비율</th><th>점퍼선 (정답)</th><th>시간</th></tr></thead><tbody id="tb"></tbody></table>
+<table><thead><tr><th>사진</th><th>설명</th><th>전체</th><th>직접 인식</th><th>보충 (가려짐)</th><th>직접 비율</th><th>점퍼선 (정답)</th><th>부품 자리</th><th>시간</th></tr></thead><tbody id="tb"></tbody></table>
 <iframe id="app" src="../Ohmic.html?bench"></iframe>
 <script>
 const $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
 async function analyze(win, url) {
   const blob = await (await fetch(url)).blob(), before = win.OhmicAnalysis && win.OhmicAnalysis.at;
-  win.OhmicTest.load(new File([blob], url.split('/').pop(), { type: 'image/jpeg' }));
+  win.OhmicTest.load(new File([blob], url.split('/').pop(), { type: blob.type || 'image/jpeg' }));
   for (let i = 0; i < 300; i++) { await wait(100); const a = win.OhmicAnalysis; if (a && a.at !== before) { await wait(300); return win.OhmicAnalysis; } }
   return null;
 }
 async function runAll() {
   $('go').disabled = true; $('tb').textContent = '';
   const win = $('app').contentWindow; for (let i = 0; i < 100 && !win.OhmicTest; i++) await wait(100);
-  const { cases } = await (await fetch('cases.json')).json(); let sumD = 0, sumT = 0, wireOk = 0;
+  const { cases } = await (await fetch('cases.json')).json(); let sumD = 0, sumT = 0, wireOk = 0, partOk = 0, partAll = 0;
+  const key = a => a ? a.map(c => c ? c.join(',') : '-').sort().join(' ') : '없음';
   for (const c of cases) {
     $('st').textContent = c.file + ' 분석 중…';
     const a = await analyze(win, 'images/' + c.file), tr = document.createElement('tr');
-    if (!a) { tr.innerHTML = `<td>${c.file}</td><td>${c.desc}</td><td colspan="6" class="bad">시간 초과</td>`; $('tb').append(tr); continue; }
+    if (!a) { tr.innerHTML = `<td>${c.file}</td><td>${c.desc}</td><td colspan="7" class="bad">시간 초과</td>`; $('tb').append(tr); continue; }
     const rate = a.total ? a.detected / c.total : 0; sumD += a.detected || 0; sumT += c.total; if (a.outsideWires === c.wires) wireOk++;
+    const P = a.parts || {}, part = [['LED', P.led, c.led], ['저항', P.resistor, c.resistor], ['선', P.wires, c.wireAt]].filter(([, , want]) => want)
+      .map(([n, got, want]) => { const ok = key(got) === key(want); partAll++; if (ok) partOk++; return `<span class="${ok ? 'ok' : 'bad'}">${n} ${key(got)}${ok ? '' : ` (${key(want)})`}</span>`; }).join('<br>') || '-';
     tr.innerHTML = `<td>${c.file}</td><td>${c.desc}</td><td class="${a.total === c.total ? 'ok' : 'bad'}">${a.total}</td><td>${a.detected ?? '-'}</td><td>${a.inferred} (${a.covered || 0})</td>` +
-      `<td>${(rate * 100).toFixed(1)}%</td><td class="${a.outsideWires === c.wires ? 'ok' : 'bad'}">${a.outsideWires} (${c.wires})</td><td>${a.ms}ms</td>`;
+      `<td>${(rate * 100).toFixed(1)}%</td><td class="${a.outsideWires === c.wires ? 'ok' : 'bad'}">${a.outsideWires} (${c.wires})</td><td style="text-align:left">${part}</td><td>${a.ms}ms</td>`;
     $('tb').append(tr);
     window.results = (window.results || []).concat([{ file: c.file, ...a }]);
   }
   const tr = document.createElement('tr'); tr.className = 'sum';
-  tr.innerHTML = `<td>합계</td><td></td><td></td><td>${sumD}</td><td></td><td>${(sumD / sumT * 100).toFixed(1)}%</td><td>${wireOk}/${cases.length} 맞음</td><td></td>`;
+  tr.innerHTML = `<td>합계</td><td></td><td></td><td>${sumD}</td><td></td><td>${(sumD / sumT * 100).toFixed(1)}%</td><td>${wireOk}/${cases.length} 맞음</td><td>${partOk}/${partAll} 맞음</td><td></td>`;
   $('tb').append(tr); $('st').textContent = '완료'; $('go').disabled = false; window.benchDone = true;
 }
 $('go').onclick = () => { window.results = []; window.benchDone = false; runAll(); };

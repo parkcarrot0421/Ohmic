@@ -37,8 +37,9 @@ part(() => {
       }
     }
     const found = [];
+    const top = Math.max(0, ...ev.cand.map(t => t.score)), need = Math.min(40, top * .55);   // 대비가 약한 사진(어둡거나 흐림)은 점수가 전체적으로 낮아서, 그 사진의 가장 뚜렷한 흔적에 맞춰 기준을 낮춤
     for (const t of ev.cand) {
-      if (t.score < 40 || (ledNow && ledNow.legs.includes(t.c))) continue;
+      if (t.score < need || (ledNow && ledNow.legs.includes(t.c))) continue;
       // LED 다리가 지나가는 길(렌즈 → 꽂힌 구멍) 바로 옆 구멍은 LED 다리의 흔적이므로 제외
       if (ledNow && ledNow.legs.some(l => {
         if (!l) return false; const vx = l.px - ledNow.body[0], vy = l.py - ledNow.body[1], k = ((t.c.px - ledNow.body[0]) * vx + (t.c.py - ledNow.body[1]) * vy) / (vx * vx + vy * vy || 1), u = Math.max(0, Math.min(1, k));
@@ -53,18 +54,19 @@ part(() => {
     rz.debug = found.map(f => [f.c.x, f.c.y, Math.round(f.score), +f.len.toFixed(1), +f.extra.toFixed(1)]).sort((a, b) => a[4] - b[4]).slice(0, 10);
     const good = found.filter(f => f.len > .5 && f.extra < 1.2 + .9 * f.len).sort((a, b) => b.len - a.len);
     // 다른 다리의 길이 바로 옆을 지나가는 구멍은 지나친 구멍이므로 제외
-    const passed = (f, o) => o.path.some((i, k) => k > p * .8 && Math.hypot(i % gw + ax - f.c.px, ((i / gw) | 0) + ay - f.c.py) < .55 * p);
+    const passed = (f, o) => o.path.some((i, k) => k > p * .8 && Math.hypot(i % gw + ax - f.c.px, ((i / gw) | 0) + ay - f.c.py) < .75 * p);   // 다리가 비스듬히 지나가면 지나친 구멍과 0.7칸쯤 떨어짐
     const ends = good.filter(f => !good.some(o => o !== f && o.len > f.len && passed(f, o)));
     const opts = [];
     for (let i = 0; i < ends.length; i++) for (let j = i + 1; j < ends.length; j++) {
       const A = ends[i], B = ends[j], a = new Set(A.path), share = B.path.filter(q => a.has(q)).length / Math.min(A.path.length, B.path.length);
       if (share > .3) continue;
       const sc = Math.min(A.score, 90) + Math.min(B.score, 90) - 25 * (A.extra + B.extra) - 6 * (A.len + B.len);
-      opts.push({ sc, legs: [A.c, B.c] });
+      opts.push({ sc, legs: [A.c, B.c], paths: [A.path, B.path] });
     }
     opts.sort((x, y) => y.sc - x.sc);
     if (!opts.length) return null;
     rz.unsure = opts.length > 1 && opts[0].sc - opts[1].sc < 12;   // 비슷한 답이 둘이면 확인 필요
+    rz.path = opts[0].paths.flat().map(i => (((i / gw) | 0) + ay) * w + i % gw + ax);   // 두 다리가 지나간 자리 (사진 좌표): LED 다리를 다시 찾을 때 뺌
     return opts[0].legs;
   }
 

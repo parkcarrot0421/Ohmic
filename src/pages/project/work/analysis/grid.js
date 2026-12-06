@@ -25,6 +25,7 @@ part(() => {
     const ct = Math.cos(th), st = Math.sin(th);
 
     // ② 사진이 0/90/180/270° 돌아가 있을 수 있어 4방향을 모두 시도 → 규칙에 가장 잘 맞는 방향 선택
+    const minRow = Math.min(8, Math.max(4, Math.round(pts.length / 15)));   // 보드 일부만 찍혀 줄마다 구멍이 몇 개 안 보이는 사진은 짧은 줄도 줄로 인정
     let best = null;
     for (let k = 0; k < 4; k++) {
       const X = new Float32Array(pts.length), Y = new Float32Array(pts.length);
@@ -34,7 +35,7 @@ part(() => {
       });
       const { cl, n } = cluster1D(Array.from(Y), pitch * 0.5);
       const members = Array.from({ length: n }, () => []); cl.forEach((c, i) => members[c].push(i));
-      const rows = members.filter(m => m.length >= 8);            // 줄: 점이 충분한 묶음만
+      const rows = members.filter(m => m.length >= minRow);       // 줄: 점이 충분한 묶음만
       if (rows.length < 3) continue;
       const rowInfo = rows.map(m => {
         const xs = m.map(i => X[i]).sort((a, b) => a - b), df = [];
@@ -59,7 +60,8 @@ part(() => {
         rowInfo.forEach((r, ri) => {
           const g = fy.as[ri] >= 0 ? rowRange(fy.as[ri]) : null;
           if (!g) { score -= 20; return; }
-          score -= Math.abs((r.min - X0) / pBar - g.x0) + 0.5 * Math.abs((r.max - r.min) / pBar - (g.x1 - g.x0));
+          const span = (r.max - r.min) / pBar - (g.x1 - g.x0);      // 줄이 보드보다 길면 크게, 짧으면 조금만 감점: 보드 일부만 찍힌 사진은 줄이 짧은 게 정상
+          score -= Math.abs((r.min - X0) / pBar - g.x0) + (span > 0 ? 0.5 * span : 0.5 * Math.min(-span, 6));
         });
         if (!best || score > best.score) best = { score, k, as: fy.as, X, rowInfo, X0, pBar };
       }
@@ -115,6 +117,14 @@ part(() => {
       let bd = 0, bn = base + 11;                          // 전원줄 구멍이 확실히(12개 이상) 더 맞을 때만 옮김
       for (const dx of [-2, -1, 1, 2]) { const c = rails(put(dx)); if (c > bn) { bn = c; bd = dx; } }
       if (bd) grid = put(bd);
+      // 보드 일부만 찍힌 사진: 왼쪽 끝 열들이 흐려 빠지면 다음 열을 0번으로 셈. 0번 열 왼쪽 칸 자리에 구멍이 여러 줄에서 보이면 그만큼 옮김
+      // (보드 오른쪽 끝까지 보이는 사진은 줄 길이로 열 번호가 정해지므로 건드리지 않음)
+      const seenX = grid.filter(Boolean).map(q => q[0]);
+      if (!bd && seenX.length && Math.max(...seenX) < 50) {
+        const rowsAt = c => new Set(last.filter(([gx, gy]) => { const ry = nearestRow(gy); return Math.abs(gx - c) < .3 && Math.abs(gy - PHYS[ry]) < .3 && ry >= 2 && ry <= 11; }).map(([, gy]) => nearestRow(gy))).size;
+        let s = 0; while (s < 4 && rowsAt(-(s + 1)) >= 2) s++;
+        if (s) grid = put(s);
+      }
     }
     // ⑤ 같은 좌표에 겹친 점은 오차가 작은 쪽만 남기고, 격자 밖 점(글자 등)은 버림
     const byKey = new Map();

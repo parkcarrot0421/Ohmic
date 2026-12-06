@@ -30,7 +30,13 @@ part(() => {
       return Math.min(bw, bh) >= p * (whole ? 1.2 : 0.6) && Math.max(bw, bh) <= p * 6 && cells.some(q => Math.hypot(q.px - mx, q.py - my) < 3 * p);
     }).sort((a, b) => b.area - a.area);
     if (!bodies.length) return null;
-    const bd = bodies[0];
+    const stretch = c => {                                                  // 몸통이 얼마나 길쭉한지 (긴 쪽 / 짧은 쪽): 저항은 길쭉하고 LED 렌즈는 둥글다
+      let mx = 0, my = 0, k = 0; for (const q of c.px) if (tan[q]) { mx += q % w; my += (q / w) | 0; k++; }
+      if (k < 3) return 0; mx /= k; my /= k;
+      let a = 0, b = 0, e = 0; for (const q of c.px) if (tan[q]) { const x = (q % w) - mx, y = ((q / w) | 0) - my; a += x * x; b += y * y; e += x * y; }
+      const t = (a + b) / 2, r = Math.sqrt(((a - b) / 2) ** 2 + e * e); return Math.sqrt((t + r) / Math.max(1e-6, t - r));
+    };
+    const bd = bodies.slice(0, 3).find(c => stretch(c) >= 1.8) || bodies[0];   // 가장 큰 덩어리가 둥글면(붉은 LED 렌즈 등) 다음으로 큰 길쭉한 덩어리를 씀
     let cx = 0, cy = 0, m = 0; for (const q of bd.px) if (tan[q]) { cx += q % w; cy += (q / w) | 0; m++; }
     if (m < p * p * 0.4) return null; cx /= m; cy /= m;
     let sxx = 0, syy = 0, sxy = 0;

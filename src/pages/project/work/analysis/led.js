@@ -2,7 +2,17 @@ part(() => {
   /* ---------- LED 찾기 ----------
      색이 진하고 둥글고 굵은 덩어리(렌즈)를 찾고, 주변 구멍마다 금속 다리가 들어온 흔적(양옆보다 어두운 가는 선)을 잰다.
      가장 먼 뚜렷한 구멍 = 첫 다리, 첫 다리와 같은 줄에서 고른 구멍 = 둘째 다리(렌즈에 가려지기 쉬워 unsure 로 표시할 수 있음). */
-  function findLed(cells, p, wires) {
+  function lensBase(px, w, p) {          // 옆으로 누운 LED: 둥근 머리 쪽은 좁고, 다리가 나오는 바닥 쪽은 테두리 때문에 넓음 → 넓은 쪽 끝 (둥글게 보이면 null)
+    let mx = 0, my = 0; for (const q of px) { mx += q % w; my += (q / w) | 0; } mx /= px.length; my /= px.length;
+    let a = 0, b = 0, e = 0; for (const q of px) { const x = (q % w) - mx, y = ((q / w) | 0) - my; a += x * x; b += y * y; e += x * y; }
+    const ang = .5 * Math.atan2(2 * e, a - b), ux = Math.cos(ang), uy = Math.sin(ang), T = [], S = [];
+    for (const q of px) { const x = (q % w) - mx, y = ((q / w) | 0) - my; T.push(x * ux + y * uy); S.push(-x * uy + y * ux); }
+    const lo = Math.min(...T), hi = Math.max(...T), L = hi - lo, spread = f => { let s0 = 1e9, s1 = -1e9; T.forEach((t, i) => { if (f(t)) { s0 = Math.min(s0, S[i]); s1 = Math.max(s1, S[i]); } }); return s1 - s0; };
+    const wLo = spread(t => t < lo + .25 * L), wHi = spread(t => t > hi - .25 * L), wMid = spread(t => Math.abs(t - (lo + hi) / 2) < .15 * L);
+    if (L < 1.25 * wMid || Math.abs(wHi - wLo) < .1 * Math.max(wHi, wLo) || Math.max(wHi, wLo) < p) return null;
+    const t = wHi > wLo ? hi : lo; return [mx + ux * t, my + uy * t];
+  }
+  function findLed(cells, p, wires, avoid) {   // avoid: 다리로 세지 않을 자리(먼저 찾은 저항의 몸통과 다리)
     if (cells.length < 830 || !p) return null;
     const w = cv.width, h = cv.height, d = imgData.data, n = w * h, m = new Uint8Array(n), K = boardGain(cells, p);
     for (let i = 0, q = 0; i < n; i++, q += 4) {
@@ -29,12 +39,28 @@ part(() => {
     }
     if (!body) return null;
     const bb = [body.minx - .4 * p, body.maxx + .4 * p, body.miny - .4 * p, body.maxy + .4 * p];
-    const ev = legEvidence(cells, p, wires, body.x, body.y, body.px, 10); if (!ev) return null;
-    const { cand, gain } = ev;
+    const block = avoid ? body.px.concat(avoid) : body.px;
+    const ev = legEvidence(cells, p, wires, body.x, body.y, block, 10); if (!ev) return null;
+    let { cand, gain } = ev;
+    if (!cand.some(t => t.score >= 55 && !isRail(t.c.y))) {   // 단자 줄에 뚜렷한 어두운 다리가 없으면: 어두운 사진에서 다리가 보드보다 밝게 반짝이는 경우라 밝은 선도 다리 흔적으로 봄
+      const lit = legEvidence(cells, p, wires, body.x, body.y, block, 10, true);
+      if (lit) { const by = new Map(cand.map(t => [t.c, t])); for (const t of lit.cand) { const o = by.get(t.c); if (!o) cand.push(t); else if (t.score > o.score) o.score = t.score; } }
+    }
     const led = { legs: [null, null], body: [body.x, body.y], bbox: bb, px: body.px, unsure: true };
-    if (use.length < 780) { led.weak = true; return led; }      // 구멍을 직접 본 수가 적으면(비스듬함·흐림) 열 번호가 밀릴 수 있어 다리를 정하지 않음
+    const inPhoto = cells.filter(c => c.px >= 0 && c.py >= 0 && c.px < w && c.py < h).length;   // 사진 안에 들어온 구멍 수 (보드 일부만 찍힌 사진은 830보다 훨씬 적음)
+    if (inPhoto >= 780 ? use.length < 780 : use.length < Math.max(24, .3 * inPhoto)) { led.weak = true; return led; }      // 보드 일부만 찍힌 사진은 흐린 구멍이 많아도 격자는 줄 간격으로 맞춤
     const first = cand.filter(t => t.score >= 55).sort((a, b) => b.dist - a.dist)[0];
-    if (!first) return led;
+    if (!first) {                         // 뚜렷한 다리 흔적이 없음(다리가 렌즈에 가려졌거나 흐림): 다리가 나오는 렌즈 바닥 쪽 바로 옆, 같은 줄 나란한 두 구멍 중 흔적이 큰 쌍
+      const base = lensBase(body.px, w, p); if (!base) return led;
+      const sc = new Map(cand.map(t => [t.c, t.score])), near = cells.filter(c => !isRail(c.y) && Math.hypot(c.px - base[0], c.py - base[1]) < 1.6 * p);
+      let best = null;
+      for (const a of near) for (const b of near) if (a.y === b.y && b.x === a.x + 1) {
+        const ev2 = (sc.get(a) || 0) + (sc.get(b) || 0), v = ev2 - 4 * Math.hypot((a.px + b.px) / 2 - base[0], (a.py + b.py) / 2 - base[1]) / p;
+        if (!best || v > best.v) best = { v, ev2, legs: [a, b] };
+      }
+      if (best && best.ev2 >= 8) { led.legs = best.legs; led.guess = true; }   // 추측이라 unsure(확인 필요) 그대로
+      return led;
+    }
     led.legs[0] = first.c;
     const lx = body.g[0] - first.gx, ly = body.g[1] - first.gy, len = Math.hypot(lx, ly) || 1;      // 첫 다리가 지나가는 길 위의 구멍은 제외
     const rest = cand.filter(t => {

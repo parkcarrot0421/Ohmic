@@ -66,7 +66,8 @@ part(() => {
     num.textContent = holes.length;
     applyRoles();
     render();
-    window.OhmicAnalysis = { ...analysis, total: cells.length, outsideWires: wires.filter(wv => wv.kind === 'external').length, insideWires: wires.filter(wv => wv.kind === 'internal').length, at: Date.now() };   // 인식 성능 측정(tests/bench.html)용 요약
+    window.OhmicAnalysis = { ...analysis, total: cells.length, outsideWires: wires.filter(wv => wv.kind === 'external').length, insideWires: wires.filter(wv => wv.kind === 'internal').length,
+      parts: { wires: wires.filter(wv => wv.kind === 'external').map(wv => [wv.plug.x, wv.plug.y]), led: led ? led.legs.map(c => c && [c.x, c.y]) : null, resistor: resistor ? resistor.legs.map(c => c && [c.x, c.y]) : null }, at: Date.now() };   // 인식 성능 측정(tests/bench.html)용 요약
   }
 
   let shownHand = [];

@@ -12,6 +12,8 @@
     { "file": "led_tilt.jpg",          "desc": "LED C8-C10, 비스듬히",          "total": 830, "wires": 0, "led": [[8,9],[10,9]] },
     { "file": "led_wire.jpg",          "desc": "LED C6-C8 + 검은 선 E6",        "total": 830, "wires": 1, "led": [[6,9],[8,9]] },
     { "file": "led_resistor.jpg",      "desc": "LED + 저항 A8-(8,13)",          "total": 830, "wires": 1, "led": [[6,9],[8,9]], "resistor": [[8,11],[8,13]] },
-    { "file": "led_resistor_gnd.jpg",  "desc": "LED + 저항 + 선 2개",           "total": 830, "wires": 2, "led": [[6,9],[8,9]], "resistor": [[8,11],[8,13]] }
+    { "file": "led_resistor_gnd.jpg",  "desc": "LED + 저항 + 선 2개",           "total": 830, "wires": 2, "led": [[6,9],[8,9]], "resistor": [[8,11],[8,13]] },
+    { "file": "crop_red_led_a.png",    "desc": "어두운 화면 캡처, 보드 왼쪽 위만, 빨간 LED", "total": 830, "wires": 2, "wireAt": [[3,7],[2,13]], "led": [[3,9],[4,9]], "resistor": [[4,11],[4,13]] },
+    { "file": "crop_red_led_b.png",    "desc": "위 회로, 더 작은 캡처",          "total": 830, "wires": 2, "wireAt": [[3,7],[2,13]], "led": [[3,9],[4,9]], "resistor": [[4,11],[4,13]] }
   ]
 }

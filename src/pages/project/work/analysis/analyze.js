@@ -42,18 +42,25 @@ part(() => {
     fit.detected += ok; fit.inferred -= ok; fit.rechecked = ok;
   }
   function analyzeImage(data, w, h, prefer) {  // 한 장 분석: 구멍 후보 → 격자 맞춤 → 보충 자리 재확인
-    const res = detect(data, w, h, SENS, SHAPE, DIGIT_OFF);
+    let res = detect(data, w, h, SENS, SHAPE, DIGIT_OFF);
+    for (const k of [.65, .45]) {               // 구멍이 적게 잡히면(흐리거나 작은 사진: 구멍 대비가 약함) 기준을 낮춰 다시 찾고, 확실히 많이 찾을 때만 씀
+      if (res.pts.length >= 300) break;
+      const r2 = detect(data, w, h, SENS * k, SHAPE, DIGIT_OFF);
+      if (r2.pts.length > Math.max(20, res.pts.length * 1.2)) res = r2;
+    }
     // 격자 위치는 '구멍 배열이 가장 잘 맞는 방향'으로, 이름(위/아래)은 '숫자가 선 방향'으로 정함.
     // 830핀 보드는 180° 돌려도 모양이 같아서, 둘이 다르면 이름만 180° 바꾸면 됨 (A0 ↔ J62)
     const fill = FILL_MISSING, q = f => f ? f.detected - 2 * f.dropped : -1e9;
     const lay = pf => {                        // 평소 방식으로 많이 어긋날 때만(10% 넘게) 다른 시작점으로도 맞춰 보고, 확실히 나은 쪽을 씀
-      const a = fitLayout(res.pts, res.pitch, w, h, fill, pf); if (!a || a.dropped <= res.pts.length * .1) return a;
+      const a = fitLayout(res.pts, res.pitch, w, h, fill, pf); if (a && a.dropped <= res.pts.length * .1) return a;   // 못 맞췄을 때도 다른 시작점으로 다시 맞춰 봄 (보드 일부만 찍혀 줄마다 첫 구멍이 다른 열인 사진)
       const b = fitLayout(res.pts, res.pitch, w, h, fill, pf, true); return q(b) > q(a) + res.pts.length * .05 ? b : a;
     };
     const f0 = lay(0), f2 = lay(2);
     const geo = q(f2) > q(f0) ? f2 : f0, clear = Math.abs(q(f2) - q(f0)) > Math.max(15, geo ? geo.cells.length * .02 : 0);
     const up = prefer != null ? prefer : orient(res, geo), pf = up < 0 ? 2 : 0;
-    let fit = clear ? geo : (pf === 2 ? f2 : f0) || geo;
+    const xs = geo ? geo.cells.filter(c => !c.inferred).map(c => c.x) : [], part = xs.length && Math.max(...xs) - Math.min(...xs) < 45;
+    // 보드 일부만 찍힌 사진은 180° 돌려도 구멍 배열이 똑같이 맞아서, 배열로는 방향을 못 정함 → 글자 방향을 따르고 글자도 모르면 바로 세워 찍은 것으로 봄
+    let fit = clear && !part ? geo : (pf === 2 ? f2 : f0) || geo;
     if (fit && up !== 0 && (fit.k - pf + 4) % 4 === 2) {
       fit.cells.forEach(c => { c.x = 62 - c.x; c.y = NROWS - 1 - c.y; c.group = groupOf(c.x, c.y); });
       GROUP_NAMES.forEach(g => fit.groups[g] = 0); fit.cells.forEach(c => fit.groups[c.group]++);
@@ -100,15 +107,15 @@ part(() => {
   const photoFirst = () => { const lit = relight(imgData.data, cv.width, cv.height), A = analyzeImage(lit || imgData.data, cv.width, cv.height, null); return { A, R: hiRect(A), lit }; };   // 1차 분석 + 키워서 다시 볼 자리
   function photoCore(first, hi) {                       // 어두운 사진이면 밝힌 복사본으로 인식하고, 끝나면 원래 사진으로 되돌림
     const t = performance.now(), F = first || photoFirst(), shown = imgData;
-    if (F.lit) imgData = { data: F.lit };
-    try { const out = findParts(F, hi); out.ms = performance.now() - t; return out; } finally { imgData = shown; }
+    if (F.lit) imgData = { data: F.lit }; relit = !!F.lit;
+    try { const out = findParts(F, hi); out.ms = performance.now() - t; return out; } finally { imgData = shown; relit = false; }
   }
   function findParts(F, hi) {                           // 사진 한 장 인식 (화면과 무관한 계산만): cv 크기, imgData, srcImg 를 읽어 구멍·점퍼선·저항·LED를 찾음
     let A = F.A, big = F.R && (hi || hiCrop(srcImg, F.R));
     if (big && F.lit) big = relight(big, F.R.w, F.R.h) || big;
     const B = hiResPass(A, F.R, big);
     const seen = f => f.detected - (f.rechecked || 0);   // 재확인으로 올린 것 빼고, 처음부터 직접 본 구멍 수
-    if (B && B.fit && B.fit.cells.length >= A.fit.cells.length * .98 && seen(B.fit) > seen(A.fit)) A = B;   // 더 많이 직접 본 쪽을 씀
+    if (B && B.fit && (!A.fit || B.fit.cells.length >= A.fit.cells.length * .98 && seen(B.fit) > seen(A.fit))) A = B;   // 더 많이 직접 본 쪽을 씀
     const res = A.res, fit = A.fit, cells = fit ? fit.cells : [];
     let resistor = null, led = null, wires = [];
     wireId = null;
@@ -132,7 +139,12 @@ part(() => {
       }
       if (resistor && cells.length >= 830) {
         const legs2 = traceResistor(cells, res.pitch, wires, resistor, led);
-        if (legs2) resistor.legs = legs2;
+        if (legs2) {
+          resistor.legs = legs2;
+          if (led) {                            // 저항 다리가 지나간 자리는 LED 다리 흔적으로 착각하기 쉬움: 저항 몸통과 다리를 빼고 LED 다리를 다시 찾음
+            const led2 = findLed(cells, res.pitch, wires, resistor.px.concat(resistor.path)); if (led2) led = led2;
+          }
+        }
         else {                                   // 새 방식으로 못 찾으면 예전 결과를 쓰되, 말이 안 되는 것(같은 구멍, 몸통에서 너무 먼 곳)은 버림
           const [a, b] = resistor.legs, far = t => t && Math.hypot(t.px - resistor.body[0], t.py - resistor.body[1]) > 9 * res.pitch;
           if (a === b || far(a) || far(b)) resistor.legs = [null, null];
