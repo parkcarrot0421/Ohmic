@@ -70,10 +70,39 @@ part(() => {
 
     // ③ 줄마다 초기 좌표 배정 (왼쪽 끝 구멍이 있다고 가정 → 아래에서 원근 모델로 바로잡음)
     const { X, rowInfo, as, X0, pBar } = best;
-    let grid = pts.map(() => null);
+    let grid = pts.map(() => null), col = null;
+    if (oneStart === 'chain') {                // 비스듬히 찍어 세로 열이 기울어진 사진: 줄마다 첫 구멍의 열이 다르고, 같은 열도 줄마다 가로 위치가 조금씩 밀림
+      // → 바로 옆 줄끼리 가장 가까운 구멍을 같은 열로 이어 가며 줄마다 열 번호를 맞추고, 이어 가면서 열이 기운 정도도 배움
+      const rel = new Map(); rowInfo.forEach(r => { for (const i of r.idx) rel.set(i, Math.round((X[i] - r.min) / r.pr)); });
+      const ord = rowInfo.map((_, ri) => ri).filter(ri => as[ri] >= 0).sort((a, b) => as[a] - as[b]);
+      const ref = ord.reduce((b, ri) => rowInfo[ri].idx.length > rowInfo[b].idx.length ? ri : b, ord[0]), off = new Map([[ref, 0]]);
+      const link = (a, b, skew) => {           // a: 열 번호를 아는 줄, b: 새 줄. skew: 줄 간격 1당 열이 가로로 밀리는 정도
+        const gap = PHYS[as[b]] - PHYS[as[a]], votes = new Map();
+        for (const j of rowInfo[b].idx) {
+          const t = X[j] - skew * gap; let bi = -1, bd = 1e9;
+          for (const i of rowInfo[a].idx) { const d = Math.abs(X[i] - t); if (d < bd) { bd = d; bi = i; } }
+          if (bd < .35 * pBar) { const o = rel.get(bi) + off.get(a) - rel.get(j), v = votes.get(o) || []; v.push(X[j] - X[bi]); votes.set(o, v); }
+        }
+        let bo = null, bv = []; for (const [o, v] of votes) if (v.length > bv.length) { bo = o; bv = v; }
+        if (bo === null || bv.length < 3) return skew;
+        off.set(b, bo); return median(bv) / gap;
+      };
+      const dxs = [];                          // 처음 기울기: 한 칸 떨어진 이웃 줄끼리(기울어도 같은 열이 가장 가까움) 가로 차이의 중앙값. 가운데 홈처럼 넓은 틈을 건널 때 열이 하나 밀리지 않게
+      for (let k = 1; k < ord.length; k++) { const a = ord[k - 1], b = ord[k]; if (PHYS[as[b]] - PHYS[as[a]] > 1.01) continue;
+        for (const j of rowInfo[b].idx) { let bd = 1e9; for (const i of rowInfo[a].idx) { const d = X[j] - X[i]; if (Math.abs(d) < Math.abs(bd)) bd = d; } if (Math.abs(bd) < .35 * pBar) dxs.push(bd); } }
+      const sk0 = dxs.length ? median(dxs) : 0, at = ord.indexOf(ref);
+      for (let k = at + 1, sk = sk0, last = ref; k < ord.length; k++) { sk = link(last, ord[k], sk); if (off.has(ord[k])) last = ord[k]; }
+      for (let k = at - 1, sk = sk0, last = ref; k >= 0; k--) { sk = link(last, ord[k], sk); if (off.has(ord[k])) last = ord[k]; }
+      col = new Map(); let m = 1e9, mr = 1e9;
+      rowInfo.forEach((r, ri) => { if (!off.has(ri)) return; for (const i of r.idx) { const c = rel.get(i) + off.get(ri); col.set(i, c); if (as[ri] >= 2 && as[ri] <= 11) m = Math.min(m, c); else mr = Math.min(mr, c - 2); } });
+      const base = m < 1e9 ? m : mr; for (const [i, c] of col) col.set(i, c - base);   // 왼쪽 끝 열(단자줄 0번, 전원줄 2번)부터 셈
+    }
     rowInfo.forEach((r, ri) => {
       const y = as[ri], g = y >= 0 ? rowRange(y) : null; if (!g) return;
-      for (const i of r.idx) { const x = oneStart ? Math.round((X[i] - X0) / pBar) : g.x0 + Math.round((X[i] - r.min) / r.pr); if (groupOf(x, y)) grid[i] = [x, y]; }
+      for (const i of r.idx) {
+        if (col && !col.has(i)) continue;
+        const x = col ? col.get(i) : oneStart ? Math.round((X[i] - X0) / pBar) : g.x0 + Math.round((X[i] - r.min) / r.pr); if (groupOf(x, y)) grid[i] = [x, y];
+      }
     });
 
     // ④ 호모그래피(원근) 보정: 맞춘 뒤 오차 큰 점은 빼고 다시 맞추기를 반복

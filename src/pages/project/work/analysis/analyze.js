@@ -53,7 +53,9 @@ part(() => {
     const fill = FILL_MISSING, q = f => f ? f.detected - 2 * f.dropped : -1e9;
     const lay = pf => {                        // 평소 방식으로 많이 어긋날 때만(10% 넘게) 다른 시작점으로도 맞춰 보고, 확실히 나은 쪽을 씀
       const a = fitLayout(res.pts, res.pitch, w, h, fill, pf); if (a && a.dropped <= res.pts.length * .1) return a;   // 못 맞췄을 때도 다른 시작점으로 다시 맞춰 봄 (보드 일부만 찍혀 줄마다 첫 구멍이 다른 열인 사진)
-      const b = fitLayout(res.pts, res.pitch, w, h, fill, pf, true); return q(b) > q(a) + res.pts.length * .05 ? b : a;
+      let best = a;
+      for (const mode of [true, 'chain']) { const b = fitLayout(res.pts, res.pitch, w, h, fill, pf, mode); if (q(b) > q(best) + res.pts.length * .05) best = b; }
+      return best;
     };
     const f0 = lay(0), f2 = lay(2);
     const geo = q(f2) > q(f0) ? f2 : f0, clear = Math.abs(q(f2) - q(f0)) > Math.max(15, geo ? geo.cells.length * .02 : 0);
