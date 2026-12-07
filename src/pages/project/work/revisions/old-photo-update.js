@@ -65,7 +65,7 @@ part(() => {
           const [img, dots] = shootHoles(), list = collectIssues().map(i => ({ lv: i.lv, text: i.text, long: i.long }));
           circuitIssues = list; detailText = list.map(i => (i.lv === 'err' ? '⚠ ' : '△ ') + i.long).join(' '); renderCircuit();
           const pn = stripIds(livePanel.cloneNode(true)); pn.querySelectorAll('.cvscale').forEach(n => n.remove());
-          return { img, dots, w: cv.width, h: cv.height, panel: pn.innerHTML, sum: circuitSum(), list: list.map(i => ({ lv: i.lv, text: i.text })), need: wires.some(wv => wv.kind === 'external' && !wv.role) };
+          return { img, dots, w: cv.width, h: cv.height, panel: pn.innerHTML, sum: circuitSum(), list: list.map(i => ({ lv: i.lv, text: i.text })), av: analysisVer(), need: wires.some(wv => wv.kind === 'external' && !wv.role) };
         }, m);
       } finally { [circuitIssues, detailText] = keep; currentRec = cur; renderCircuit(); }
       if (!out || !out.img) return false;

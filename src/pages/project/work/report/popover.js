@@ -86,5 +86,11 @@ part(() => {
       addEventListener('resize', () => { if (phase === 'open') { fit(); go(); } });
       addEventListener('hashchange', () => shut(false));
     })();
-    CARD_ACTIONS.edit = c => setEditing(c.main);             // 수정: 그 카드의 사진 위에 수정 창
+    CARD_ACTIONS.edit = async c => {                         // 수정: 그 카드의 사진 위에 수정 창
+      if (!c.live && c.rid) {                                // 예전 사진은 저장된 인식을 그대로 보여 줌 → 지금 인식 코드보다 낡았으면 먼저 다시 인식(고른 핀·이은 점퍼는 그대로)
+        const rec = await dbDo('readonly', st => st.get(c.rid)).catch(() => null);
+        if (rec && rec.snap && rec.snap.av !== analysisVer() && !(await reanalyzeSnap(c.rid).catch(() => false))) toast('다시 분석하지 못했어요');
+      }
+      setEditing(c.main);
+    };
 });

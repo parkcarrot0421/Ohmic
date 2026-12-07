@@ -28,12 +28,20 @@ part(() => {
       if (im) c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
     }
     $('showHoles').addEventListener('change', () => items.forEach(paintSnap));
+    let anVer = null;
+    function analysisVer() {                                // 인식 코드 버전: ANALYSIS 구간 글자의 해시. 인식 코드를 고치면 바뀜 → 예전 사진에 저장된 인식이 낡았는지 앎
+      if (anVer) return anVer;
+      const all = [...document.scripts].map(x => x.textContent).find(x => x.includes('/*ANALYSIS' + '-BEGIN*/')) || '';
+      const code = all.slice(all.indexOf('/*ANALYSIS' + '-BEGIN*/'), all.indexOf('/*ANALYSIS' + '-END*/'));
+      let h = 5381; for (let i = 0; i < code.length; i++) h = (h * 33 + code.charCodeAt(i)) | 0;
+      return (anVer = (h >>> 0).toString(36));
+    }
     function captureSnap() {                                // 지금 화면(사진 + 판단 말풍선 + 회로 정보)을 그대로 얼려 저장
       if (!imgData || !cv.width) return null;
       const [img, dots] = shootHoles();                     // 구멍 점이 없는 그림과 있는 그림을 둘 다 저장 → 나중에도 '인식된 구멍 표시'로 켜고 끌 수 있음
       const res = stripIds($('result').cloneNode(true)); res.querySelectorAll('.rlist').forEach(n => n.remove());
       const pn = stripIds($('circuit').cloneNode(true)); pn.querySelectorAll('.cvscale').forEach(n => n.remove());
-      return img ? { img, dots, w: cv.width, h: cv.height, res: res.innerHTML, panel: pn.innerHTML, sum: cells.length ? circuitSum() : null, list: circuitIssues.map(i => ({ lv: i.lv, text: i.text })) } : null;
+      return img ? { img, dots, w: cv.width, h: cv.height, res: res.innerHTML, panel: pn.innerHTML, sum: cells.length ? circuitSum() : null, list: circuitIssues.map(i => ({ lv: i.lv, text: i.text })), av: analysisVer() } : null;
     }
     const saveRec = rec => dbDo('readwrite', st => st.put(rec)).catch(() => {});
     function scheduleSnap() {                               // 수정본 관계가 있는 사진은 분석이 끝난 모습을 자동 저장
