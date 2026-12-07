@@ -89,7 +89,7 @@ part(() => {
     } else if (resistor) txt += ' 저항 몸통은 찾았지만 다리 끝 구멍을 찾지 못했어요.';
     if (led) {
       const [a, b] = led.legs;
-      txt += a && b ? ` LED 다리: (${a.x}, ${a.y}) · (${b.x}, ${b.y})` + (led.unsure ? '(한쪽은 추정)' : '') + (led.closed ? ' → GND까지 이어졌어요.' : led.to ? ` → (${led.to.x}, ${led.to.y}) 열로 전류가 흘러요(보라색).` : '.') : ' LED는 찾았지만 다리 끝 구멍을 모두 찾지 못했어요.';
+      txt += a && b ? ` LED 다리: (${a.x}, ${a.y}) · (${b.x}, ${b.y})` + (led.unsure && !ledFits() ? '(한쪽은 추정)' : '') + (led.closed ? ' → GND까지 이어졌어요.' : led.to ? ` → (${led.to.x}, ${led.to.y}) 열로 전류가 흘러요(보라색).` : '.') : ' LED는 찾았지만 다리 끝 구멍을 모두 찾지 못했어요.';
     }
     if (shorted) {                                                 // 5V와 GND가 이어지면 가장 먼저 경고
       warnLong = '5V와 GND가 직접 연결됐어요(단락). 실제 회로라면 전원을 끄고 점퍼 위치를 확인해 주세요.';

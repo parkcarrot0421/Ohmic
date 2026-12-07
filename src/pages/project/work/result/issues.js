@@ -1,6 +1,7 @@
 part(() => {
   /* 선택한 점퍼 역할(5V/GND)에 따라 핀 색·저항 안내를 다시 계산 */
   const sameNet = (t, c) => c.group === t.group && (isRail(t.y) ? c.y === t.y : c.x === t.x);   // 같은 열 5개 / 전원줄은 같은 줄
+  const ledFits = () => !!(led && led.to && (led.closed || (resistor && resistor.closed)));   // 추정한 LED 다리로 신호선 → LED → (저항) → GND 회로가 끝까지 이어지면 다리 자리가 맞는 것으로 봄
   const pinList = list => list.sort((a, b) => a.y - b.y || a.x - b.x).map(c => `(${c.x},${c.y})`).join(' ');
   // 사진만 보고 알 수 있는 문제 모으기. 확실한 것은 빨강('err'), 판단이 애매한 것은 주황('amb')
   function collectIssues() {
@@ -26,7 +27,7 @@ part(() => {
     }
     if (led && led.legs[0] && led.legs[1] && sameNet(led.legs[0], led.legs[1])) add('err', 'LED 두 다리가 같은 열이에요');
     if (led && !(led.legs[0] && led.legs[1])) add('amb', led.weak ? '사진이 비스듬하거나 흐려서 LED 다리를 정하지 못했어요 · 위에서 다시 찍어 주세요' : 'LED 다리 끝을 찾지 못했어요');
-    else if (led && led.unsure) add('amb', 'LED 다리 한쪽은 추정이에요 · 꽂힌 구멍을 확인해 주세요');
+    else if (led && led.unsure && !ledFits()) add('amb', 'LED 다리 한쪽은 추정이에요 · 꽂힌 구멍을 확인해 주세요');
     if (resistor && resistor.unsure) add('amb', '저항 다리 위치가 확실하지 않아요 · 꽂힌 구멍을 확인해 주세요');
     if (has5 && !hasG) add('err', 'GND 점퍼선이 없어요');
     const dup = {}; sigW.forEach(w => { dup[w.role] = (dup[w.role] || 0) + 1; });
