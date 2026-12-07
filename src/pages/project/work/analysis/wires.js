@@ -118,14 +118,30 @@ part(() => {
       for (const q of comp.px) { if (!full[q] || headZone[q]) continue; const x = q % w, y = (q / w) | 0;
         if (x > hd.minx - 4 * p && x < hd.maxx + 4 * p && y > hd.miny - 4 * p && y < hd.maxy + 4 * p) { wx += x; wy += y; wn++; } }
       if (!wn) { wx = (comp.minx + comp.maxx) / 2; wy = (comp.miny + comp.maxy) / 2; } else { wx /= wn; wy /= wn; }
+      {                                                                                      // 커넥터가 사진 가장자리에 붙었거나 선 무게중심이 커넥터 안쪽이면: 선은 가장 가까운 사진 가장자리에서 들어옴
+        const ed = [hd.minx, w - 1 - hd.maxx, hd.miny, h - 1 - hd.maxy], k = ed.indexOf(Math.min(...ed));
+        const inHead = wx > hd.minx && wx < hd.maxx && wy > hd.miny && wy < hd.maxy;
+        if (ed[k] <= 2 || inHead && ed[k] < 2 * p) [wx, wy] = [[hd.minx - p, hy], [hd.maxx + p, hy], [hx, hd.miny - p], [hx, hd.maxy + p]][k];
+      }
       let plugC = null, pd = -1;
       const m1 = .45 * p, under = cells.filter(c => c.px >= hd.minx - m1 && c.px <= hd.maxx + m1 && c.py >= hd.miny - m1 && c.py <= hd.maxy + m1);   // 커넥터 끝이 다른 부품에 가려 짧게 보여도 꽂힌 구멍이 들어오게
       const m0 = .35 * p, core = under.filter(c => c.px >= hd.minx - m0 && c.px <= hd.maxx + m0 && c.py >= hd.miny - m0 && c.py <= hd.maxy + m0);   // 꽂힌 구멍이 커넥터 끝 바로 바깥에 보이기도 함
-      const hidden = core.filter(c => c.inferred), seen = core.filter(c => !c.inferred);
+      let hidden = core.filter(c => c.inferred); const seen = core.filter(c => !c.inferred);
+      if (!hidden.length) {                                                                   // 커넥터 끝이 다른 부품(저항 몸통 등)에 가려 짧게 보임: 선 반대쪽 끝에서 0.75칸 더 나가 가려진 구멍을 찾음
+        const vx = hx - wx, vy = hy - wy, vl = Math.hypot(vx, vy) || 1, ex = vx / vl, ey = vy / vl;
+        const along = [[hd.minx, hd.miny], [hd.maxx, hd.miny], [hd.minx, hd.maxy], [hd.maxx, hd.maxy]].map(([x, y]) => (x - hx) * ex + (y - hy) * ey);
+        const half = Math.max(...[[hd.minx, hd.miny], [hd.maxx, hd.miny], [hd.minx, hd.maxy], [hd.maxx, hd.maxy]].map(([x, y]) => Math.abs(-(x - hx) * ey + (y - hy) * ex)));
+        hidden = cells.filter(c => { if (!c.inferred) return false; const a = (c.px - hx) * ex + (c.py - hy) * ey, b = Math.abs(-(c.px - hx) * ey + (c.py - hy) * ex); return a > 0 && a <= Math.max(...along) + .75 * p && b <= half + .35 * p; });
+        if (hidden.length) under.push(...hidden.filter(c => !under.includes(c)));
+      }
       if (fullGrid && !hidden.length && (seen.length >= 2 || !under.some(c => c.inferred))) continue;   // 격자가 830칸 다 채워졌을 때만 판단 (보충을 끄면 가려진 구멍이 아예 없어서 판단할 수 없음)   // 어두운 덩어리 밑 구멍이 다 또렷이 보이면 커넥터가 아님 (작게 찍혀 붙어 보이는 구멍 줄, 반사 그림자 등)
       const ux = hx - wx, uy = hy - wy, ul = Math.hypot(ux, uy) || 1;
+      let tip = -1e9; for (const q of hd.px) tip = Math.max(tip, ((q % w) - hx) * ux / ul + (((q / w) | 0) - hy) * uy / ul);
+      let rx = 0, ry = 0, rn = 0;                                                             // 기준선: 선 반대쪽 끝부분(0.8칸)의 커넥터 픽셀 가운데 (커넥터가 사진 밖 검은 테두리와 붙어 ㄱ자로 커져도 끝은 커넥터)
+      for (const q of hd.px) { const x = q % w, y = (q / w) | 0; if ((x - hx) * ux / ul + (y - hy) * uy / ul > tip - .8 * p) { rx += x; ry += y; rn++; } }
+      const ox = rn ? rx / rn : hx, oy = rn ? ry / rn : hy;
       for (const c of (hidden.length ? hidden : under)) {                                    // 꽂힌 자리 = 가려진 구멍 중 선이 들어오는 방향의 맨 끝, 커넥터 가운데 줄에 가까운 곳. 커넥터가 덮은 구멍이 없으면 보드에 꽂힌 게 아님
-        const ax = c.px - hx, ay = c.py - hy, dd = (ax * ux + ay * uy) / ul - Math.abs(ax * uy - ay * ux) / ul;
+        const ax = c.px - ox, ay = c.py - oy, dd = (ax * ux + ay * uy) / ul - Math.abs(ax * uy - ay * ux) / ul;
         if (plugC === null || dd > pd) { pd = dd; plugC = c; }
       }
       if (!plugC) continue;

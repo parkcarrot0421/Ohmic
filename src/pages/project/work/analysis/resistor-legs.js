@@ -14,13 +14,14 @@ part(() => {
       const v = []; for (let y = Math.max(0, (ty - 2) * T); y < Math.min(gh, (ty + 3) * T); y += 2) for (let x = Math.max(0, (tx - 2) * T); x < Math.min(gw, (tx + 3) * T); x += 2) v.push(g[y * gw + x]);
       v.sort((a, b) => a - b); bg[ty * tw + tx] = v[Math.floor(v.length * .75)] || 200;
     }
+    const top = Math.max(0, ...ev.cand.map(t => t.score)), dk = top < 60 ? [.84, .92] : [.76, .84];   // 대비가 약한 사진(다리 흔적 점수가 전체적으로 낮음)은 다리가 보드보다 조금만 어두워서 기준을 낮춤
     const cost = new Float32Array(N), block = new Uint8Array(N), bodyM = new Uint8Array(N);
     const put = (px, m) => { for (const q of px) { const x = q % w - ax, y = ((q / w) | 0) - ay; if (x >= 0 && y >= 0 && x < gw && y < gh) m[y * gw + x] = 1; } };
     put(rz.px, bodyM); if (ledNow) put(ledNow.px, block); wires.forEach(wv => put(wv.px, block));
     for (let i = 0; i < N; i++) {
       const x = i % gw, y = (i / gw) | 0, q = ((y + ay) * w + x + ax) * 4, r = d[q], gg = d[q + 1], b = d[q + 2], chroma = Math.max(r, gg, b) - Math.min(r, gg, b);
       const k = g[i] / bg[((y / T) | 0) * tw + ((x / T) | 0)];
-      cost[i] = chroma > 60 ? 8 : k < .76 ? 1 : k < .84 ? 2.5 : 8;
+      cost[i] = chroma > 60 ? 8 : k < dk[0] ? 1 : k < dk[1] ? 2.5 : 8;
     }
     const dist = new Float32Array(N).fill(1e9), len = new Float32Array(N), par = new Int32Array(N).fill(-1), bk = [];
     const push = (i, c) => { const k = Math.round(c * 4); (bk[k] || (bk[k] = [])).push(i); };
@@ -37,7 +38,7 @@ part(() => {
       }
     }
     const found = [];
-    const top = Math.max(0, ...ev.cand.map(t => t.score)), need = Math.min(40, top * .55);   // 대비가 약한 사진(어둡거나 흐림)은 점수가 전체적으로 낮아서, 그 사진의 가장 뚜렷한 흔적에 맞춰 기준을 낮춤
+    const need = Math.min(40, top * .55);   // 대비가 약한 사진(어둡거나 흐림)은 점수가 전체적으로 낮아서, 그 사진의 가장 뚜렷한 흔적에 맞춰 기준을 낮춤
     for (const t of ev.cand) {
       if (t.score < need || (ledNow && ledNow.legs.includes(t.c))) continue;
       // LED 다리가 지나가는 길(렌즈 → 꽂힌 구멍) 바로 옆 구멍은 LED 다리의 흔적이므로 제외

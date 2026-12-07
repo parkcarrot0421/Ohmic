@@ -14,6 +14,8 @@
     { "file": "led_resistor.jpg",      "desc": "LED + 저항 A8-(8,13)",          "total": 830, "wires": 1, "led": [[6,9],[8,9]], "resistor": [[8,11],[8,13]] },
     { "file": "led_resistor_gnd.jpg",  "desc": "LED + 저항 + 선 2개",           "total": 830, "wires": 2, "led": [[6,9],[8,9]], "resistor": [[8,11],[8,13]] },
     { "file": "crop_red_led_a.png",    "desc": "어두운 화면 캡처, 보드 왼쪽 위만, 빨간 LED", "total": 830, "wires": 2, "wireAt": [[3,7],[2,13]], "led": [[3,9],[4,9]], "resistor": [[4,11],[4,13]] },
-    { "file": "crop_red_led_b.png",    "desc": "위 회로, 더 작은 캡처",          "total": 830, "wires": 2, "wireAt": [[3,7],[2,13]], "led": [[3,9],[4,9]], "resistor": [[4,11],[4,13]] }
+    { "file": "crop_red_led_b.png",    "desc": "위 회로, 더 작은 캡처",          "total": 830, "wires": 2, "wireAt": [[3,7],[2,13]], "led": [[3,9],[4,9]], "resistor": [[4,11],[4,13]] },
+    { "file": "full_red_led_a.jpg",    "desc": "위 회로 원본, 어두운 카메라",     "total": 830, "wires": 2, "wireAt": [[3,7],[2,13]], "led": [[3,9],[4,9]], "resistor": [[4,11],[4,13]] },
+    { "file": "full_red_led_b.jpg",    "desc": "위 회로 원본, 조금 다른 각도",    "total": 830, "wires": 2, "wireAt": [[3,7],[2,13]], "led": [[3,9],[4,9]], "resistor": [[4,11],[4,13]] }
   ]
 }
