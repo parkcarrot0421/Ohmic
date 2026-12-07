@@ -20,7 +20,7 @@
     { "file": "angle_1.jpg",           "desc": "위 회로, 보드 전체. 파란 커넥터가 사진 위 끝에 잘리고 왼쪽 검은 배경과 붙음", "total": 830, "wires": 2, "wireAt": [[3,7],[2,13]], "led": [[3,9],[4,9]], "resistor": [[4,11],[4,13]] },
     { "file": "angle_2.jpg",           "desc": "angle_1과 거의 같은 각도",        "total": 830, "wires": 2, "wireAt": [[3,7],[2,13]], "led": [[3,9],[4,9]], "resistor": [[4,11],[4,13]] },
     { "file": "angle_3.jpg",           "desc": "비스듬히 찍어 세로 열이 기울어짐", "total": 830, "wires": 2, "wireAt": [[3,7],[2,13]], "resistor": [[4,11],[4,13]] },
-    { "file": "angle_4.jpg",           "desc": "보드 오른쪽 끝 글자가 보이는 각도, 초록 커넥터가 사진 끝 3px 앞", "total": 830, "wires": 2, "wireAt": [[3,7],[2,13]], "resistor": [[4,11],[4,13]] },
+    { "file": "angle_4.jpg",           "desc": "보드 오른쪽 끝 글자가 보이는 각도, 초록 커넥터가 사진 끝 3px 앞", "total": 830, "wires": 2, "wireAt": [[3,7],[2,13]], "led": [[3,9],[4,9]], "resistor": [[4,11],[4,13]] },
     { "file": "angle_5.jpg",           "desc": "부품을 왼쪽으로 옮겨 꽂음. 파란 커넥터가 저항 옆, 사진 위 끝에 잘림", "total": 830, "wires": 2 }
   ]
 }

@@ -1,6 +1,6 @@
 part(() => {
   // 구멍마다 금속 다리가 들어온 흔적(양옆보다 어두운 가는 선)을 잰다. bx, by = 부품 몸통 위치, blockPx = 다리로 세지 않을 곳
-  function legEvidence(cells, p, wires, bx, by, blockPx, far, bright) {   // bright: 보드보다 밝게 반짝이는 은색 다리(어두운 사진)를 찾음
+  function legEvidence(cells, p, wires, bx, by, blockPx, far, bright, rim) {   // rim: 막는 자리 둘레를 넓게 (LED 렌즈의 흐린 테두리)   // bright: 보드보다 밝게 반짝이는 은색 다리(어두운 사진)를 찾음
     const w = cv.width, h = cv.height, d = imgData.data, n = w * h, gray = new Float32Array(n);
     for (let i = 0, q = 0; i < n; i++, q += 4) gray[i] = .299 * d[q] + .587 * d[q + 1] + .114 * d[q + 2];
     const NX = v => (v - 31) / 31, NY = v => (v - 9.5) / 10, sc = Math.max(w, h) / 2, use = cells.filter(c => !c.inferred);
@@ -10,9 +10,10 @@ part(() => {
     const P = (x, y) => { const q = ap(H, NX(x), NY(y)); return [q[0] * sc + w / 2, q[1] * sc + h / 2]; };
     const Q = (x, y) => { const q = ap(G, (x - w / 2) / sc, (y - h / 2) / sc); return [q[0] * 31 + 31, q[1] * 10 + 9.5]; };
     // 렌즈와 이미 찾은 선은 다리로 세지 않음
-    const no = new Uint8Array(n), dr = Math.max(1, Math.round(p * .1));
+    const no = new Uint8Array(n); let dr = Math.max(1, Math.round(p * .1));
     const mark = q => { const x = q % w, y = (q / w) | 0; for (let dy = -dr; dy <= dr; dy++) for (let dx = -dr; dx <= dr; dx++) { const a = x + dx, b = y + dy; if (a >= 0 && b >= 0 && a < w && b < h) no[b * w + a] = 1; } };
-    blockPx.forEach(mark); wires.forEach(wv => wv.px.forEach(mark));
+    wires.forEach(wv => wv.px.forEach(mark));
+    const dr0 = dr; dr = rim ? Math.max(dr0, Math.round(p * .22)) : dr0; blockPx.forEach(mark); dr = dr0;   // 렌즈·저항 둘레의 어두운 테두리(흐림)도 다리로 세지 않게 조금 넓게
     const s = new Float32Array(n), K = [.24, .52, .24];
     const tmp = new Float32Array(n); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let t = 0; for (let k = -1; k <= 1; k++) t += K[k + 1] * gray[y * w + Math.min(w - 1, Math.max(0, x + k))]; tmp[y * w + x] = t; }
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let t = 0; for (let k = -1; k <= 1; k++) t += K[k + 1] * tmp[Math.min(h - 1, Math.max(0, y + k)) * w + x]; s[y * w + x] = t; }

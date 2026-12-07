@@ -208,7 +208,7 @@ part(() => {
       list.forEach((o, k) => {
         const px = comp.px.filter(q => own[q] === base + k);
         const wv = { kind: 'external', plugs: [o.plug], plug: o.plug, px };
-        finish(wv); for (const q of wv.line) wid[q] = base + k; out.push(wv);
+        finish(wv); for (const q of wv.line) wid[q] = base + k; for (const hd of o.heads) for (const q of hd.px) if (own[q] === base + k) wid[q] = base + k; out.push(wv);   // 커넥터를 눌러도 이 점퍼가 골라지게 (선이 사진 밖이라 거의 안 보여도)
       });
     }
     wireId = wid;

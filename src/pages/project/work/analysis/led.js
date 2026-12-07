@@ -40,10 +40,10 @@ part(() => {
     if (!body) return null;
     const bb = [body.minx - .4 * p, body.maxx + .4 * p, body.miny - .4 * p, body.maxy + .4 * p];
     const block = avoid ? body.px.concat(avoid) : body.px;
-    const ev = legEvidence(cells, p, wires, body.x, body.y, block, 10); if (!ev) return null;
+    const ev = legEvidence(cells, p, wires, body.x, body.y, block, 10, false, true); if (!ev) return null;
     let { cand, gain } = ev;
     if (!cand.some(t => t.score >= 55 && !isRail(t.c.y))) {   // 단자 줄에 뚜렷한 어두운 다리가 없으면: 어두운 사진에서 다리가 보드보다 밝게 반짝이는 경우라 밝은 선도 다리 흔적으로 봄
-      const lit = legEvidence(cells, p, wires, body.x, body.y, block, 10, true);
+      const lit = legEvidence(cells, p, wires, body.x, body.y, block, 10, true, true);
       if (lit) { const by = new Map(cand.map(t => [t.c, t])); for (const t of lit.cand) { const o = by.get(t.c); if (!o) cand.push(t); else if (t.score > o.score) o.score = t.score; } }
     }
     const led = { legs: [null, null], body: [body.x, body.y], bbox: bb, px: body.px, unsure: true };
