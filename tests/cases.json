@@ -21,6 +21,13 @@
     { "file": "angle_2.jpg",           "desc": "angle_1과 거의 같은 각도",        "total": 830, "wires": 2, "wireAt": [[3,7],[2,13]], "led": [[3,9],[4,9]], "resistor": [[4,11],[4,13]] },
     { "file": "angle_3.jpg",           "desc": "비스듬히 찍어 세로 열이 기울어짐", "total": 830, "wires": 2, "wireAt": [[3,7],[2,13]], "resistor": [[4,11],[4,13]] },
     { "file": "angle_4.jpg",           "desc": "보드 오른쪽 끝 글자가 보이는 각도, 초록 커넥터가 사진 끝 3px 앞", "total": 830, "wires": 2, "wireAt": [[3,7],[2,13]], "led": [[3,9],[4,9]], "resistor": [[4,11],[4,13]] },
-    { "file": "angle_5.jpg",           "desc": "부품을 왼쪽으로 옮겨 꽂음. 파란 커넥터가 저항 옆, 사진 위 끝에 잘림", "total": 830, "wires": 2 }
+    { "file": "angle_5.jpg",           "desc": "부품을 왼쪽으로 옮겨 꽂음. 파란 커넥터가 저항 옆, 사진 위 끝에 잘림. LED가 비스듬히 누워 다리가 C1·C2로 벌어짐", "total": 830, "wires": 2, "wireAt": [[1,7],[2,13]], "led": [[1,9],[2,9]], "resistor": [[2,11],[3,13]] },
+    { "file": "var_1.jpg",         "desc": "LED·저항을 옮겨 꽂음: LED C1-C2, 저항 A2-(3,12), 초록 E1, 파란 위 전원줄", "total": 830, "wires": 2, "wireAt": [[1,7],[2,13]], "led": [[1,9],[2,9]], "resistor": [[2,11],[3,12]] },
+    { "file": "var_2.jpg",         "desc": "var_1과 같은 회로, 다른 각도", "total": 830, "wires": 2, "wireAt": [[1,7],[2,13]], "led": [[1,9],[2,9]], "resistor": [[2,11],[3,12]] },
+    { "file": "var_3.jpg",         "desc": "var_1과 같은 회로, 파란 선이 보임", "total": 830, "wires": 2, "wireAt": [[1,7],[2,13]], "led": [[1,9],[2,9]], "resistor": [[2,11],[3,12]] },
+    { "file": "var_4.jpg",         "desc": "var_1과 같은 회로, 다른 각도", "total": 830, "wires": 2, "wireAt": [[1,7],[2,13]], "led": [[1,9],[2,9]], "resistor": [[2,11],[3,12]] },
+    { "file": "var_5.jpg",         "desc": "var_1과 같은 회로, 저항 위 다리가 사진 밖", "total": 830, "wires": 2, "wireAt": [[1,7],[2,13]], "led": [[1,9],[2,9]] },
+    { "file": "var_6.jpg",         "desc": "저항 A3-(4,13) 세로, LED C2-C3, 초록 커넥터 비스듬", "total": 830, "wires": 2, "wireAt": [[1,7],[2,13]], "led": [[2,9],[3,9]], "resistor": [[3,11],[4,13]] },
+    { "file": "var_7.jpg",         "desc": "저항 A4 세로(위 다리는 사진 밖), LED C2-C3, 회색 커넥터", "total": 830, "wires": 2, "wireAt": [[1,7],[2,13]], "led": [[2,9],[3,9]] }
   ]
 }

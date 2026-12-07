@@ -17,7 +17,7 @@ part(() => {
     const top = Math.max(0, ...ev.cand.map(t => t.score)), dk = top < 60 ? [.84, .92] : [.76, .84];   // 대비가 약한 사진(다리 흔적 점수가 전체적으로 낮음)은 다리가 보드보다 조금만 어두워서 기준을 낮춤
     const cost = new Float32Array(N), block = new Uint8Array(N), bodyM = new Uint8Array(N);
     const put = (px, m) => { for (const q of px) { const x = q % w - ax, y = ((q / w) | 0) - ay; if (x >= 0 && y >= 0 && x < gw && y < gh) m[y * gw + x] = 1; } };
-    put(rz.px, bodyM); if (ledNow) put(ledNow.px, block); wires.forEach(wv => put(wv.px, block));
+    put(rz.px, bodyM); if (ledNow) put(ledNow.px, block);   // 점퍼선 자리는 막지 않음: 회색 저항 다리가 커넥터 옆을 지나면 선 덩어리에 같이 묶여 다리 길까지 막힘 (선 위·선이 꽂힌 구멍은 legEvidence 에서 이미 후보에서 빠짐)
     for (let i = 0; i < N; i++) {
       const x = i % gw, y = (i / gw) | 0, q = ((y + ay) * w + x + ax) * 4, r = d[q], gg = d[q + 1], b = d[q + 2], chroma = Math.max(r, gg, b) - Math.min(r, gg, b);
       const k = g[i] / bg[((y / T) | 0) * tw + ((x / T) | 0)];

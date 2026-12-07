@@ -24,7 +24,7 @@ part(() => {
       const top = v.slice(Math.floor(v.length * 0.6), Math.ceil(v.length * 0.95));
       return [0, 1, 2].map(c => top.reduce((sum, t) => sum + t[c], 0) / top.length);
     });
-    const ratio = new Float32Array(n), tintOf = new Float32Array(n), wireM = new Uint8Array(n), headM = new Uint8Array(n), dark = new Uint8Array(n);
+    const ratio = new Float32Array(n), tintOf = new Float32Array(n), wireM = new Uint8Array(n), headM = new Uint8Array(n), dark = new Uint8Array(n), pale = new Uint8Array(n);   // pale: 흐려서 회색으로 찍힌 커넥터 후보
     for (let q = 0; q < n; q++) {
       const i = q * 4, r = d[i], g = d[i + 1], b = d[i + 2], ref = bg[((q / w / S) | 0) * gw + (((q % w) / S) | 0)];
       ratio[q] = gray[q] / Math.max(1, ref[0]);
@@ -34,7 +34,7 @@ part(() => {
       if (ratio[q] < 0.64) headM[q] = 1;
       if (gray[q] < 72 && (Math.max(r, g, b) - Math.min(r, g, b) <= 11 ||                 // 검은 커넥터
           Math.hypot(r - g - ref[1] * ratio[q], b - g - ref[2] * ratio[q]) <= 9)) dark[q] = 1;  // 사진 전체가 푸르거나 누렇게 찍혀도: 보드(흰색)와 같은 색 기운만 있는 어두운 색이면 검은색
-      else if (relit && ratio[q] < .5 && tintOf[q] <= 9) dark[q] = 1;                    // 밝혀서 본 어두운 사진: 커넥터도 같이 밝아지므로 주변 보드 밝기의 절반보다 어두우면 검은색
+      else if (ratio[q] < .5 && tintOf[q] <= (relit ? 9 : 12)) { if (relit) dark[q] = 1; else pale[q] = 1; }              // 밝혀서 본 사진이나 흐린 사진: 커넥터가 회색으로 찍힘 → 주변 보드 밝기의 절반보다 어둡고 색 기운이 보드와 같으면 검은색
     }
     const morph = (m, r, grow) => {                                          // 정사각형 팽창(grow)·침식: 적분 영상 사용
       const W = w + 1, sum = new Int32Array(W * (h + 1)), res = new Uint8Array(n);
@@ -60,7 +60,8 @@ part(() => {
     const sized = c => { const bw = c.maxx - c.minx + 1, bh = c.maxy - c.miny + 1; return Math.min(bw, bh) >= p * 0.6 && Math.max(bw, bh) <= p * 6; };
     const darkComps = labelComps(dark, w, h, p * p * 1.5), heads = darkComps.filter(sized);
     // 보드 가장자리에 걸친 커넥터는 사진 밖 검은 배경(책상·보드 틀)과 붙어 너무 큰 덩어리가 됨 → 보드 안쪽만 잘라 네모난 조각이면 커넥터로 봄
-    const huge = darkComps.filter(c => Math.max(c.maxx - c.minx + 1, c.maxy - c.miny + 1) > p * 6);
+    for (let q = 0; q < n; q++) pale[q] |= dark[q];                                              // 보드 끝에 걸친 커넥터는 흐린 회색까지 넣어서 봄 (사진 끝 커넥터는 빛을 덜 받아 회색으로 찍힘)
+    const huge = labelComps(pale, w, h, p * p * 1.5).filter(c => Math.max(c.maxx - c.minx + 1, c.maxy - c.miny + 1) > p * 6);
     const use = huge.length ? cells.filter(c => !c.inferred) : [];
     if (use.length >= 12) {
       const sc = Math.max(w, h) / 2, G = fitHomography(use.map(c => [(c.px - w / 2) / sc, (c.py - h / 2) / sc]), use.map(c => [(c.x - 31) / 31, (PHYS[c.y] - 9.5) / 10]));
@@ -72,16 +73,17 @@ part(() => {
           if (gx > -.8 && gx < 62.8 && gy > bot && gy < top) onBoard[q] = 1;
         }
         const offB = new Uint8Array(n); for (const c of huge) for (const q of c.px) if (!onBoard[q]) offB[q] = 1;
-        for (const c of labelComps(onBoard, w, h, p * p * 1.5)) {
+        for (const c of labelComps(onBoard, w, h, p * p)) {                 // 잘린 조각은 작고 비스듬할 수 있어(커넥터가 기울어 꽂힘) 기준을 조금 낮춤
           const bw = c.maxx - c.minx + 1, bh = c.maxy - c.miny + 1;
-          if (!sized(c) || c.area <= .6 * bw * bh) continue;
+          if (Math.max(bw, bh) > p * 6 || c.area <= .5 * bw * bh) continue;
           // 잘려 나간 쪽(보드 밖 검은 덩어리와 이어진 변) = 선이 들어오는 쪽. 커넥터가 사진 끝에 잘려 있어도 방향을 알 수 있음
           const r = Math.round(p * .6), cnt = [0, 0, 0, 0];
           for (let y = c.miny; y <= c.maxy; y++) for (let k = 1; k <= r; k++) { if (c.minx - k >= 0 && offB[y * w + c.minx - k]) cnt[0]++; if (c.maxx + k < w && offB[y * w + c.maxx + k]) cnt[1]++; }
           for (let x = c.minx; x <= c.maxx; x++) for (let k = 1; k <= r; k++) { if (c.miny - k >= 0 && offB[(c.miny - k) * w + x]) cnt[2]++; if (c.maxy + k < h && offB[(c.maxy + k) * w + x]) cnt[3]++; }
           const side = cnt.map((v, k) => v / (r * (k < 2 ? bh : bw))), best = side.indexOf(Math.max(...side));
           if (side[best] > .5) c.from = best;
-          heads.push(c);
+          if (Math.min(bw, bh) < (side[best] > .4 ? .5 : .6) * p) continue;            // 잘린 쪽이 있으면 원래는 더 긴 커넥터라 짧아도 받아 줌 (방향은 반쯤 넘게 잘렸을 때만 잘린 쪽으로, 아니면 이어진 선으로 판단)
+          c.clip = true; c.half = side[best] > .4 && side[best] <= .5; heads.push(c);
         }
       }
     }
@@ -121,7 +123,7 @@ part(() => {
     for (const hd of heads) {
       const ci = compOf[hd.px[0]]; if (ci < 0) continue;
       const comp = comps[ci], hx = (hd.minx + hd.maxx) / 2, hy = (hd.miny + hd.maxy) / 2;
-      const atEdge = hd.from != null || Math.min(hd.minx, hd.miny, w - 1 - hd.maxx, h - 1 - hd.maxy) <= 2;   // 사진 끝·보드 밖에 걸친 것은 저항 색 띠일 수 없음
+      const atEdge = hd.from != null || hd.clip || Math.min(hd.minx, hd.miny, w - 1 - hd.maxx, h - 1 - hd.maxy) <= 2;   // 사진 끝·보드 밖에 걸친 것은 저항 색 띠일 수 없음
       if (skip && !atEdge && hx > skip[0] + p && hx < skip[1] - p && hy > skip[2] + p && hy < skip[3] - p) continue;     // 저항 몸통 위의 것(색 띠)은 제외. skip 은 몸통보다 한 칸씩 넓어 바로 옆 커넥터까지 빠지지 않게 줄여서 봄
       let wx = 0, wy = 0, wn = 0;                                                             // 커넥터 근처 선의 무게중심 = 선이 들어오는 쪽
       for (const q of comp.px) { if (!full[q] || headZone[q]) continue; const x = q % w, y = (q / w) | 0;
@@ -153,13 +155,18 @@ part(() => {
       const ox = rn ? rx / rn : hx, oy = rn ? ry / rn : hy;
       // 커넥터가 다른 검은 것(사진 밖 테두리 등)과 붙어 ㄱ자로 커지면 네모 범위 안에 엉뚱한 구멍이 들어옴 → 끝부분 기준 가운데 줄 가까이(0.75칸)만 후보로. 없으면 끝 바로 앞뒤의 가려진 구멍
       const perp = c => Math.abs((c.px - ox) * uy - (c.py - oy) * ux) / ul, fwd = c => ((c.px - ox) * ux + (c.py - oy) * uy) / ul;
+      let byTip = false;                                                                        // 커넥터 끝 근처 구멍에서 고름: 끝에서 가장 가까운 구멍 (끝을 지나 다음 구멍까지 가지 않게)
+      const tipOff = tip - ((ox - hx) * ux + (oy - hy) * uy) / ul;
       const atTip = cells.filter(c => perp(c) <= .6 * p && fwd(c) > -1.5 * p && fwd(c) < 1.5 * p);
-      if (fullGrid && !hidden.length && (seen.length >= 2 || !under.some(c => c.inferred))) { if (!cut || !atTip.length) continue; hidden = atTip; }   // 격자가 830칸 다 채워졌을 때만 판단 (보충을 끄면 가려진 구멍이 아예 없어서 판단할 수 없음)   // 어두운 덩어리 밑 구멍이 다 또렷이 보이면 커넥터가 아님 (작게 찍혀 붙어 보이는 구멍 줄, 반사 그림자 등)
-      let cand = (hidden.length ? hidden : under).filter(c => perp(c) <= .75 * p);
+      const halfCut = !!hd.half;                                              // 보드 밖 검은 것에 반쯤만 잘린 조각: 방향을 믿기 어려워 조각에 가장 가까운 구멍(반 칸 안)을 꽂힌 자리로 봄
+      const rd = c => Math.hypot(Math.max(hd.minx - c.px, 0, c.px - hd.maxx), Math.max(hd.miny - c.py, 0, c.py - hd.maxy));
+      if (halfCut) { hidden = cells.filter(c => rd(c) <= .5 * p).sort((a, b) => rd(a) - rd(b)).slice(0, 1); if (!hidden.length) continue; byTip = true; }
+      else if (fullGrid && !hidden.length && (seen.length >= 2 || !under.some(c => c.inferred))) { if (!cut || !atTip.length) continue; hidden = atTip; byTip = true; }   // 격자가 830칸 다 채워졌을 때만 판단 (보충을 끄면 가려진 구멍이 아예 없어서 판단할 수 없음)   // 어두운 덩어리 밑 구멍이 다 또렷이 보이면 커넥터가 아님 (작게 찍혀 붙어 보이는 구멍 줄, 반사 그림자 등)
+      let cand = halfCut ? hidden : (hidden.length ? hidden : under).filter(c => perp(c) <= .75 * p);
       if (!cand.length) cand = cells.filter(c => c.inferred && perp(c) <= .6 * p && fwd(c) > -1.5 * p && fwd(c) < 1.5 * p);
       if (!cand.length) cand = hidden.length ? hidden : under;
       for (const c of cand) {                                    // 꽂힌 자리 = 가려진 구멍 중 선이 들어오는 방향의 맨 끝, 커넥터 가운데 줄에 가까운 곳. 커넥터가 덮은 구멍이 없으면 보드에 꽂힌 게 아님
-        const ax = c.px - ox, ay = c.py - oy, dd = (ax * ux + ay * uy) / ul - Math.abs(ax * uy - ay * ux) / ul;
+        const ax = c.px - ox, ay = c.py - oy, dd = halfCut ? -rd(c) : byTip ? -Math.abs(fwd(c) - tipOff) - perp(c) : (ax * ux + ay * uy) / ul - Math.abs(ax * uy - ay * ux) / ul;
         if (plugC === null || dd > pd) { pd = dd; plugC = c; }
       }
       if (!plugC) continue;

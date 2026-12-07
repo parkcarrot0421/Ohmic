@@ -12,6 +12,18 @@ part(() => {
     if (L < 1.25 * wMid || Math.abs(wHi - wLo) < .1 * Math.max(wHi, wLo) || Math.max(wHi, wLo) < p) return null;
     const t = wHi > wLo ? hi : lo; return [mx + ux * t, my + uy * t];
   }
+  function cutBase(body, w, h) {          // 사진 끝에 잘린 렌즈: 잘린 쪽의 반대편 끝이 다리가 나오는 바닥 (잘려서 둥근지 길쭉한지 알 수 없음)
+    const cut = [body.minx <= 2, body.maxx >= w - 3, body.miny <= 2, body.maxy >= h - 3], k = cut.indexOf(true);
+    if (k < 0 || cut.filter(Boolean).length > 1) return null;
+    const bw = body.maxx - body.minx + 1, bh = body.maxy - body.miny + 1;
+    let sx = 0, sy = 0, cnt = 0;
+    for (const q of body.px) {
+      const x = q % w, y = (q / w) | 0;
+      if (k === 0 ? x > body.maxx - .25 * bw : k === 1 ? x < body.minx + .25 * bw : k === 2 ? y > body.maxy - .25 * bh : y < body.miny + .25 * bh) { sx += x; sy += y; cnt++; }
+    }
+    if (!cnt) return null;
+    return k === 0 ? [body.maxx, sy / cnt] : k === 1 ? [body.minx, sy / cnt] : k === 2 ? [sx / cnt, body.maxy] : [sx / cnt, body.miny];
+  }
   function findLed(cells, p, wires, avoid) {   // avoid: 다리로 세지 않을 자리(먼저 찾은 저항의 몸통과 다리)
     if (cells.length < 830 || !p) return null;
     const w = cv.width, h = cv.height, d = imgData.data, n = w * h, m = new Uint8Array(n), K = boardGain(cells, p);
@@ -48,17 +60,22 @@ part(() => {
     }
     const led = { legs: [null, null], body: [body.x, body.y], bbox: bb, px: body.px, unsure: true };
     const inPhoto = cells.filter(c => c.px >= 0 && c.py >= 0 && c.px < w && c.py < h).length;   // 사진 안에 들어온 구멍 수 (보드 일부만 찍힌 사진은 830보다 훨씬 적음)
-    if (inPhoto >= 780 ? use.length < 780 : use.length < Math.max(24, .3 * inPhoto)) { led.weak = true; return led; }      // 보드 일부만 찍힌 사진은 흐린 구멍이 많아도 격자는 줄 간격으로 맞춤
+    const loc = cells.filter(c => !isRail(c.y) && Math.abs(c.x - body.g[0]) < 6), locSeen = loc.filter(c => !c.inferred).length / (loc.length || 1);   // LED 둘레 구멍이 잘 보이면 격자를 믿음 (손 등이 보드 먼 쪽만 가린 사진)
+    if (inPhoto >= 780 ? use.length < 780 && locSeen < .75 : use.length < Math.max(24, .3 * inPhoto)) { led.weak = true; return led; }      // 보드 일부만 찍힌 사진은 흐린 구멍이 많아도 격자는 줄 간격으로 맞춤
     const first = cand.filter(t => t.score >= 55).sort((a, b) => b.dist - a.dist)[0];
     if (!first) {                         // 뚜렷한 다리 흔적이 없음(다리가 렌즈에 가려졌거나 흐림): 다리가 나오는 렌즈 바닥 쪽 바로 옆, 같은 줄 나란한 두 구멍 중 흔적이 큰 쌍
-      const base = lensBase(body.px, w, p); if (!base) return led;
+      const base = lensBase(body.px, w, p) || cutBase(body, w, h); if (!base) return led;
+      // 누운 LED 다리는 렌즈 축을 따라 바닥에서 곧장 나와 같은 줄에 꽂힘: 바닥 바로 앞(또는 바닥에 살짝 가려진) 구멍 + 축 방향 다음 구멍
+      const ul = Math.hypot(base[0] - body.x, base[1] - body.y) || 1, ux = (base[0] - body.x) / ul, uy = (base[1] - body.y) / ul;
+      const fwd = c => (c.px - base[0]) * ux + (c.py - base[1]) * uy, side = c => Math.abs((c.px - base[0]) * uy - (c.py - base[1]) * ux);
       const sc = new Map(cand.map(t => [t.c, t.score])), near = cells.filter(c => !isRail(c.y) && Math.hypot(c.px - base[0], c.py - base[1]) < 1.6 * p);
       let best = null;
-      for (const a of near) for (const b of near) if (a.y === b.y && b.x === a.x + 1) {
-        const ev2 = (sc.get(a) || 0) + (sc.get(b) || 0), v = ev2 - 4 * Math.hypot((a.px + b.px) / 2 - base[0], (a.py + b.py) / 2 - base[1]) / p;
-        if (!best || v > best.v) best = { v, ev2, legs: [a, b] };
+      for (const a of near) {
+        const b = cells.find(o => o.y === a.y && Math.abs(o.x - a.x) === 1 && fwd(o) > fwd(a)); if (!b || side(a) > p || fwd(a) < -.5 * p) continue;   // 렌즈 축에서 한 칸 넘게 벗어난 구멍은 다른 부품(저항 다리 등)의 흔적, 바닥 뒤(렌즈 밑) 구멍은 다리가 갈 수 없음
+        const ev2 = (sc.get(a) || 0) + (sc.get(b) || 0), v = ev2 - 10 * Math.abs(fwd(a)) / p - 10 * (side(a) + side(b)) / p;   // 흔적 점수 10 안팎은 잡음 수준이라 자리(바닥 바로 앞, 두 구멍 다 축 가까이)를 크게 봄
+        if (!best || v > best.v) best = { v, ev2, fit: Math.abs(fwd(a)) < .5 * p && side(a) < .35 * p, legs: a.x < b.x ? [a, b] : [b, a] };
       }
-      if (best && best.ev2 >= 8) { led.legs = best.legs; led.guess = true; }   // 추측이라 unsure(확인 필요) 그대로
+      if (best && (best.ev2 >= 8 || best.fit)) { led.legs = best.legs; led.guess = true; }   // 추측이라 unsure(확인 필요) 그대로
       return led;
     }
     led.legs[0] = first.c;
