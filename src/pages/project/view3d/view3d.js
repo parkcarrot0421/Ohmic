@@ -32,8 +32,9 @@ part(() => {
     scene.add(sun);
     const floor = new T.Mesh(new T.PlaneGeometry(400, 400), new T.ShadowMaterial({ opacity: .12 }));
     floor.rotation.x = -Math.PI / 2; floor.position.y = -3.41; floor.receiveShadow = true; scene.add(floor);
-    const group = new T.Group(); scene.add(group);
-    v3 = { renderer, scene, camera, group };
+    const group = new T.Group(), parts = new T.Group(); scene.add(group, parts);
+    v3 = { renderer, scene, camera, group, parts, pins: {}, spots: [] };
+    v3Static();
     new ResizeObserver(() => v3Size()).observe(v3Stage);
     v3Controls();
   }
@@ -45,35 +46,105 @@ part(() => {
 
   /* ---------- 장면 만들기 ---------- */
   const v3Pos = (x, y, up = 0) => new v3T.Vector3(x - 31, up, 9.4 - PHYS[y]);
-  function v3Clear() {
-    const g = v3.group;
-    g.traverse(o => { if (o.geometry) o.geometry.dispose(); const ms = [].concat(o.material || []); ms.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); });
+  function v3Clear(g) {
+    g.traverse(o => { if (o.geometry) o.geometry.dispose(); const ms = [].concat(o.material || []); ms.forEach(m => { if (m.map && !m.map.keep) m.map.dispose(); m.dispose(); }); });
     g.clear();
   }
-  function v3Build() {
-    const T = v3T, g = v3.group; v3Clear();
-    const mat = (color, o = {}) => new T.MeshStandardMaterial({ color, roughness: .55, metalness: 0, ...o });
+  const v3Mat = (color, o = {}) => new v3T.MeshStandardMaterial({ color, roughness: .55, metalness: 0, ...o });
+  function v3Static() {                                     // 움직이지 않는 것: 브레드보드와 왼쪽 마이크로컨트롤러 보드 (한 번만 만듦)
+    const T = v3T, g = v3.group;
     const add = (geo, m, at, shadow = true) => { const o = new T.Mesh(geo, m); if (at) o.position.copy(at); o.castShadow = shadow; o.receiveShadow = true; g.add(o); return o; };
+    v3Breadboard(v3Mat, add);
+    v3.pins = v3Board(v3Mat, add);                           // 핀 이름 → 소켓 윗면 위치
+    v3.spots = []; for (let y = 0; y < NROWS; y++) { const r = rowRange(y); for (let x = r.x0; x <= r.x1; x++) if (groupOf(x, y)) v3.spots.push([x, y]); }
+  }
 
-    /* 브레드보드: 가운데 홈으로 나뉜 두 몸체 + 윗면 인쇄(구멍·글자·빨강/파랑 줄은 그림 한 장씩). 회로에 쓰인 구멍만 색 표시 */
+  /* ---------- 3D 안에서만 쓰는 부품 모델: 끌어 옮기거나 보관함에서 꺼내도 사진·분석·저장은 그대로 ----------
+     J 점퍼선 {a, b, color}  끝 = {h:[열,줄]} 브레드보드 구멍 | {pin:'5V'} 보드 소켓 | {loose:k} 핀을 아직 안 골라 보드 옆에 늘어뜨림
+     L LED {legs:[[열,줄],[열,줄]], hue}    R 저항 {legs} */
+  const V3_PAL = ['#f2c12e', '#1f9d55', '#f07a1a', '#ececec', '#7b4fd6', '#1e88e5', '#8d5a2b', '#9aa0a6'];
+  let v3M = null, v3MKey = '', v3Edited = false, v3Hold = null;   // v3Hold: 지금 끌고 있는 것
+  const v3WireColor = r => r === '5V' ? ROLE_COLOR['5V'] : r === 'GND' ? '#1d1d1f' : r === '3V3' ? ROLE_COLOR['3V3'] : roleColor(r);
+  const v3SrcKey = () => JSON.stringify([cells.length, wires.map(wv => [wv.kind, wv.plugs.map(t => t.x + ',' + t.y), wv.role || '']), manual,
+    resistor && resistor.legs.map(t => t && t.x + ',' + t.y), led && led.legs.map(t => t && t.x + ',' + t.y)]);
+  function v3MakeModel() {
+    const M = { J: [], L: [], R: [], ghost: null, nLoose: 0, pal: 0 }, H = t => ({ h: [t.x, t.y] });
     const byKey = new Map(cells.map(c => [c.x + ',' + c.y, c]));
-    v3Breadboard(mat, add);
-    const marks = cells.filter(c => c.net || c.gnd || c.sig || c.out);
-    if (marks.length) {
-      const holeM = new T.InstancedMesh(new T.BoxGeometry(.5, .05, .5), mat(0xffffff, { roughness: .6 }), marks.length);
-      const m4 = new T.Matrix4(), col = new T.Color();
-      marks.forEach((c, i) => { m4.setPosition(v3Pos(c.x, c.y, .03)); holeM.setMatrixAt(i, m4); holeM.setColorAt(i, col.set(c.net ? ROLE_COLOR['5V'] : c.gnd ? ROLE_COLOR.GND : c.sig ? roleColor(c.sig) : '#b266ff')); });
+    const netColor = cs => { const c = cs.find(c => c && (c.net || c.gnd)); return c ? (c.net ? ROLE_COLOR['5V'] : '#1d1d1f') : V3_PAL[M.pal++ % V3_PAL.length]; };
+    for (const wv of wires) if (wv.kind === 'internal' && wv.plugs.length > 1) {
+      const color = netColor(wv.plugs);
+      for (let i = 1; i < wv.plugs.length; i++) M.J.push({ a: H(wv.plugs[i - 1]), b: H(wv.plugs[i]), color });
+    }
+    for (const m of manual) {                                           // 직접 이은 점퍼선
+      const [a, b] = m.map(k => k.split(',').map(Number)); if (!a || !b || PHYS[a[1]] == null || PHYS[b[1]] == null) continue;
+      M.J.push({ a: { h: a }, b: { h: b }, color: netColor([byKey.get(m[0]), byKey.get(m[1])]) });
+    }
+    wires.filter(wv => wv.kind === 'external').sort((p, q) => PHYS[q.plug.y] - PHYS[p.plug.y] || p.plug.x - q.plug.x).forEach(wv => {   // 바깥 점퍼선: 고른 핀의 소켓에 꽂음
+      const pin = wv.role && v3.pins[wv.role] ? wv.role : null;
+      M.J.push({ a: H(wv.plug), b: pin ? { pin } : { loose: M.nLoose++ }, color: wv.role ? v3WireColor(wv.role) : netColor([wv.plug]) });
+    });
+    if (resistor && resistor.legs[0] && resistor.legs[1]) M.R.push({ legs: resistor.legs.map(t => [t.x, t.y]) });
+    if (led && led.legs[0] && led.legs[1]) M.L.push({ legs: led.legs.map(t => [t.x, t.y]), hue: '#' + v3LedColor(v3T).getHexString() });
+    else if (led && led.body) {                                         // 다리를 못 찾은 LED: 가까운 구멍 위에 흐리게
+      const near = cells.slice().sort((p, q) => Math.hypot(p.px - led.body[0], p.py - led.body[1]) - Math.hypot(q.px - led.body[0], q.py - led.body[1]))[0];
+      if (near) M.ghost = [near.x, near.y];
+    }
+    return M;
+  }
+
+  /* 회로 다시 따지기 (3D 모델로): 전원·신호 핀은 전류가 나오는 곳, GND는 들어가는 곳. 점퍼선·저항은 통로.
+     LED 하나는 '자기를 뺀 나머지'로 이었을 때 두 다리가 각각 나오는 곳과 GND에 닿으면 켜짐 (극성은 사진으로 알 수 없어 따지지 않음) */
+  const v3Net = ([x, y]) => isRail(y) ? 'r' + y : groupOf(x, y) + x;
+  const v3IsSrc = r => r !== 'GND' && !/^(NC|IOREF|RESET|AREF|SCL|SDA)$/.test(r);
+  function v3Solve(M) {
+    const endKey = e => e.h ? v3Net(e.h) : e.pin ? 'P' + e.pin : null, pins = new Set();
+    M.J.forEach(j => [j.a, j.b].forEach(e => { if (e.pin) pins.add(e.pin); }));
+    const join = (skip, parts) => {
+      const P = new Map(), find = k => { while (P.has(k)) k = P.get(k); return k; };
+      const link = (a, b) => { if (!a || !b) return; a = find(a); b = find(b); if (a !== b) P.set(a, b); };
+      M.J.forEach(j => link(endKey(j.a), endKey(j.b)));
+      if (parts) { M.R.forEach(r => link(v3Net(r.legs[0]), v3Net(r.legs[1]))); M.L.forEach((l, i) => { if (i !== skip) link(v3Net(l.legs[0]), v3Net(l.legs[1])); }); }
+      const src = new Set([...pins].filter(v3IsSrc).map(p => find('P' + p))), gnd = pins.has('GND') ? find('PGND') : null;
+      return { find, src, gnd };
+    };
+    const on = M.L.map((l, i) => {
+      const f = join(i, true), a = f.find(v3Net(l.legs[0])), b = f.find(v3Net(l.legs[1]));
+      return a !== b && f.gnd != null && ((f.src.has(a) && b === f.gnd) || (f.src.has(b) && a === f.gnd));
+    });
+    const w = join(-1, false), all = join(-1, true), color = new Map();   // 구멍 색: 점퍼선으로 바로 이어진 핀 색, 부품을 거쳐 이어지면 보라
+    const pinOf = new Map([...pins].map(p => [w.find('P' + p), p]));
+    for (const sp of v3.spots) {
+      const k = v3Net(sp), r = w.find(k), p = pinOf.get(r);
+      if (p) color.set(sp[0] + ',' + sp[1], p === 'GND' ? ROLE_COLOR.GND : p === '5V' ? ROLE_COLOR['5V'] : roleColor(p));
+      else if (all.src.has(all.find(k)) && !(all.gnd != null && all.find(k) === all.gnd)) color.set(sp[0] + ',' + sp[1], '#b266ff');
+    }
+    const short = w.gnd != null && w.src.has(w.gnd);
+    return { on, color, short };
+  }
+
+  /* ---------- 부품 그리기 (옮길 때마다 다시 그림) ---------- */
+  let v3HaloTex = null;
+  function v3Build() {
+    if (!v3) return;
+    const key = v3SrcKey(); if (!v3M || key !== v3MKey) { v3M = v3MakeModel(); v3MKey = key; v3Edited = false; }
+    v3Parts();
+  }
+  function v3Parts() {
+    const T = v3T, g = v3.parts, M = v3M; v3Clear(g);
+    const S = v3Solve(M); let tag = null;
+    const mat = v3Mat, add = (geo, m, at, shadow = true) => { const o = new T.Mesh(geo, m); if (at) o.position.copy(at); o.castShadow = shadow; o.receiveShadow = true; o.userData.pick = tag; g.add(o); return o; };
+    const held = (k, i) => v3Hold && v3Hold.k === k && v3Hold.i === i, LIFT = 1.6;
+
+    if (S.color.size) {                                                 // 회로에 쓰인 구멍 색 표시
+      const holeM = new T.InstancedMesh(new T.BoxGeometry(.5, .05, .5), mat(0xffffff, { roughness: .6 }), S.color.size), m4 = new T.Matrix4(), col = new T.Color();
+      let n = 0; S.color.forEach((hex, k) => { const [x, y] = k.split(',').map(Number); m4.setPosition(v3Pos(x, y, .03)); holeM.setMatrixAt(n, m4); holeM.setColorAt(n++, col.set(hex)); });
       g.add(holeM);
     }
 
-    const pinAt = v3Board(mat, add);                                    // 왼쪽 마이크로컨트롤러 보드. 핀 이름 → 소켓 윗면 위치
-
-    /* 점퍼선 (수-수 듀폰선): 검은 플라스틱 머리 + 구멍에 꽂힌 은색 핀 + 윤이 나는 둥근 피복선이 머리 위로 곧게 나와 부드럽게 휘어짐 */
-    const PALETTE = ['#f2c12e', '#1f9d55', '#f07a1a', '#ececec', '#7b4fd6', '#1e88e5', '#8d5a2b', '#9aa0a6'];
-    let pi = 0;
+    /* 점퍼선 (수-수 듀폰선): 검은 플라스틱 머리 + 꽂힌 은색 핀 + 윤이 나는 둥근 피복선이 머리 위로 곧게 나와 부드럽게 휘어짐 */
     const plastic = mat(0x18191a, { roughness: .45 }), pinM = mat(0xd6dadc, { metalness: .9, roughness: .22 });
     const cable = color => new T.MeshPhysicalMaterial({ color, roughness: .38, clearcoat: .6, clearcoatRoughness: .3 });
-    const plugHead = at => {                                          // 꽂힌 자리 at(보드 윗면) 기준. 돌려주는 값 = 피복선이 나오는 곳
+    const plugHead = at => {                                          // 꽂힌 자리 at 기준. 돌려주는 값 = 피복선이 나오는 곳
       add(new T.CylinderGeometry(.1, .1, 1.1, 10), pinM, at.clone().add(new T.Vector3(0, .15, 0)));
       add(new T.BoxGeometry(.64, 2.3, .64), plastic, at.clone().add(new T.Vector3(0, 1.85, 0)));
       add(new T.BoxGeometry(.5, .35, .5), plastic, at.clone().add(new T.Vector3(0, 3.15, 0)));   // 위쪽이 살짝 좁아지는 머리 끝
@@ -81,83 +152,153 @@ part(() => {
     };
     const tube = (A, B, color, lift) => {
       const d = A.distanceTo(B), h = Math.max(A.y, B.y) + (lift != null ? lift : 1.2 + d * .32);
-      const curve = new T.CubicBezierCurve3(A, A.clone().setY(h), B.clone().setY(h), B);
-      add(new T.TubeGeometry(curve, 96, .17, 14, false), cable(color));
+      add(new T.TubeGeometry(new T.CubicBezierCurve3(A, A.clone().setY(h), B.clone().setY(h), B), 96, .17, 14, false), cable(color));
     };
-    const jumper = (a, b, color) => tube(plugHead(a), plugHead(b), color);
-    const netColor = cs => { const c = cs.find(c => c && (c.net || c.gnd)); return c ? (c.net ? ROLE_COLOR['5V'] : '#2b2b2b') : PALETTE[pi++ % PALETTE.length]; };
-    let nIn = 0;
-    for (const wv of wires) if (wv.kind === 'internal' && wv.plugs.length > 1) {
-      const color = netColor(wv.plugs);
-      for (let i = 1; i < wv.plugs.length; i++) jumper(v3Pos(wv.plugs[i - 1].x, wv.plugs[i - 1].y), v3Pos(wv.plugs[i].x, wv.plugs[i].y), color);
-      nIn++;
-    }
-    for (const m of manual) {                                           // 직접 이은 점퍼선
-      const [a, b] = m.map(k => k.split(',').map(Number)); if (!a || !b || PHYS[a[1]] == null || PHYS[b[1]] == null) continue;
-      jumper(v3Pos(a[0], a[1]), v3Pos(b[0], b[1]), netColor([byKey.get(m[0]), byKey.get(m[1])]));
-    }
-    const ext = wires.filter(wv => wv.kind === 'external').sort((p, q) => PHYS[q.plug.y] - PHYS[p.plug.y] || p.plug.x - q.plug.x);
-    let loose = 0; const nLoose = ext.filter(wv => !(wv.role && pinAt[wv.role])).length;
-    const wireColor = r => r === '5V' ? ROLE_COLOR['5V'] : r === 'GND' ? '#1d1d1f' : r === '3V3' ? ROLE_COLOR['3V3'] : roleColor(r);
-    ext.forEach(wv => {                                                 // 바깥 점퍼선: 고른 핀의 소켓에 꽂음. 아직 핀을 안 골랐으면 보드 옆에 늘어뜨림
-      const a = v3Pos(wv.plug.x, wv.plug.y), pin = wv.role && pinAt[wv.role];
-      const end = pin ? pin.clone().setY(pin.y - .9) : new T.Vector3(-36, 1.6, ((loose++) - (nLoose - 1) / 2) * 4.5);   // 소켓에는 핀이 깊이 들어감
-      const color = wv.role ? wireColor(wv.role) : netColor([wv.plug]);
-      const A = plugHead(a), B = plugHead(end);
-      tube(A, B, color, 2.2 + A.distanceTo(B) * .14);
-      v3Label(pin ? wv.role : '핀?', end.clone().add(new T.Vector3(0, 5.6, 0)), pin ? color : '#9aa19d');
+    M.J.forEach((j, i) => {
+      const H = held('J', i), up = e => (H && (v3Hold.end == null || v3Hold.end === e)) ? LIFT : 0;
+      tag = { k: 'J', i, end: 'a' }; const A = plugHead(v3EndPos(j.a, M).add(new T.Vector3(0, up('a'), 0)));
+      tag = { k: 'J', i, end: 'b' }; const B = plugHead(v3EndPos(j.b, M).add(new T.Vector3(0, up('b'), 0)));
+      tag = { k: 'J', i, end: null };
+      const off = !j.a.h || !j.b.h;                                   // 보드 소켓·바깥으로 가는 선은 더 높이 휨
+      tube(A, B, j.color, off ? 2.2 + A.distanceTo(B) * .14 : null);
+      tag = null;
+      for (const e of [j.a, j.b]) if (!e.h) v3Label(e.pin || '핀?', v3EndPos(e, M).add(new T.Vector3(0, 5.6, 0)), e.pin ? v3WireColor(e.pin) : '#9aa19d');
     });
 
     /* 저항 */
-    const legs = resistor && resistor.legs;
-    if (legs && legs[0] && legs[1]) {
-      const a = v3Pos(legs[0].x, legs[0].y), b = v3Pos(legs[1].x, legs[1].y), H = 1.3;
+    M.R.forEach((r, i) => {
+      tag = { k: 'R', i }; const up = held('R', i) ? LIFT : 0;
+      const a = v3Pos(r.legs[0][0], r.legs[0][1], up), b = v3Pos(r.legs[1][0], r.legs[1][1], up), H = 1.3 + up;
       const wire = new T.CurvePath(); [[a, a.clone().setY(H)], [a.clone().setY(H), b.clone().setY(H)], [b.clone().setY(H), b]].forEach(([p, q]) => wire.add(new T.LineCurve3(p, q)));
       add(new T.TubeGeometry(wire, 64, .07, 6, false), mat(0xb9bdbf, { metalness: .7, roughness: .35 }));
       const mid = a.clone().add(b).multiplyScalar(.5).setY(H), len = Math.max(1.2, Math.min(3.2, a.distanceTo(b) - 1));
       const body = new T.Group(); body.position.copy(mid);
-      body.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), b.clone().sub(a).setY(0).normalize());
-      const part = (geo, m, y = 0) => { const o = new T.Mesh(geo, m); o.position.y = y; o.castShadow = true; body.add(o); };
+      const dir = b.clone().sub(a).setY(0); body.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir.lengthSq() > 1e-6 ? dir.normalize() : new T.Vector3(1, 0, 0));
+      const part = (geo, m, y = 0) => { const o = new T.Mesh(geo, m); o.position.y = y; o.castShadow = true; o.userData.pick = tag; body.add(o); };
       part(new T.CylinderGeometry(.45, .45, len, 20), mat(0xe6cfa2, { roughness: .6 }));
-      ['#8b4a1c', '#1c1c1c', '#d23a2a', '#c9a227'].forEach((c, i) => part(new T.CylinderGeometry(.47, .47, .22, 20), mat(c), (i < 3 ? -.32 + i * .28 : .38) * len));
-      g.add(body);
-    }
+      ['#8b4a1c', '#1c1c1c', '#d23a2a', '#c9a227'].forEach((c, k) => part(new T.CylinderGeometry(.47, .47, .22, 20), mat(c), (k < 3 ? -.32 + k * .28 : .38) * len));
+      g.add(body); tag = null;
+    });
 
-    /* LED (5mm): 두 다리(긴 다리는 한 번 꺾임) → 테두리 → 투명한 몸통과 둥근 머리, 안에 금속 받침 두 개. 회로가 GND까지 이어지면 빛나며 주변을 물들임 */
-    if (led && led.legs[0] && led.legs[1]) {
-      const a = v3Pos(led.legs[0].x, led.legs[0].y), b = v3Pos(led.legs[1].x, led.legs[1].y), mid = a.clone().add(b).multiplyScalar(.5);
-      const on = !!(led.closed || (resistor && resistor.closed && led.to)), hue = v3LedColor(T);
+    /* LED (5mm): 두 다리(긴 다리는 한 번 꺾임) → 테두리 → 투명한 몸통과 둥근 머리, 안에 금속 받침 두 개. 회로가 이어지면 빛나며 주변을 물들임 */
+    M.L.forEach((l, i) => {
+      tag = { k: 'L', i }; const up = held('L', i) ? LIFT : 0, on = S.on[i], hue = new T.Color(l.hue);
+      const a = v3Pos(l.legs[0][0], l.legs[0][1], up), b = v3Pos(l.legs[1][0], l.legs[1][1], up), mid = a.clone().add(b).multiplyScalar(.5);
       const dir = b.clone().sub(a).setY(0); if (dir.lengthSq() < 1e-6) dir.set(1, 0, 0); dir.normalize();
-      const BASE = 2.3, legM = mat(0xc9cdd0, { metalness: .85, roughness: .25 });
-      [a, b].forEach((p, i) => {
-        const top = mid.clone().addScaledVector(dir, (i ? .5 : -.5)).setY(BASE), pts = [p, p.clone().setY(.7)];
-        if (i === 0) pts.push(p.clone().lerp(top, .35).setY(1.25), p.clone().lerp(top, .45).setY(1.45));   // 긴 다리(+)의 꺾인 곳
+      const BASE = 2.3 + up, legM = mat(0xc9cdd0, { metalness: .85, roughness: .25 });
+      [a, b].forEach((p, k) => {
+        const top = mid.clone().addScaledVector(dir, (k ? .5 : -.5)).setY(BASE), pts = [p, p.clone().setY(p.y + .7)];
+        if (k === 0) pts.push(p.clone().lerp(top, .35).setY(p.y + 1.25), p.clone().lerp(top, .45).setY(p.y + 1.45));   // 긴 다리(+)의 꺾인 곳
         pts.push(top.clone().setY(BASE - .45), top);
         add(new T.TubeGeometry(new T.CatmullRomCurve3(pts, false, 'centripetal'), 40, .055, 8, false), legM);
       });
       const lens = new T.MeshPhysicalMaterial({ color: hue, transparent: true, opacity: on ? .92 : .72, roughness: .08, clearcoat: 1, clearcoatRoughness: .05, emissive: hue.clone(), emissiveIntensity: on ? 1.8 : .05 });
-      const rim = add(new T.CylinderGeometry(1.12, 1.12, .32, 40), lens, mid.clone().setY(BASE + .16));
+      add(new T.CylinderGeometry(1.12, 1.12, .32, 40), lens, mid.clone().setY(BASE + .16));
       add(new T.CylinderGeometry(.98, .98, 2.2, 40, 1, true), lens, mid.clone().setY(BASE + .32 + 1.1));
       add(new T.SphereGeometry(.98, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), lens, mid.clone().setY(BASE + .32 + 2.2));
       const inner = mat(0x9da3a6, { metalness: .8, roughness: .3 });                    // 안쪽 금속 받침 (큰 것·작은 것)
       add(new T.BoxGeometry(.5, .9, .14), inner, mid.clone().addScaledVector(dir, -.22).setY(BASE + .8)).lookAt(mid.clone().addScaledVector(dir, 5).setY(BASE + .8));
       add(new T.BoxGeometry(.22, .7, .12), inner, mid.clone().addScaledVector(dir, .3).setY(BASE + .7));
-      rim.castShadow = true;
+      tag = null;
       if (on) {
         const glow = new T.PointLight(hue, 55, 22, 2); glow.position.copy(mid).setY(BASE + 3.4); g.add(glow);
-        const halo = new T.Sprite(new T.SpriteMaterial({ map: v3Halo(), color: hue, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .85 }));
+        if (!v3HaloTex) { v3HaloTex = v3Halo(); v3HaloTex.keep = true; }
+        const halo = new T.Sprite(new T.SpriteMaterial({ map: v3HaloTex, color: hue, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .85 }));
         halo.position.copy(mid).setY(BASE + 2.4); halo.scale.set(7, 7, 1); g.add(halo);
       }
-    } else if (led && led.body) {
-      const near = cells.slice().sort((p, q) => Math.hypot(p.px - led.body[0], p.py - led.body[1]) - Math.hypot(q.px - led.body[0], q.py - led.body[1]))[0];
-      if (near) add(new T.SphereGeometry(.9, 20, 12), mat(0xff3b30, { transparent: true, opacity: .55 }), v3Pos(near.x, near.y, 1.4));   // 다리를 못 찾은 LED: 흐리게
-    }
+    });
+    if (M.ghost) add(new T.SphereGeometry(.9, 20, 12), mat(0xff3b30, { transparent: true, opacity: .55 }), v3Pos(M.ghost[0], M.ghost[1], 1.4));
 
-    const bits = [`구멍 ${cells.length}`, `점퍼선 ${nIn + ext.length + manual.length}`];
-    if (resistor) bits.push('저항'); if (led) bits.push(led.closed ? 'LED 켜짐' : 'LED');
-    v3Note.textContent = cells.length ? bits.join(' · ') : '사진을 인식하면 점퍼선과 부품이 나타나요';
+    const lit = S.on.filter(Boolean).length, bits = [];
+    if (M.J.length) bits.push(`점퍼선 ${M.J.length}`); if (M.R.length) bits.push(`저항 ${M.R.length}`);
+    if (M.L.length) bits.push(M.L.length === 1 ? (lit ? 'LED 켜짐' : 'LED 꺼짐') : `LED ${M.L.length}개 중 ${lit}개 켜짐`);
+    if (S.short) bits.push('⚠ 전원과 GND가 바로 이어졌어요');
+    v3Note.textContent = bits.length ? bits.join(' · ') : cells.length ? '오른쪽 보관함에서 부품을 끌어다 꽂아 보세요' : '사진을 인식하면 점퍼선과 부품이 나타나요';
+    v3Reset.hidden = !v3Edited;
     v3Draw();
   }
+  function v3EndPos(e, M) {                                 // 점퍼선 끝이 꽂힌 자리 (브레드보드 윗면 / 소켓 안쪽 / 보드 옆)
+    if (e.h) return v3Pos(e.h[0], e.h[1]);
+    if (e.pin) { const p = v3.pins[e.pin]; return p.clone().setY(p.y - .9); }
+    return new v3T.Vector3(-36, 1.6, (e.loose - (M.nLoose - 1) / 2) * 4.5);
+  }
+
+  /* ---------- 끌어 옮기기: 부품을 잡으면 살짝 들리고, 가장 가까운 구멍(점퍼선 끝은 보드 소켓도)에 딱 맞춰 꽂힘. 보관함으로 끌어다 놓으면 뺌 ---------- */
+  let v3Ray = null;
+  function v3Cast(e, y = 0) {                               // 화면의 점 → 높이 y 평면 위의 점
+    const T = v3T, r = v3Stage.getBoundingClientRect(); if (!v3Ray) v3Ray = new T.Raycaster();
+    v3Ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), v3.camera);
+    return v3Ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -y), new T.Vector3());
+  }
+  function v3PickAt(e) {
+    if (!v3 || !v3M) return null; v3Cast(e);
+    const hit = v3Ray.intersectObjects(v3.parts.children, true).find(h => h.object.userData.pick);
+    return hit ? hit.object.userData.pick : null;
+  }
+  function v3HoleAt(e, maxD = 1.6) {
+    const p = v3Cast(e); if (!p) return null; let best = null, bd = maxD * maxD;
+    for (const sp of v3.spots) { const d = (sp[0] - 31 - p.x) ** 2 + (9.4 - PHYS[sp[1]] - p.z) ** 2; if (d < bd) { bd = d; best = sp; } }
+    return best && best.slice();
+  }
+  function v3PinAt(e) {
+    const names = Object.keys(v3.pins); if (!names.length) return null;
+    const p = v3Cast(e, v3.pins[names[0]].y); if (!p) return null; let best = null, bd = 1.3 * 1.3;
+    for (const n of names) { const q = v3.pins[n], d = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (d < bd && !/^(NC)$/.test(n)) { bd = d; best = n; } }
+    return best;
+  }
+  const v3Ok = ([x, y]) => y >= 0 && y < NROWS && !!groupOf(x, y);
+  const v3InBin = e => { const r = v3Bin.getBoundingClientRect(); return v3Stage.classList.contains('in') && e.clientX >= r.left - 8 && e.clientX <= r.right + 8 && e.clientY >= r.top - 8 && e.clientY <= r.bottom + 8; };
+  function v3NewPart(kind, hue, at) {                       // 보관함에서 꺼낸 부품: 잡은 구멍에 첫 다리, 옆 구멍에 둘째 다리
+    const M = v3M, span = kind === 'L' ? 1 : 4, pick = [[at[0] + span, at[1]], [at[0] - span, at[1]]].find(v3Ok); if (!pick) return null;
+    if (kind === 'J') M.J.push({ a: { h: at }, b: { h: pick }, color: V3_PAL[M.pal++ % V3_PAL.length] });
+    else if (kind === 'R') M.R.push({ legs: [at, pick] });
+    else M.L.push({ legs: [at, pick], hue });
+    return { k: kind, i: M[kind].length - 1, end: null };
+  }
+  function v3Grab(pick, e) {
+    const M = v3M, it = M[pick.k][pick.i], hole = v3HoleAt(e, 1e9);
+    v3Hold = { ...pick, grab: hole, orig: JSON.parse(JSON.stringify(it)), trash: false };
+    v3Parts();
+  }
+  function v3Move(e) {
+    const h = v3Hold, M = v3M;
+    if (h.i < 0) {                                          // 보관함에서 꺼내는 중: 브레드보드 위에 오면 그 자리에 생김
+      if (v3InBin(e)) return; const at = v3HoleAt(e, 2.5); if (!at) return;
+      const p = v3NewPart(h.k, h.hue, at); if (!p) return;
+      Object.assign(h, p, { grab: at, orig: JSON.parse(JSON.stringify(M[p.k][p.i])), fresh: true }); v3Edited = true; v3Parts(); return;
+    }
+    const trash = v3InBin(e); if (trash !== h.trash) { h.trash = trash; v3Bin.classList.toggle('drop', trash); }
+    const it = M[h.k][h.i]; let changed = false;
+    if (h.k === 'J' && h.end) {                             // 점퍼선 한쪽 끝: 구멍이나 보드 소켓으로
+      const pin = v3PinAt(e), hole = pin ? null : v3HoleAt(e, 2);
+      const to = pin ? { pin } : hole ? { h: hole } : null;
+      if (to && JSON.stringify(to) !== JSON.stringify(it[h.end])) { it[h.end] = to; changed = true; }
+    } else {                                                // 부품 전체를 잡은 칸만큼 옮김 (모든 다리가 구멍에 들어갈 때만)
+      const at = v3HoleAt(e, 1e9); if (!at || !h.grab) return;
+      const dx = at[0] - h.grab[0], dy = at[1] - h.grab[1], mv = q => [q[0] + dx, q[1] + dy];
+      if (h.k === 'J') {
+        const ends = ['a', 'b'].filter(k => h.orig[k].h), to = ends.map(k => mv(h.orig[k].h));
+        if (to.every(v3Ok) && ends.some((k, n) => String(to[n]) !== String(it[k].h))) { ends.forEach((k, n) => { it[k] = { h: to[n] }; }); changed = true; }
+      } else {
+        const to = h.orig.legs.map(mv);
+        if (to.every(v3Ok) && String(to) !== String(it.legs)) { it.legs = to; changed = true; }
+      }
+    }
+    if (changed) { v3Edited = true; v3Parts(); }
+  }
+  function v3Drop(e) {
+    const h = v3Hold; v3Hold = null; v3Bin.classList.remove('drop');
+    if (h && h.i >= 0 && v3InBin(e)) { v3M[h.k].splice(h.i, 1); v3Edited = true; }
+    v3Parts();
+  }
+  const v3Bin = $('v3dBin'), v3Reset = $('v3dReset');
+  v3Reset.addEventListener('click', () => { v3M = v3MakeModel(); v3Edited = false; v3Parts(); });
+  v3Bin.addEventListener('pointerdown', e => {              // 보관함의 부품을 잡음 → 무대에서 이어서 끌기
+    const b = e.target.closest('.v3d-item'); if (!b || !v3 || !v3M || e.button !== 0) return;
+    e.preventDefault(); v3Tw = null; v3Touch = performance.now();
+    v3Hold = { k: b.dataset.part, hue: b.dataset.hue, i: -1, end: null, trash: false };
+    v3Stage.setPointerCapture(e.pointerId); v3Stage.classList.add('drag'); v3Bin.classList.add('busy');
+  });
   /* 브레드보드 830핀: 가운데 홈(실제로 파인 골)으로 나뉜 두 몸체, 둥근 모서리, 끝의 끼움 돌기.
      윗면 인쇄 = 액자 같은 테두리가 있는 네모 구멍, 전원줄의 빨강/파랑 줄과 + − 표시, a–j 줄 글자, 5칸마다 열 번호, 전원줄과 단자 사이 이음매 */
   function v3Breadboard(mat, add) {
@@ -302,7 +443,7 @@ part(() => {
     c.fillStyle = '#fff'; c.font = '600 34px system-ui, sans-serif'; c.textBaseline = 'middle'; c.fillText(text, 56, 42);
     const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace;
     const s = new T.Sprite(new T.SpriteMaterial({ map: tex, depthTest: false })); s.position.copy(at); s.scale.set(4.4, 1.85, 1); s.renderOrder = 2;
-    v3.group.add(s);
+    v3.parts.add(s);
   }
 
   /* ---------- 보기: 끌어서 돌리기 · 옮기기 · 휠 확대 (부드럽게 따라감) ---------- */
@@ -330,12 +471,19 @@ part(() => {
   function v3Controls() {
     let drag = null;
     v3Stage.addEventListener('pointerdown', e => {
-      if (e.button !== 0 && e.button !== 2) return;
+      if ((e.button !== 0 && e.button !== 2) || e.target.closest('.v3d-bin') || v3Hold) return;
       v3Tw = null; v3Touch = performance.now();
+      const pick = e.button === 0 && !e.shiftKey && v3PickAt(e);
+      if (pick) { v3Grab(pick, e); v3Stage.setPointerCapture(e.pointerId); v3Stage.classList.add('drag'); return; }   // 부품을 잡음
       drag = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey }; v3Stage.setPointerCapture(e.pointerId); v3Stage.classList.add('drag');
     });
+    let hoverRaf = 0;
     v3Stage.addEventListener('pointermove', e => {
-      if (!drag) return;
+      if (v3Hold) { v3Move(e); return; }
+      if (!drag) {                                         // 부품 위에 오면 잡을 수 있다는 손 모양
+        if (!hoverRaf && e.pointerType === 'mouse' && !e.target.closest('.v3d-bin')) { const ev = { clientX: e.clientX, clientY: e.clientY }; hoverRaf = requestAnimationFrame(() => { hoverRaf = 0; v3Stage.classList.toggle('over', !!v3PickAt(ev)); }); }
+        return;
+      }
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
       if (drag.pan) v3Pan(dx, dy);
       else {
@@ -343,7 +491,7 @@ part(() => {
       }
       v3Draw();
     });
-    const end = () => { drag = null; v3Stage.classList.remove('drag'); };
+    const end = e => { if (v3Hold) v3Drop(e); drag = null; v3Stage.classList.remove('drag'); v3Bin.classList.remove('busy'); };
     v3Stage.addEventListener('pointerup', end); v3Stage.addEventListener('pointercancel', end);
     v3Stage.addEventListener('contextmenu', e => e.preventDefault());
     /* 트랙패드: 두 손가락으로 끌면 화면 이동, 두 손가락을 벌리면 확대 · 모으면 축소.
