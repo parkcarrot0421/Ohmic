@@ -85,6 +85,7 @@ window.ohmicOrder = {
     'pages/project/work/wire-edit/wire-edit',
     'pages/login/login',
     'layout/mobile',
+    'pages/project/view3d/view3d',
   ],
   /* 화면: 순서는 상관없음. 어디에 들어갈지는 body.html.js 부터 @@include 를 따라감 */
   html: [
@@ -132,6 +133,7 @@ window.ohmicOrder = {
     'pages/project/work/camera/connect',
     'shared/dialog/dialog',
     'shared/effects',
+    'pages/project/view3d/view3d',
   ],
   /* 동작: 앞에서 만든 것을 뒤에서 쓰므로 순서를 바꾸지 않음. code 는 조각들을 한 묶음으로 여닫는 줄 */
   js: [
@@ -257,6 +259,7 @@ window.ohmicOrder = {
     'pages/project/work/result/result',
     'pages/project/work/more-menu/menu',
     'pages/project/work/view-settings/dialog',
+    'pages/project/view3d/view3d',
     { code: "  /* ---------- 캔버스 모드: 사진과 회로 정보를 캔버스 위 오브젝트로 (끌어서 이동 · 확대 · 선택) ---------- */\n  (() => {\n" },
     'pages/project/work/canvas/state',
     'pages/project/work/canvas/close-buttons',

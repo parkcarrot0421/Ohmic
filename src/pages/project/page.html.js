@@ -6,6 +6,7 @@ part(`
 @@include pages/project/tabs.html
 @@include pages/project/work/page.html
 @@include pages/project/code/page.html
+@@include pages/project/view3d/view3d.html
 @@include pages/project/history/history.html
 @@include pages/project/info/info.html
         </div>

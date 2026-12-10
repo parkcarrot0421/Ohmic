@@ -7,9 +7,10 @@ part(() => {
       try { if (currentId) sessionStorage.setItem(TAB_KEY, currentId + '|' + name); } catch {}
       if (name !== 'work') canvasOff();
       tabs.forEach(t => { const on = t.dataset.tab === name; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
-      ['work', 'code', 'history', 'info'].forEach(k => { $('panel-' + k).hidden = k !== name; });
+      ['work', 'code', '3d', 'history', 'info'].forEach(k => { $('panel-' + k).hidden = k !== name; });
       if (name === 'code') { codeRender(); codeCopyFx(0, true); assistShow(); }   // 탭이 보일 때 복사 버튼 너비를 다시 잼
       if (name === 'history') renderHistory();
+      if (name === '3d') v3Show();
     }
     let resumeCanvas = null;                               // 캔버스를 보다가 다른 탭에 다녀오면 다시 캔버스로 (같은 프로젝트일 때)
     const goTab = name => {

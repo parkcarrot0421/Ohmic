@@ -42,6 +42,7 @@ part(() => {
     }
     $('ciLog').textContent = detailText;
     if (has) onCircuitSum(circuitSum());
+    v3Changed();                                          // 3D 탭이 보이는 중이면 같이 다시 그림
   }
   function circuitSum() { return { h: cells.length, w: wires.length + manual.length, v5: cells.filter(c => c.net).length, g: cells.filter(c => c.gnd).length, r: resistor ? 1 : 0, l: led ? 1 : 0 }; }
 
