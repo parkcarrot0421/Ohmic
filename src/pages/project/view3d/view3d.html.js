@@ -3,6 +3,7 @@ part(`
         <div class="v3d-note"><span class="v3d-tag">3D 테스트</span><span id="v3dNote"></span></div>
         <div class="v3d-msg" id="v3dMsg" hidden></div>
         <aside class="v3d-bin" id="v3dBin" aria-label="부품 보관함">
+          <div class="v3d-grip" id="v3dGrip" role="button" tabindex="0" aria-label="보관함 넣기·꺼내기" aria-controls="v3dBin"><i></i></div>
           <div class="v3d-bin-head"><b>부품</b><button class="v3d-reset" id="v3dReset" type="button" hidden title="3D에서 옮긴 것을 사진에서 인식한 처음 모습으로">처음대로</button></div>
           <div class="v3d-bin-list">
             <button class="v3d-item" type="button" data-part="J" title="끌어다 브레드보드에 꽂기"><svg viewBox="0 0 40 28" aria-hidden="true"><path class="w" d="M9 21C9 6 31 6 31 21"/><rect x="6" y="19" width="6" height="7" rx="1"/><rect x="28" y="19" width="6" height="7" rx="1"/></svg><span>점퍼선</span></button>
