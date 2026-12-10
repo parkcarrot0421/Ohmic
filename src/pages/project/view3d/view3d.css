@@ -13,15 +13,18 @@
   .v3d-stage.over { cursor: pointer; }
   .v3d-stage.drag, .v3d-stage.drag .v3d-bin { cursor: grabbing; }
 
-  /* 부품 보관함: 3D로 바뀌면 오른쪽에서 왼쪽으로 스르륵 열림. 부품을 끌어다 꽂고, 다시 여기로 끌면 뺌 */
-  .v3d-bin { position: absolute; right: 16px; top: 16px; z-index: 2; width: 148px; max-height: calc(100% - 104px); display: flex; flex-direction: column; padding: 10px 8px 8px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); box-shadow: 0 14px 34px rgba(26,36,30,.16); cursor: default;
-    transform: translateX(calc(100% + 28px)); opacity: 0; transition: transform .45s cubic-bezier(.4,0,.2,1), opacity .3s ease, border-color .2s ease, background-color .2s ease; }
-  .v3d-stage.in .v3d-bin { transform: none; opacity: 1; transition: transform .7s cubic-bezier(.16,1,.3,1) .55s, opacity .45s ease .55s, border-color .2s ease, background-color .2s ease; }
-  .v3d-bin-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 6px 6px; font-size: 13px; color: var(--ink); }
+  /* 부품 보관함: 왼쪽 탭 줄처럼 오른쪽 끝에 화면 높이만큼 붙은 판. 평소엔 오른쪽 밖에 들어가 있다가 3D로 바뀌면 스르륵 열림 */
+  .v3d-bin { position: absolute; top: 0; right: 0; bottom: 0; z-index: 2; width: 188px; display: flex; flex-direction: column; padding: 22px 12px 16px; border-left: 1px solid var(--line); background: var(--sidebar, var(--bg)); box-shadow: -10px 0 30px rgba(26,36,30,.06); cursor: default;
+    transform: translateX(105%); visibility: hidden; transition: transform .5s cubic-bezier(.4,0,.2,1), visibility 0s linear .5s, background-color .2s ease; }
+  .v3d-stage.in .v3d-bin { transform: none; visibility: visible; transition: transform .85s cubic-bezier(.16,1,.3,1) .3s, visibility 0s linear .3s, background-color .2s ease; }
+  .v3d-stage.in .v3d-bin > * { animation: v3dBinIn .6s cubic-bezier(.16,1,.3,1) backwards; }
+  .v3d-stage.in .v3d-bin > :nth-child(1) { animation-delay: .5s; } .v3d-stage.in .v3d-bin > :nth-child(2) { animation-delay: .58s; } .v3d-stage.in .v3d-bin > :nth-child(3) { animation-delay: .66s; }
+  @keyframes v3dBinIn { from { opacity: 0; transform: translateX(14px); } }
+  .v3d-bin-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 28px; padding: 0 6px 14px; font-size: 14px; color: var(--ink); }
   .v3d-reset { padding: 3px 8px; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
   .v3d-reset[hidden] { display: none; }
-  .v3d-bin-list { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
-  .v3d-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px; border: 0; border-radius: 12px; background: none; color: var(--ink); font: inherit; font-size: 13px; text-align: left; cursor: grab; touch-action: none; transition: background-color .15s ease; }
+  .v3d-bin-list { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+  .v3d-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 6px 8px; border: 0; border-radius: 11px; background: none; color: var(--ink); font: inherit; font-size: 13px; text-align: left; cursor: grab; touch-action: none; transition: background-color .15s ease; }
   .v3d-item:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
   .v3d-item:active { cursor: grabbing; }
   .v3d-item svg { flex: none; width: 40px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -33,8 +36,8 @@
   .v3d-item svg .b1, .v3d-item svg .b2, .v3d-item svg .b3, .v3d-item svg .b4 { stroke-width: 2; stroke-linecap: butt; }
   .v3d-item svg .led { fill: color-mix(in srgb, var(--led) 78%, transparent); stroke: color-mix(in srgb, var(--led) 70%, #000); stroke-width: 1.2; }
   .v3d-item svg .rim { stroke: color-mix(in srgb, var(--led) 70%, #000); stroke-width: 2; }
-  .v3d-bin-tip { margin: 6px 6px 0; color: var(--muted); font-size: 11px; line-height: 1.4; }
+  .v3d-bin-tip { margin: 10px 6px 0; word-break: keep-all; color: var(--muted); font-size: 11px; line-height: 1.4; }
   .v3d-bin.busy .v3d-item { pointer-events: none; }
   .v3d-bin.drop { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
   .v3d-bin.drop .v3d-bin-tip { color: var(--accent); font-weight: 600; }
-  @media (prefers-reduced-motion: reduce) { .v3d-bin, .v3d-stage.in .v3d-bin { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .v3d-bin, .v3d-stage.in .v3d-bin { transition: none; } .v3d-stage.in .v3d-bin > * { animation: none; } }
