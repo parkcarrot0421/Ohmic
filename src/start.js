@@ -4,14 +4,14 @@
   const fail = text => { document.getElementById('boot')?.remove(); document.body.textContent = 'Ohmic을 열지 못했어요. ' + text; throw new Error(text); };
   const twice = list => list.find((n, i) => list.indexOf(n) !== i);
   window.part = body => parts.set(document.currentScript.dataset.part, body);   // 조각 파일마다 한 번씩 부름
-  const add = (tag, set) => new Promise((ok, no) => { const el = document.createElement(tag); Object.assign(el, set); el.onload = ok; el.onerror = no; document.head.append(el); });
-  const loadCss = n => add('link', { rel: 'stylesheet', href: `src/${n}.css` }).catch(() => fail(`src/${n}.css 파일을 찾지 못했어요.`));
-  const loadPart = file => {
-    const el = document.createElement('script'); el.async = false; el.dataset.part = file; el.src = 'src/' + file;
-    return new Promise((ok, no) => { el.onload = ok; el.onerror = no; document.head.append(el); })
-      .catch(() => fail(`src/${file} 파일을 찾지 못했어요.`))
-      .then(() => { el.remove(); if (!parts.has(file)) fail(`src/${file} 에 잘못 쓴 곳이 있어요.`); });
-  };
+  /* 파일을 한꺼번에 많이 읽으면 브라우저가 가끔 하나를 놓치므로, 실패하면 잠깐 쉬고 몇 번 더 읽어 봄 */
+  const add = (make, tries = 3) => new Promise((ok, no) => { const el = make(); el.onload = () => ok(el); el.onerror = () => { el.remove(); no(); }; document.head.append(el); })
+    .catch(() => tries > 1 ? new Promise(r => setTimeout(r, 300)).then(() => add(make, tries - 1)) : Promise.reject());
+  const loadCss = n => add(() => Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `src/${n}.css` }))
+    .catch(() => fail(`src/${n}.css 파일을 찾지 못했어요.`));
+  const loadPart = file => add(() => { const el = document.createElement('script'); el.async = false; el.dataset.part = file; el.src = 'src/' + file; return el; })
+    .catch(() => fail(`src/${file} 파일을 찾지 못했어요.`))
+    .then(el => { el.remove(); if (!parts.has(file)) fail(`src/${file} 에 잘못 쓴 곳이 있어요.`); });
   const jsFiles = js.filter(x => typeof x === 'string').map(n => n + '.js'), htmlFiles = html.map(n => n + '.html.js');
   const again = twice([...css.map(n => n + '.css'), ...htmlFiles, ...jsFiles]); if (again) fail(`src/order.js 에 ${again} 이 두 번 적혀 있어요.`);
   await Promise.all([...css.map(loadCss), ...[...htmlFiles, ...jsFiles].map(loadPart)]);
