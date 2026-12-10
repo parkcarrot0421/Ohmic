@@ -1,11 +1,4 @@
 part(() => {
-    clearSnap = async main => {                            // 예전 사진의 '모두 지우기': 화면은 그대로 두고 그 사진만 뒤에서 다시 계산해 그림·말풍선·회로 정보를 바꿈
-      const id = ([...items].find(([, it]) => it.main === main) || [])[0], pid = currentId;
-      const rec = id && await dbDo('readonly', st => st.get(id)).catch(() => null);
-      const n = rec && rec.snap ? (rec.roles || []).length + (rec.manual || []).length : 0;
-      if (!n || !(await ask({ title: '모두 지울까요?', desc: `고른 핀과 직접 이은 점퍼선 ${n}개를 지워요. 되돌릴 수 없어요.`, ok: '모두 지우기', danger: true }))) return;
-      await recalcSnap(id, pid, rec, { roles: [], manual: [] });
-    };
     reanalyzeSnap = async id => {                          // 예전 사진의 '다시 분석': 고른 핀과 점퍼선은 그대로 두고 인식만 다시
       const pid = currentId, rec = await dbDo('readonly', st => st.get(id)).catch(() => null);
       const it = items.get(id); if (!rec || !rec.snap || !it) return false;

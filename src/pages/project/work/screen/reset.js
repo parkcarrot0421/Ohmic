@@ -4,7 +4,7 @@ part(() => {
     wireEditEnd(); canvasOff(); onWorkReset();
     handleToken++; setBusy(''); workEmpty.classList.remove('restoring');   // 분석 중이던 사진은 버림
     imgData = null; holes = []; cells = []; pitch = 0; plug = null; resistor = null; led = null; wires = []; wireId = null; hover = -1; baseMsg = '';
-    moves = []; shownImg = null; wireId0 = null; manual = []; linking = false; editEl = null; linkFrom = null; roles.clear();
+    moves = []; shownImg = null; wireId0 = null; manual = []; linking = false; linkFrom = null; roles.clear();
     syncLinkUI(); cv.style.cursor = '';
     analysis = null; detailText = ''; circuitIssues = [];
     ctx.clearRect(0, 0, cv.width, cv.height);

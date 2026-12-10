@@ -1,6 +1,6 @@
 part(() => {
     function cleanup() {
-      stopScroll();
+      stopScroll(); setView(false, true);
       active = false; on = false; drag = null; sel = null; noClick = false; closeMenu(); setSel([]); hideOverlays(); clearTimeout(fitT); clearTimeout(pairFitT); clearTimeout(saveT);
       workArea.classList.remove('canvas', 'grabbing'); btn.setAttribute('aria-pressed', 'false'); btn.setAttribute('aria-label', '캔버스로 확장');
       tb.style.translate = ''; tb.style.scale = ''; tb.style.opacity = ''; workArea.classList.remove('nogrid'); tool = 'select'; syncTools(); tooltipOff();

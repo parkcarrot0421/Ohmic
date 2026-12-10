@@ -2,7 +2,6 @@ part(`
       <div class="work-main snap" id="snapMain" hidden>
         <div class="cvgrip" aria-hidden="true"></div>
         <div class="pair-link t" id="snapLinkT"><span></span></div>
-        <div class="linkslot edit-slot"><div><div class="linkbar"><span>수정</span><button type="button" data-edit="clear">모두 지우기</button><button type="button" class="lb-done" data-edit="done">끝내기</button></div></div></div>
         <div class="stage-wrap">
           <div class="stage on"><canvas id="snapCv"></canvas></div>
           <button class="card-more" type="button" aria-label="카드 메뉴" aria-haspopup="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></button>

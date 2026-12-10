@@ -7,7 +7,7 @@ part(() => {
   const V3_HOME = { tx: -9, ty: -1, tz: 0, th: .38, ph: .92, r: 105 };   // 처음 각도: 브레드보드와 왼쪽 보드가 함께 보이게
   let v3T = null, v3Load = null, v3 = null;               // v3 = { renderer, scene, camera, group }
   const v3View = { ...V3_HOME }, v3Goal = { ...V3_HOME };
-  let v3Raf = 0;
+  let v3Raf = 0, v3Tw = null, v3Seq = 0;               // v3Tw: 정해진 시간 동안 카메라를 옮기는 움직임 (캔버스 ↔ 3D 전환)
 
   function v3Say(text) { v3Msg.textContent = text; v3Msg.hidden = !text; }
   function v3Three() {
@@ -142,7 +142,7 @@ part(() => {
 
     const bits = [`구멍 ${cells.length}`, `점퍼선 ${nIn + ext.length + manual.length}`];
     if (resistor) bits.push('저항'); if (led) bits.push(led.closed ? 'LED 켜짐' : 'LED');
-    v3Note.textContent = cells.length ? '지금 사진의 인식 결과 · ' + bits.join(' · ') : '사진을 올려 인식하면 점퍼선과 부품이 여기에 나타나요';
+    v3Note.textContent = cells.length ? bits.join(' · ') : '사진을 인식하면 점퍼선과 부품이 나타나요';
     v3Draw();
   }
   /* 마이크로컨트롤러 보드: 흔한 68.6×53.3mm 보드의 배치(양쪽 핀 소켓, 한쪽 끝 USB·전원 잭, 긴 칩)를 따름. 상표 로고·제품명은 넣지 않음
@@ -250,21 +250,26 @@ part(() => {
     c.lookAt(v.tx, v.ty, v.tz);
   }
   function v3Draw() {
-    if (!v3 || v3Raf || $('panel-3d').hidden) return;
+    if (!v3 || v3Raf || v3Stage.hidden) return;
     v3Raf = requestAnimationFrame(function step() {
       v3Raf = 0; let moving = false;
-      for (const k in v3Goal) {
+      if (v3Tw) {
+        const k = clamp((performance.now() - v3Tw.t0) / v3Tw.ms, 0, 1), e = k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+        for (const key in v3Tw.to) v3View[key] = v3Goal[key] = v3Tw.from[key] + (v3Tw.to[key] - v3Tw.from[key]) * e;
+        if (k < 1) moving = true; else { const done = v3Tw.done; v3Tw = null; if (done) done(); }
+      } else for (const k in v3Goal) {
         const d = v3Goal[k] - v3View[k];
         if (Math.abs(d) > 1e-4 && !reduceMotion) { v3View[k] += d * .22; moving = true; } else v3View[k] = v3Goal[k];
       }
       v3Apply(); v3.renderer.render(v3.scene, v3.camera);
-      if (moving && !$('panel-3d').hidden) v3Raf = requestAnimationFrame(step);
+      if (moving && !v3Stage.hidden) v3Raf = requestAnimationFrame(step);
     });
   }
   function v3Controls() {
     let drag = null;
     v3Stage.addEventListener('pointerdown', e => {
       if (e.button !== 0 && e.button !== 2) return;
+      v3Tw = null;
       drag = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey }; v3Stage.setPointerCapture(e.pointerId); v3Stage.classList.add('drag');
     });
     v3Stage.addEventListener('pointermove', e => {
@@ -281,18 +286,49 @@ part(() => {
     const end = () => { drag = null; v3Stage.classList.remove('drag'); };
     v3Stage.addEventListener('pointerup', end); v3Stage.addEventListener('pointercancel', end);
     v3Stage.addEventListener('contextmenu', e => e.preventDefault());
-    v3Stage.addEventListener('wheel', e => { e.preventDefault(); v3Goal.r = clamp(v3Goal.r * Math.exp(e.deltaY * .0012), 22, 260); v3Draw(); }, { passive: false });
+    v3Stage.addEventListener('wheel', e => { e.preventDefault(); v3Tw = null; v3Goal.r = clamp(v3Goal.r * Math.exp(e.deltaY * .0012), 22, 260); v3Draw(); }, { passive: false });
     v3Stage.addEventListener('dblclick', v3Home);
+    ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'wheel', 'click', 'dblclick', 'contextmenu'].forEach(t => v3Stage.addEventListener(t, e => e.stopPropagation()));   // 뒤의 2D 캔버스가 같이 움직이지 않게
   }
-  function v3Home() { Object.assign(v3Goal, V3_HOME); v3Draw(); }
-  $('v3dReset').addEventListener('click', v3Home);
+  function v3Home() { v3Fly(V3_HOME, 700); }
 
-  /* 탭을 열 때, 그리고 3D 탭이 보이는 중에 인식 결과가 바뀔 때 다시 그림 */
-  function v3Show() {
-    if (v3T) { if (!v3) v3Setup(); v3Size(); v3Build(); return; }
-    v3Say('3D 도구를 불러오는 중이에요…');
-    v3Three().then(() => { v3Say(''); if (!$('panel-3d').hidden) v3Show(); })
-      .catch(() => v3Say('3D 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 탭을 다시 열어 주세요.'));
+  /* 캔버스 도구 막대의 '3D'로 열고 '캔버스'로 닫음.
+     열 때: 사진은 흐려지며 사라지고(CSS), 3D는 흐림이 걷히며 나타나면서 카메라가 사진처럼 위에서 내려다본 각도에서 비스듬한 각도로 기울어짐.
+     닫을 때: 거꾸로 위에서 내려다본 각도로 돌아가며 흐려지고, 사진이 다시 또렷해짐 */
+  function v3Fly(to, ms, done) {
+    if (reduceMotion || !v3) { Object.assign(v3View, to); Object.assign(v3Goal, to); v3Tw = null; v3Draw(); if (done) done(); return; }
+    v3Tw = { from: { ...v3View }, to, t0: performance.now(), ms, done }; v3Draw();
   }
-  function v3Changed() { if (v3 && !$('panel-3d').hidden) v3Build(); }
+  function v3Top() {                                        // 브레드보드를 위에서 똑바로 내려다본 각도. 캔버스의 사진과 같은 자리·크기로 겹치게 맞춤
+    const t = Math.tan(16 * Math.PI / 180), sr = v3Stage.getBoundingClientRect(), W = sr.width || 4, H = sr.height || 3, pr = cv.getBoundingClientRect();
+    if (pr.width > 40 && pr.height > 20) {
+      const per = 66 / (pr.width * .97);                   // 화면 1px 이 3D 에서 몇 칸인지 (보드 가로 66칸 = 사진 너비)
+      return { tx: -((pr.left + pr.width / 2) - (sr.left + W / 2)) * per, ty: 0, tz: -((pr.top + pr.height / 2) - (sr.top + H / 2)) * per, th: 0, ph: .015, r: per * H / (2 * t) };
+    }
+    return { tx: 0, ty: 0, tz: 0, th: 0, ph: .015, r: Math.max(37 / (t * W / H), 13.5 / t) };
+  }
+  async function v3Ready() {                                // Three.js 를 불러오고 장면을 만듦. 못 불러오면 false
+    if (!v3T) {
+      v3Stage.classList.add('in'); v3Say('3D 도구를 불러오는 중이에요…');
+      try { await v3Three(); } catch { v3Say('3D 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'); return false; }
+      v3Say(''); v3Stage.classList.remove('in');
+    }
+    if (!v3) v3Setup();
+    v3Size(); v3Build(); return true;
+  }
+  function v3Open() {
+    const id = ++v3Seq; v3Stage.hidden = false; v3Stage.classList.remove('in');
+    v3Ready().then(ok => {
+      if (id !== v3Seq || !ok) return;
+      const top = v3Top(); Object.assign(v3View, top); Object.assign(v3Goal, top); v3Tw = null; v3Draw();
+      requestAnimationFrame(() => { if (id !== v3Seq) return; v3Stage.classList.add('in'); v3Fly(V3_HOME, 1200); });
+    });
+  }
+  function v3Close(now) {
+    const id = ++v3Seq, hide = () => { if (id === v3Seq) { v3Stage.hidden = true; v3Say(''); } };
+    v3Stage.classList.remove('in');
+    if (now || reduceMotion || !v3 || v3Stage.hidden) { v3Tw = null; hide(); return; }
+    v3Fly(v3Top(), 650, hide); setTimeout(hide, 900);      // 다른 탭으로 가 화면이 멈춰도 닫히게
+  }
+  function v3Changed() { if (v3 && !v3Stage.hidden) v3Build(); }
 });

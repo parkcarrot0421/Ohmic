@@ -11,6 +11,7 @@ part(`
 @@include pages/project/work/screen/photo.html
 @@include pages/project/work/circuit-card/card.html
       </div>
+@@include pages/project/view3d/view3d.html
 @@include pages/project/work/canvas/toolbar.html
     </div>
   </div>

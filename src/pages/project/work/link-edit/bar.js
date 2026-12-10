@@ -4,7 +4,6 @@ part(() => {
     $('linkBtn').setAttribute('aria-pressed', String(linking));
     syncBar($('linkSlot'), $('linkBar'), linking);
     document.querySelector('.work-main:not(.snap)').classList.toggle('linking', linking);
-    document.querySelectorAll('.edit-slot').forEach(sl => { const m = sl.closest('.work-main'); syncBar(sl, sl.querySelector('.linkbar'), m === editEl); m.classList.toggle('editing', m === editEl); });
   }
   function syncBar(slot, bar2, on) {
     if (on && slot.classList.contains('open')) return;

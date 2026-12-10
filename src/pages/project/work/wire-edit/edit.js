@@ -20,7 +20,7 @@ part(() => {
     wireData = liveData;                                   // 예전 사진(스냅샷)도 같은 것을 씀
     async function start(c) {
       if (E && E.main === c.main) { end(); return; } if (busyOn) return; await end();
-      const my = ++starting, run = ++runs, BUSY = '점퍼선을 나누는 중…'; if (linking) { setLinking(false); applyRoles(); } setEditing(null); closePick();
+      const my = ++starting, run = ++runs, BUSY = '점퍼선을 나누는 중…'; if (linking) { setLinking(false); applyRoles(); } closePick();
       let J = null, old = [];
       setBusy(BUSY);
       try {

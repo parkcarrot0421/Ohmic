@@ -16,7 +16,7 @@ part(() => {
       if (canvasProject() !== pid) return;
       wireEditEnd(); onPhotoStart(opts);                                  // 핀·점퍼선을 비우기 전에 앞 사진 기록을 마무리
       cv.width = m.w; cv.height = m.h; ctx.putImageData(m.id, 0, 0); imgData = m.id; srcImg = src;
-      moves = []; shownImg = null; roles.clear(); manual = []; linking = false; editEl = null; linkFrom = null; syncLinkUI(); cv.style.cursor = '';
+      moves = []; shownImg = null; roles.clear(); manual = []; linking = false; linkFrom = null; syncLinkUI(); cv.style.cursor = '';
       if (opts.state) { (opts.state.roles || []).forEach(([k, v]) => roles.set(k, v)); manual = (opts.state.manual || []).map(m => m.slice()); moves = opts.state.moves || []; shownImg = shown; }
       const thumb = makeThumb();
       $('dropMsg').textContent = '';

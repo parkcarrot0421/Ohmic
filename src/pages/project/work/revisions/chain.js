@@ -22,7 +22,7 @@ part(() => {
           if (!it.thinking) { it.main.querySelector('.result').innerHTML = r.snap.res; wireSnapList(it.main.querySelector('.result'), r.snap.list); }   // 다시 분석 움직임이 도는 중이면 끝날 때 바뀜
           it.panel.lastElementChild.innerHTML = r.snap.panel; it.img = r.snap.img; });
       }
-      for (const [id, it] of items) if (!ids.has(id)) { if (editEl === it.main) editEl = null; it.main.remove(); it.panel.remove(); items.delete(id); }
+      for (const [id, it] of items) if (!ids.has(id)) { it.main.remove(); it.panel.remove(); items.delete(id); }
       const shown = chain.filter(r => r === cur || items.has(r.id));
       const noteGroups = shown.map((r, i) => ({ rid: r.id, main: r === cur ? liveMain : items.get(r.id).main, live: r === cur, tag: i ? '수정본 ' + i : '원본', notes: r.notes || [], issues: () => (r === cur ? circuitIssues : (r.snap && r.snap.list) || []) }));
       if (shown.length < 2 && noteUI) noteUI.draw(noteGroups, []);
