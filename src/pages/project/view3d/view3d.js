@@ -346,18 +346,18 @@ part(() => {
     const end = () => { drag = null; v3Stage.classList.remove('drag'); };
     v3Stage.addEventListener('pointerup', end); v3Stage.addEventListener('pointercancel', end);
     v3Stage.addEventListener('contextmenu', e => e.preventDefault());
-    /* 트랙패드: 두 손가락으로 끌면 화면 이동, 두 손가락을 모으면 확대 · 벌리면 축소 (사용자가 정한 방향).
+    /* 트랙패드: 두 손가락으로 끌면 화면 이동, 두 손가락을 벌리면 확대 · 모으면 축소.
        브라우저는 핀치를 Ctrl+휠로 보냄(크롬·파이어폭스), 사파리는 gesture 이벤트. 마우스 휠은 이동, Ctrl/⌘+휠은 확대·축소 */
     const zoomBy = f => { v3Goal.r = clamp(v3Goal.r * f, 18, 280); v3Draw(); };
     v3Stage.addEventListener('wheel', e => {
       e.preventDefault(); v3Tw = null; v3Touch = performance.now();
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? v3Stage.clientHeight : 1, dx = e.deltaX * unit, dy = e.deltaY * unit;
-      if (e.ctrlKey || e.metaKey) zoomBy(Math.exp(-dy * .01));   // 모으기(deltaY>0) → 가까이
+      if (e.ctrlKey || e.metaKey) zoomBy(Math.exp(dy * .01));    // 벌리기(deltaY<0) → 가까이, 모으기 → 멀리
       else { v3Pan(-dx, -dy); v3Draw(); }
     }, { passive: false });
     let g0 = 1;
     v3Stage.addEventListener('gesturestart', e => { e.preventDefault(); v3Tw = null; g0 = e.scale || 1; });
-    v3Stage.addEventListener('gesturechange', e => { e.preventDefault(); const sc = e.scale || 1; zoomBy(sc / g0); g0 = sc; });   // 벌리면(scale↑) 멀리, 모으면 가까이
+    v3Stage.addEventListener('gesturechange', e => { e.preventDefault(); const sc = e.scale || 1; zoomBy(g0 / sc); g0 = sc; });   // 벌리면(scale↑) 가까이, 모으면 멀리
     v3Stage.addEventListener('gestureend', e => e.preventDefault());
     v3Stage.addEventListener('dblclick', v3Home);
     ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'wheel', 'gesturestart', 'gesturechange', 'gestureend', 'click', 'dblclick', 'contextmenu'].forEach(t => v3Stage.addEventListener(t, e => e.stopPropagation()));   // 뒤의 2D 캔버스가 같이 움직이지 않게
