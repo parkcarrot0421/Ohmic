@@ -19,6 +19,7 @@ part(`
 @@include layout/account-menu.html
 
 @@include shared/dialog/dialog.html
+@@include layout/help/help.html
 
 @@include pages/project/work/view-settings/dialog.html
 @@include pages/project/work/wire-edit/panel.html

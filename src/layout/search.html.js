@@ -8,6 +8,8 @@ part(`
               <li><button class="command-row" type="button" data-command="upload"><span>브레드보드 사진 올리기</span></button></li>
               <li><button class="command-row" type="button" data-command="home"><span>프로젝트 홈으로 이동</span></button></li>
               <li><button class="command-row" type="button" data-command="settings"><span>설정 열기</span></button></li>
+              <li><button class="command-row" type="button" data-command="keys"><span>키보드 단축키 보기</span></button></li>
+              <li><button class="command-row" type="button" data-command="guide"><span>사용자 가이드 보기</span></button></li>
             </ul>
             <p class="command-empty" id="commandEmpty">일치하는 항목이 없어요.</p>
           </div>

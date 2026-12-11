@@ -11,7 +11,7 @@
     --danger: #c9241f;         /* 위험·오류 글자 */
   }
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
       --bg: #19211d;
       --panel: #101613;
       --ink: #e8efea;
@@ -23,6 +23,18 @@
       --danger: #ff6b66;       /* 어두운 바탕에서 대비 4.5:1 이상 */
     }
   }
+  :root[data-theme="dark"] {
+      --bg: #19211d;
+      --panel: #101613;
+      --ink: #e8efea;
+      --muted: #94a39a;
+      --line: #2c3832;
+      --sidebar: #151c18;
+      --accent-soft: #3a1d1c;
+      --board: #0b100d;
+      --danger: #ff6b66;       /* 어두운 바탕에서 대비 4.5:1 이상 */
+  }
+  :root[data-theme="dark"] { color-scheme: dark; } :root[data-theme="light"] { color-scheme: light; }   /* 설정에서 고른 테마 */
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--ink);

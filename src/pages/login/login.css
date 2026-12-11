@@ -26,5 +26,6 @@
   .lg-code output { font: 600 17px ui-monospace, Menlo, monospace; letter-spacing: .03em; user-select: all; -webkit-user-select: all; }
   .lg-code button { height: 40px; padding: 0 12px; border: 0; border-radius: 7px; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; } .lg-code button:hover { color: var(--ink); }
   @media (max-height: 620px) { .lg { padding-top: 32px; } .lg-logo { width: 140px; margin-bottom: 32px; } }
-  @media (prefers-color-scheme: dark) { .lg-say.bad { color: #ff6b66; } .lg-f input[aria-invalid] { border-color: #ff6b66; } .lg-f input[aria-invalid]:focus { box-shadow: inset 0 0 0 1px #ff6b66; } }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lg-say.bad { color: #ff6b66; } :root:not([data-theme="light"]) .lg-f input[aria-invalid] { border-color: #ff6b66; } :root:not([data-theme="light"]) .lg-f input[aria-invalid]:focus { box-shadow: inset 0 0 0 1px #ff6b66; } }
+  :root[data-theme="dark"] .lg-say.bad { color: #ff6b66; } :root[data-theme="dark"] .lg-f input[aria-invalid] { border-color: #ff6b66; } :root[data-theme="dark"] .lg-f input[aria-invalid]:focus { box-shadow: inset 0 0 0 1px #ff6b66; }
   @media (prefers-reduced-motion: reduce) { .login, .lg-logo circle { transition: none; } }

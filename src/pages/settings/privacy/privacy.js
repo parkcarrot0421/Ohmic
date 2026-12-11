@@ -1,0 +1,55 @@
+part(() => {
+    /* 내 데이터: 백업 내보내기 · 가져오기 · 계정 삭제. 백업 파일 = { app:'ohmic', v:1, projects, photos } (사진 속 Blob 은 data: 주소로) */
+    const toData = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+    const fromData = s => { const [h, d] = s.split(','), bin = atob(d), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: (h.match(/data:([^;]*)/) || [])[1] || '' }); };
+    async function pack(o) { const r = {}; for (const [k, v] of Object.entries(o)) r[k] = v instanceof Blob ? { __blob: await toData(v) } : v; return r; }
+    const unpack = o => { const r = {}; for (const [k, v] of Object.entries(o)) r[k] = v && typeof v === 'object' && typeof v.__blob === 'string' ? fromData(v.__blob) : v; return r; };
+    const flushAll = () => { flushCode(); flushState(); const p = getProject(currentId); if (p && (p.desc !== $('pjDesc').value || p.memo !== $('pjMemo').value)) { p.desc = $('pjDesc').value; p.memo = $('pjMemo').value; save(); } };
+    const day = () => new Date().toLocaleDateString('sv-SE');
+
+    $('pvExport').addEventListener('click', async e => {
+      if (!account) return; const b = e.currentTarget; b.disabled = true;
+      try {
+        flushAll();
+        const ids = new Set(projects.map(p => p.id)), photos = [];
+        for (const r of await allPhotos()) if (ids.has(r.projectId)) photos.push(await pack(r));
+        const file = new Blob([JSON.stringify({ app: 'ohmic', v: 1, at: Date.now(), projects, photos })], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = `ohmic-백업-${day()}.json`; document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        toast(`프로젝트 ${projects.length}개 · 사진 ${photos.length}장을 내보냈어요`);
+      } catch { toast('내보내지 못했어요'); }
+      b.disabled = false;
+    });
+
+    $('pvImport').addEventListener('click', () => $('pvFile').click());
+    $('pvFile').addEventListener('change', async e => {
+      const f = e.target.files[0]; e.target.value = ''; if (!f || !account) return;
+      let data; try { data = JSON.parse(await f.text()); } catch { data = null; }
+      if (!data || data.app !== 'ohmic' || !Array.isArray(data.projects)) { toast('Ohmic 백업 파일이 아니에요'); return; }
+      try {
+        const have = new Set(stored().map(p => p.id)), map = new Map(), fresh = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        const add = data.projects.filter(p => p && p.id && typeof p.name === 'string').map(p => { const id = have.has(p.id) ? fresh() : p.id; map.set(p.id, id); return { ...p, id, owner: account.uid }; });
+        const old = new Set((await allPhotos()).map(r => r.id));
+        const recs = (data.photos || []).filter(r => r && r.id && map.has(r.projectId)).map(r => { const x = unpack(r); x.projectId = map.get(r.projectId); if (old.has(x.id)) x.id = fresh(); return x; });
+        if (recs.length) await dbDo('readwrite', st => { recs.forEach(r => st.put(r)); });
+        projects.push(...add); save(); renderProjects(); drawStore(); if (pageFromHash() === 'recent') renderRecent();
+        toast(`프로젝트 ${add.length}개 · 사진 ${recs.length}장을 가져왔어요`);
+      } catch { toast('가져오지 못했어요'); }
+    });
+
+    $('pvDelete').addEventListener('click', async () => {
+      if (!account) return;
+      const pw = await ask({ title: '계정 삭제', desc: `${account.id} 계정과 프로젝트 ${projects.length}개를 모두 지워요. 비밀번호를 넣어 주세요.`, value: '', ok: '다음', type: 'password', max: 128, label: '비밀번호' }); if (!pw) return;
+      const u = await tryUser(account.id, 'hash', pw);
+      if (typeof u === 'number') { toast(`${u}초 뒤에 다시 해 주세요`); return; }
+      if (!u) { toast('비밀번호가 달라요'); return; }
+      if (!await ask({ title: '정말 지울까요?', desc: '지운 계정과 사진은 되돌릴 수 없어요.', ok: '계정 삭제', hold: true })) return;
+      const mine = [...projects.map(p => p.id), ...stored().filter(p => p.owner === account.uid).map(p => p.id)];
+      await Promise.all([...new Set(mine)].map(id => deleteProjectPhotos(id).catch(() => {})));
+      try {
+        localStorage.setItem('ohmic.projects', JSON.stringify(stored().filter(p => p.owner !== account.uid)));
+        setUsers(getUsers().filter(x => x.uid !== account.uid)); localStorage.removeItem(SESSION_KEY);
+      } catch {}
+      projects.length = 0; location.hash = ''; location.reload();
+    });
+});

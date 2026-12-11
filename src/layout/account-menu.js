@@ -1,11 +1,10 @@
 part(() => {
     /* 내 메뉴: 사이드바 맨 아래 로고를 누르면 열림.
-       아직 만들지 않은 버튼(새로운 기능 · 키보드 단축키 · 사용자 가이드 · 개인정보 보호)은 ACCT_ACTIONS 에 채워 넣음 */
-    const ACCT_ACTIONS = { out: () => $('acOut').click() };
+       data-set-go 는 설정 창의 그 메뉴를, data-acct 는 ACCT_ACTIONS 를 엶 */
+    const ACCT_ACTIONS = { out: () => $('acOut').click(), news: () => openHelp('news'), keys: () => openHelp('keys'), guide: () => openHelp('guide') };
     (() => {
       const btn = $('acctBtn'), pop = $('acctPop'), main = $('acctMain'), sub = $('acctSub'), help = $('acctHelp');
       const sheet = () => matchMedia('(max-width:560px)').matches;
-      if (account) $('acctId').textContent = account.id;
       $('acctKey').textContent = /Mac|iP(hone|ad)/.test(navigator.platform) ? '⌘,' : 'Ctrl ,';
       let subOpen = false;
       const items = box => [...box.querySelectorAll('.cp-item')];

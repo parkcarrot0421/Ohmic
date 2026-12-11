@@ -1,0 +1,32 @@
+  /* 도움말 창: 새로운 기능 · 키보드 단축키 · 사용자 가이드 */
+  .help-dlg { width: min(620px, calc(100vw - 32px)); max-height: min(720px, calc(100dvh - 48px)); padding: 0; border: 1px solid var(--line); border-radius: 22px; background: var(--bg); color: var(--ink); box-shadow: 0 28px 70px rgba(14,20,16,.28); overflow: hidden; }
+  .help-dlg[open] { display: flex; flex-direction: column; animation: helpIn .26s cubic-bezier(.2,.9,.3,1.1); }
+  .help-dlg::backdrop { background: rgba(14,20,16,.45); }
+  @keyframes helpIn { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+  .help-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 12px 4px 24px; }
+  .help-head h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
+  .help-head svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .help-tabs { display: flex; gap: 4px; padding: 6px 20px 12px; border-bottom: 1px solid var(--line); }
+  .help-tabs button { height: 34px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .16s ease, color .16s ease; }
+  .help-tabs button:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+  .help-tabs button[aria-selected="true"] { color: var(--ink); background: color-mix(in srgb, var(--ink) 9%, transparent); }
+  .help-tabs button:focus-visible, .help-panel:focus-visible, .help-link:focus-visible { outline: 2px solid color-mix(in srgb, var(--ink) 38%, transparent); outline-offset: 2px; }
+  .help-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .help-panel { padding: 20px 24px 28px; }
+  .help-panel[hidden] { display: none; }
+  .help-panel h3 { margin: 22px 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; } .help-panel h3:first-child { margin-top: 0; }
+  .help-news, .help-steps { margin: 0; padding: 0; list-style: none; }
+  .help-news li { display: grid; grid-template-columns: 76px 1fr; column-gap: 12px; padding: 12px 0; } .help-news li + li { border-top: 1px solid var(--line); }
+  .help-news time { grid-row: span 2; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; padding-top: 1px; }
+  .help-news b, .help-steps b { font-size: 14px; } .help-news p, .help-steps p { margin: 2px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; word-break: keep-all; }
+  .help-keys { display: grid; grid-template-columns: 1fr auto; margin: 0; font-size: 14px; }
+  .help-keys dt, .help-keys dd { margin: 0; padding: 9px 0; border-top: 1px solid var(--line); } .help-keys dt:first-of-type, .help-keys dt:first-of-type + dd { border-top: 0; }
+  .help-keys dd { display: flex; align-items: center; justify-content: flex-end; gap: 4px; color: var(--muted); font-size: 13px; }
+  .help-dlg kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 7px; background: var(--panel); color: var(--ink); font: 600 12px/1 inherit; }
+  .help-steps { counter-reset: st; } .help-steps li { position: relative; padding: 0 0 18px 40px; counter-increment: st; }
+  .help-steps li::before { content: counter(st); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 700; }
+  .help-steps li:not(:last-child)::after { content: ''; position: absolute; left: 12.5px; top: 30px; bottom: 4px; width: 1px; background: var(--line); }
+  .help-steps em { font-style: normal; color: var(--ink); font-weight: 600; }
+  .help-note { margin: 6px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--panel); color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .help-link { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { .help-dlg[open] { animation: none; } }

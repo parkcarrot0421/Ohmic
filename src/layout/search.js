@@ -33,6 +33,7 @@ part(() => {
     drawCommands(); if (open) projectSearch.focus();
   };
   let openNewProject = () => {};
+  let openHelp = () => {};                                 // layout/help 에서 채움
   const runCommand = command => {
     if (command === 'upload' && parseHash().page !== 'project' && listProjects().length) {   // 프로젝트 밖: 어디에 올릴지 먼저 고름
       pickProject = true; projectSearch.value = ''; projectSearch.placeholder = '어느 프로젝트에 올릴까요?'; drawCommands(); projectSearch.focus(); return;
@@ -42,6 +43,8 @@ part(() => {
     if (command === 'upload' && !uploadHere()) openNewProject(commandTrigger);
     if (command === 'home') goPage('projects');
     if (command === 'settings') openSettings();
+    if (command === 'keys') openHelp('keys');
+    if (command === 'guide') openHelp('guide');
   };
   commandTrigger.addEventListener('click', () => setCommandPalette(!commandPalette.classList.contains('open')));
   projectSearch.addEventListener('input', () => {
