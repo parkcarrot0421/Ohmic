@@ -23,17 +23,6 @@ part(`
           <button class="v3d-btn danger" type="button" data-v3="remove" aria-label="빼기" title="빼기 (Delete)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>
           <button class="v3d-btn" type="button" data-v3="deselect" aria-label="선택 해제" title="선택 해제 (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
         </div>
-        <div class="v3d-view" id="v3dView" role="toolbar" aria-label="3D 보기">
-          <button class="v3d-btn" id="v3dUndo" type="button" data-v3="undo" aria-label="되돌리기" title="되돌리기 (⌘Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-          <button class="v3d-btn" id="v3dRedo" type="button" data-v3="redo" aria-label="다시 실행" title="다시 실행 (⌘⇧Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
-          <i class="v3d-sep" aria-hidden="true"></i>
-          <button class="v3d-btn" type="button" data-v3="home" aria-label="처음 각도" title="처음 각도 (0)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button>
-          <button class="v3d-btn" type="button" data-v3="top" aria-label="위에서 보기" title="위에서 보기 (T)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></svg></button>
-          <button class="v3d-btn" type="button" data-v3="zout" aria-label="축소" title="축소 (−)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
-          <button class="v3d-btn" type="button" data-v3="zin" aria-label="확대" title="확대 (+)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
-          <i class="v3d-sep" aria-hidden="true"></i>
-          <button class="v3d-btn" id="v3dHelpBtn" type="button" data-v3="help" aria-label="조작 방법" title="조작 방법 (?)" aria-expanded="false" aria-controls="v3dHelp">?</button>
-        </div>
         <div class="v3d-help" id="v3dHelp" role="dialog" aria-label="3D 조작 방법" hidden>
           <b>조작 방법</b>
           <dl>
@@ -45,7 +34,7 @@ part(`
             <dt>화면 돌리기</dt><dd>빈 곳을 끌기</dd>
             <dt>화면 옮기기</dt><dd>두 손가락 · 오른쪽 끌기 · <kbd>Shift</kbd>+끌기</dd>
             <dt>확대 · 축소</dt><dd>벌리기·모으기 · <kbd>+</kbd> <kbd>−</kbd></dd>
-            <dt>처음 각도 · 위에서</dt><dd><kbd>0</kbd> · <kbd>T</kbd> · 빈 곳 두 번 누르기</dd>
+            <dt>처음 각도 · 위에서</dt><dd><kbd>0</kbd> · <kbd>T</kbd> · 빈 곳 두 번 누르기</dd><dt>캔버스 구도로</dt><dd><kbd>F</kbd> · 아래 도구 막대의 맞춤</dd>
             <dt>이어진 구멍</dt><dd>구멍에 마우스를 올리기</dd>
           </dl>
         </div>

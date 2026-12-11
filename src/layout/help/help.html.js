@@ -47,6 +47,7 @@ part(`
         <dt>점퍼선 색</dt><dd><kbd>1</kbd> ~ <kbd>8</kbd></dd>
         <dt>확대 · 축소</dt><dd><kbd>+</kbd><kbd>−</kbd></dd>
         <dt>처음 각도 · 위에서</dt><dd><kbd>0</kbd> · <kbd>T</kbd></dd>
+        <dt>캔버스 구도로 위에서</dt><dd><kbd>F</kbd></dd>
         <dt>조작 방법</dt><dd><kbd>?</kbd></dd>
       </dl>
       <h3>코드</h3>

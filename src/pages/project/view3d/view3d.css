@@ -71,7 +71,7 @@
   .v3d-btn.danger { color: var(--danger); }
   .v3d-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--ink) 10%, transparent); }
   .v3d-sep { width: 1px; height: 20px; margin: 0 2px; background: var(--line); }
-  .v3d-help { position: absolute; left: 14px; bottom: 62px; z-index: 3; width: 340px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); box-shadow: var(--sh-2); color: var(--ink); font-size: 12px; cursor: default; }
+  .v3d-help { position: absolute; left: 50%; bottom: 104px; translate: -50% 0; z-index: 3; width: 340px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); box-shadow: var(--sh-2); color: var(--ink); font-size: 12px; cursor: default; }
   .v3d-help b { display: block; margin-bottom: 8px; font-size: 13px; }
   .v3d-help dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; }
   .v3d-help dt { color: var(--muted); white-space: nowrap; }

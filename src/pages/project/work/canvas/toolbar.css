@@ -8,7 +8,16 @@
   .cvtool.cvtxt { width: auto; min-width: 52px; padding: 0 14px; font: inherit; font-size: 13px; font-weight: 700; letter-spacing: -.01em; }
   .cvtool.cvtxt span { display: block; will-change: transform; }
   .cvtool[data-tool="select"], .cvtool[data-tool="hand"], .cvtool[data-tool="zoom"], .cvtool[data-tool="grid"] { transition: color .18s ease, opacity .3s ease; }
-  .work-area.v3on .cvtool:is([data-tool="select"], [data-tool="hand"], [data-tool="zoom"], [data-tool="grid"]) { opacity: .3; pointer-events: none; }   /* 3D에서는 돌리기·확대를 3D 화면이 직접 받음. 맞춤(F)은 처음 각도로 */
+  /* 3D에서는 선택·손·확대·격자가 3D 도구(되돌리기·다시·처음 각도·축소·확대·조작 방법)로 바뀜. 맞춤(F)은 남아서 캔버스 구도대로 위에서 보기 */
+  .cvtool.v3t, .lab .v3l { display: none; }
+  .work-area.v3on .cvtool.cv2, .work-area.v3on .lab .cv2l { display: none; }
+  .work-area.v3on .cvtool.v3t { display: grid; animation: cvSwap .42s var(--ease) both; animation-delay: calc(var(--i, 0) * 28ms); }
+  .work-area.v3on .lab .v3l { display: inline; }
+  .work-area.canvas:not(.v3on) .cvtool.cv2 { animation: cvSwap .42s var(--ease) both; }
+  .work-area.canvas:not(.v3on) .cvtool[data-tool="hand"] { animation-delay: 28ms; } .work-area.canvas:not(.v3on) .cvtool[data-tool="zoom"] { animation-delay: 56ms; } .work-area.canvas:not(.v3on) .cvtool[data-tool="grid"] { animation-delay: 84ms; }
+  @keyframes cvSwap { from { opacity: 0; transform: translateY(8px) scale(.82); filter: blur(2px); } }
+  .cvtool:disabled { opacity: .32; cursor: default; }
+  @media (prefers-reduced-motion: reduce) { .work-area .cvtool.v3t, .work-area .cvtool.cv2 { animation: none !important; } }
   /* 캔버스 ↔ 3D 전환: 사진은 흐려지며 사라지고, 3D는 흐림이 걷히며 나타남 (반대도 같음) */
   .work-area.canvas .world { transition: filter .5s cubic-bezier(.4,0,.2,1), opacity .5s cubic-bezier(.4,0,.2,1); }
   .work-area.canvas.v3on .world { filter: blur(14px); opacity: 0; pointer-events: none; }

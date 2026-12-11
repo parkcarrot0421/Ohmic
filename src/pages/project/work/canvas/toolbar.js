@@ -44,24 +44,26 @@ part(() => {
     const leave = () => { clearTimeout(hideT); hideT = setTimeout(() => { TA.t = 0; cur = -1; twake(); }, 140); };
     function tooltipOff() { clearTimeout(hideT); cur = -1; TA.x = TA.t = 0; labs.forEach(l => { l.o.x = l.o.t = 0; }); trender(); }
     let view3d = false;                                    // 캔버스 / 3D 중 지금 보는 것
-    function syncTools() { tbtn.forEach(b => { const t = b.dataset.tool; b.setAttribute('aria-pressed', String(t === 'grid' ? gridOn : t === 'view2d' ? !view3d : t === 'view3d' ? view3d : t === tool)); }); }
+    function syncTools() { tbtn.forEach(b => { const t = b.dataset.tool; if (t.startsWith('v3')) return; b.setAttribute('aria-pressed', String(t === 'grid' ? gridOn : t === 'view2d' ? !view3d : t === 'view3d' ? view3d : t === tool)); }); }
     function setView(want3d, now) {                        // 3D로 바꾸거나 캔버스로 돌아옴 (now: 애니메이션 없이 바로)
       if (want3d === view3d) return;
-      view3d = want3d; workArea.classList.toggle('v3on', view3d); syncTools();
+      tooltipOff(); view3d = want3d; workArea.classList.toggle('v3on', view3d); syncTools();
       if (view3d) { setSel([]); closeMenu(); v3Open(); } else v3Close(now);
       const i = tbtn.findIndex(b => b.dataset.tool === (view3d ? 'view3d' : 'view2d')); if (i > -1) { icp[i].x = .7; twake(); }
     }
+    const ix = t => tbtn.findIndex(b => b.dataset.tool === t), pop = t => { const i = ix(t); if (i > -1) { icp[i].x = .7; twake(); } };
+    const V3_TOOLS = { v3undo: 'undo', v3redo: 'redo', v3home: 'home', fit: 'fit', v3zout: 'zout', v3zin: 'zin', v3help: 'help' };   // 3D 도구 막대 → view3d/tools.js 의 v3Actions
     function setTool(t) {
       if (t === 'view2d' || t === 'view3d') { setView(t === 'view3d'); return; }
-      if (view3d && t === 'fit') { v3Home(); icp[3].x = .7; twake(); return; }
-      if (view3d) return;                                  // 3D에서는 선택·손·확대·격자를 쓰지 않음
-      if (t === 'fit') { fitAll(); const b = tbtn[3].firstElementChild; icp[3].x = .7; twake(); return; }
-      if (t === 'grid') { gridOn = !gridOn; workArea.classList.toggle('nogrid', !gridOn); syncTools(); icp[4].x = .7; twake(); return; }
-      tool = t; grid.style.cursor = t === 'hand' ? 'grab' : t === 'zoom' ? 'zoom-in' : ''; syncTools(); const i = ['select', 'hand', 'zoom'].indexOf(t); if (i > -1) { icp[i].x = .7; twake(); }
+      if (view3d) { if (V3_TOOLS[t] && v3) { v3Tw = null; v3Actions[V3_TOOLS[t]](); pop(t); } return; }   // 3D에서는 선택·손·확대·격자 대신 3D 도구
+      if (t === 'fit') { fitAll(); pop(t); return; }
+      if (t === 'grid') { gridOn = !gridOn; workArea.classList.toggle('nogrid', !gridOn); syncTools(); pop(t); return; }
+      if (!['select', 'hand', 'zoom'].includes(t)) return;
+      tool = t; grid.style.cursor = t === 'hand' ? 'grab' : t === 'zoom' ? 'zoom-in' : ''; syncTools(); pop(t);
     }
     tbtn.forEach((b, i) => {
       b.addEventListener('pointerenter', () => point(i)); b.addEventListener('focus', () => point(i)); b.addEventListener('blur', leave);
-      b.addEventListener('click', () => setTool(b.dataset.tool));
+      b.addEventListener('click', () => { if (!b.disabled) setTool(b.dataset.tool); });
     });
     $('cvBar').addEventListener('pointerleave', leave);
 });

@@ -121,13 +121,13 @@ part(() => {
   function v3HelpOpen(open) { v3Help.hidden = !open; $('v3dHelpBtn').setAttribute('aria-expanded', String(open)); }
   const v3Actions = {
     undo: () => v3Step(true), redo: () => v3Step(false),
-    home: () => v3Home(), top: () => v3Fly(v3TopView(), 700),
+    home: () => v3Home(), top: () => v3Fly(v3TopView(), 700), fit: () => v3Fly(v3Top(), 700),   // fit: 캔버스에서 보던 사진 자리·크기·방향 그대로 위에서
     zin: () => v3ZoomBy(1 / 1.25), zout: () => v3ZoomBy(1.25),
     help: () => v3HelpOpen(v3Help.hidden),
     rotate: v3Rotate, remove: v3Remove, deselect: () => v3Select(null),
   };
   v3Stage.addEventListener('click', e => { const b = e.target.closest('[data-v3]'); if (b && !b.disabled && v3) { v3Tw = null; v3Actions[b.dataset.v3](); } });
-  ['pointerdown', 'dblclick', 'wheel'].forEach(t => [v3SelBar, $('v3dView'), v3Help].forEach(el => el.addEventListener(t, e => e.stopPropagation(), { passive: true })));   // 단추를 눌러도 화면이 돌거나 부품이 잡히지 않게
+  ['pointerdown', 'dblclick', 'wheel'].forEach(t => [v3SelBar, v3Help].forEach(el => el.addEventListener(t, e => e.stopPropagation(), { passive: true })));   // 단추를 눌러도 화면이 돌거나 부품이 잡히지 않게
 
   /* ---------- 단축키: 3D가 열려 있으면 캔버스 단축키보다 먼저 (캔버스의 ⌘Z가 보이지 않는 사진을 바꾸지 않게) ---------- */
   document.addEventListener('keydown', e => {
@@ -142,7 +142,8 @@ part(() => {
     else if (k === 'r' && v3Sel) act = 'rotate';
     else if (e.key === '+' || e.key === '=') act = 'zin';
     else if (e.key === '-' || e.key === '_') act = 'zout';
-    else if (e.key === '0' || k === 'f') act = 'home';
+    else if (e.key === '0') act = 'home';
+    else if (k === 'f') act = 'fit';
     else if (k === 't') act = 'top';
     else if (e.key === '?') act = 'help';
     else if (/^[1-8]$/.test(e.key) && v3Sel && v3Sel.k === 'J') { e.preventDefault(); e.stopImmediatePropagation(); v3Recolor(V3_PAL[+e.key - 1]); return; }
