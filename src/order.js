@@ -260,6 +260,7 @@ window.ohmicOrder = {
     'pages/project/work/more-menu/menu',
     'pages/project/work/view-settings/dialog',
     'pages/project/view3d/view3d',
+    'pages/project/view3d/tools',
     { code: "  /* ---------- 캔버스 모드: 사진과 회로 정보를 캔버스 위 오브젝트로 (끌어서 이동 · 확대 · 선택) ---------- */\n  (() => {\n" },
     'pages/project/work/canvas/state',
     'pages/project/work/canvas/close-buttons',
