@@ -11,6 +11,6 @@
   .hl-done { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; color: #04140a; white-space: nowrap; opacity: 0; transform: scale(.9); pointer-events: none; }
   .hl-done svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
   .hl-done path { stroke-dasharray: 24; stroke-dashoffset: 24; }
-  .hold.done .hl-done { opacity: 1; transform: none; transition: opacity .3s .15s, transform .6s cubic-bezier(.16,1,.3,1) .15s; }
+  .hold.done .hl-done { opacity: 1; transform: none; transition: opacity .3s .15s, transform .6s var(--ease) .15s; }
   .hold.done .hl-done path { stroke-dashoffset: 0; transition: stroke-dashoffset .45s cubic-bezier(.65,0,.35,1) .3s; }
   .pm-actions .pm-back.fade { opacity: 0; pointer-events: none; transition: opacity .25s ease; }

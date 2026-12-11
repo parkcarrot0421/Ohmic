@@ -16,9 +16,9 @@
   /* 부품 보관함: 왼쪽 탭 줄처럼 오른쪽 끝에 화면 높이만큼 붙은 판. 평소엔 오른쪽 밖에 들어가 있다가 3D로 바뀌면 스르륵 열림 */
   .v3d-bin { position: absolute; top: 0; right: 0; bottom: 0; z-index: 2; width: 188px; display: flex; flex-direction: column; padding: 22px 12px 16px; border-left: 1px solid var(--line); background: var(--sidebar, var(--bg)); box-shadow: -10px 0 30px rgba(26,36,30,.06); cursor: default;
     transform: translateX(105%); visibility: hidden; transition: transform .5s cubic-bezier(.4,0,.2,1), visibility 0s linear .5s, background-color .2s ease; }
-  .v3d-stage.in .v3d-bin { transform: none; visibility: visible; transition: transform .85s cubic-bezier(.16,1,.3,1) .3s, visibility 0s linear .3s, background-color .2s ease; }
-  .v3d-stage.in .v3d-bin.closed { transform: translateX(100%); transition: transform .6s cubic-bezier(.16,1,.3,1), background-color .2s ease; }
-  .v3d-stage.in .v3d-bin.toggled:not(.closed) { transition: transform .6s cubic-bezier(.16,1,.3,1), visibility 0s, background-color .2s ease; }
+  .v3d-stage.in .v3d-bin { transform: none; visibility: visible; transition: transform .85s var(--ease) .3s, visibility 0s linear .3s, background-color .2s ease; }
+  .v3d-stage.in .v3d-bin.closed { transform: translateX(100%); transition: transform .6s var(--ease), background-color .2s ease; }
+  .v3d-stage.in .v3d-bin.toggled:not(.closed) { transition: transform .6s var(--ease), visibility 0s, background-color .2s ease; }
   .v3d-stage.in .v3d-bin.sliding { transition: none; }
   /* 왼쪽 가장자리 손잡이: 판 밖으로 살짝 튀어나와 있어서 넣어 둔 뒤에도 잡을 수 있음 */
   .v3d-grip { position: absolute; top: 0; bottom: 0; left: -18px; width: 18px; display: grid; place-items: center; cursor: ew-resize; touch-action: none; outline: none; }
@@ -26,7 +26,7 @@
   .v3d-grip:hover i, .v3d-grip:focus-visible i, .v3d-bin.sliding .v3d-grip i { background: color-mix(in srgb, var(--ink) 45%, transparent); height: 60px; }
   .v3d-bin.closed .v3d-grip { left: -22px; width: 22px; }
   .v3d-bin.closed .v3d-grip i { height: 56px; background: color-mix(in srgb, var(--ink) 35%, transparent); }
-  .v3d-stage.in .v3d-bin > * { animation: v3dBinIn .6s cubic-bezier(.16,1,.3,1) backwards; }
+  .v3d-stage.in .v3d-bin > * { animation: v3dBinIn .6s var(--ease) backwards; }
   .v3d-stage.in .v3d-bin > :nth-child(1) { animation-delay: .5s; } .v3d-stage.in .v3d-bin > :nth-child(2) { animation-delay: .58s; } .v3d-stage.in .v3d-bin > :nth-child(3) { animation-delay: .66s; }
   @keyframes v3dBinIn { from { opacity: 0; transform: translateX(14px); } }
   .v3d-bin-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 28px; padding: 0 6px 14px; font-size: 14px; color: var(--ink); }
@@ -52,8 +52,8 @@
   @media (prefers-reduced-motion: reduce) { .v3d-bin, .v3d-stage.in .v3d-bin { transition: none; } .v3d-stage.in .v3d-bin > * { animation: none; } }
 
   /* 3D 편집 도구: 선택한 부품 막대(위 가운데) · 보기 단추(왼쪽 아래) · 조작 방법 · 구멍 이름표 · 짧은 알림 */
-  .v3d-sel, .v3d-view { position: absolute; z-index: 3; display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--bg) 92%, transparent); box-shadow: 0 8px 24px rgba(26,36,30,.12); backdrop-filter: blur(8px); cursor: default; }
-  .v3d-sel { top: 42px; left: calc((100% - 188px) / 2); transform: translateX(-50%); max-width: calc(100% - 220px); padding-left: 12px; transition: left .5s cubic-bezier(.16,1,.3,1); }
+  .v3d-sel, .v3d-view { position: absolute; z-index: 3; display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--bg) 92%, transparent); box-shadow: var(--sh-2); backdrop-filter: blur(8px); cursor: default; }
+  .v3d-sel { top: 42px; left: calc((100% - 188px) / 2); transform: translateX(-50%); max-width: calc(100% - 220px); padding-left: 12px; transition: left .5s var(--ease); }
   .v3d-bin.closed ~ .v3d-sel { left: 50%; }
   .v3d-sel[hidden], .v3d-help[hidden], .v3d-tip[hidden], .v3d-flash[hidden] { display: none; }
   .v3d-sel-name { min-width: 0; overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
@@ -71,7 +71,7 @@
   .v3d-btn.danger { color: var(--danger); }
   .v3d-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--ink) 10%, transparent); }
   .v3d-sep { width: 1px; height: 20px; margin: 0 2px; background: var(--line); }
-  .v3d-help { position: absolute; left: 14px; bottom: 62px; z-index: 3; width: 340px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); box-shadow: 0 14px 36px rgba(26,36,30,.16); color: var(--ink); font-size: 12px; cursor: default; }
+  .v3d-help { position: absolute; left: 14px; bottom: 62px; z-index: 3; width: 340px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); box-shadow: var(--sh-2); color: var(--ink); font-size: 12px; cursor: default; }
   .v3d-help b { display: block; margin-bottom: 8px; font-size: 13px; }
   .v3d-help dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; }
   .v3d-help dt { color: var(--muted); white-space: nowrap; }

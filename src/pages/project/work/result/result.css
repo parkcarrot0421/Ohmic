@@ -14,7 +14,7 @@
   .rlist.open { grid-template-rows: 1fr; }
   .rlist > div { min-height: 0; overflow: hidden; display: flex; justify-content: center; }
   .rlist ul { display: grid; gap: 6px; max-width: min(100%, 560px); margin: 8px 0 0; padding: 0; list-style: none; }
-  .rlist li { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 14px; font-size: 13px; font-weight: 600; animation: wkIn .55s cubic-bezier(.2,.85,.25,1) both; animation-delay: calc(var(--i, 0) * 55ms); }
+  .rlist li { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 14px; font-size: 13px; font-weight: 600; animation: wkIn .55s var(--ease) both; animation-delay: calc(var(--i, 0) * 55ms); }
   .rlist li::before { content: ''; width: 8px; height: 8px; flex: none; border-radius: 50%; background: currentColor; }
   .rlist li.err { background: var(--accent-soft); color: var(--danger); }
   .rlist li.amb { background: color-mix(in srgb, #ff9f0a 17%, var(--bg)); color: #b45309; }

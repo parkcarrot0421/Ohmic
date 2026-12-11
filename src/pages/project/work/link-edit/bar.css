@@ -5,11 +5,11 @@
   .linkslot { visibility: hidden; transition: visibility 0s .25s; }
   .linkslot.open { visibility: visible; transition: none; }
   .work-area:not(.canvas) .linkslot { position: fixed; left: 50%; bottom: 28px; z-index: 70; width: max-content; max-width: calc(100vw - 24px); translate: -50% 0; }   /* 화면 아래에 떠서 사진과 버튼을 밀지 않음 */
-  .work-area:not(.canvas) .linkbar { margin: 0; background: var(--bg); box-shadow: 0 14px 34px rgba(26,36,30,.18); }
+  .work-area:not(.canvas) .linkbar { margin: 0; background: var(--bg); box-shadow: var(--sh-2); }
   body:has(.work-area:not(.canvas) .linkslot.open) .toast { bottom: 92px; }
   .work-main.linking .stage { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 45%, transparent); }   /* 어느 사진을 고치는 중인지 */
-  .linkbar { display: flex; align-items: center; gap: 8px; width: max-content; max-width: 100%; margin: 4px auto 12px; padding: 6px 6px 6px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); box-shadow: 0 14px 34px rgba(26,36,30,.16); font-size: 13px; transform-origin: 50% 100%; animation: lbPop .55s cubic-bezier(.2,.85,.25,1) both; }
-  .linkbar.leaving { animation: lbOut .25s cubic-bezier(.2,.85,.25,1) both; pointer-events: none; }
+  .linkbar { display: flex; align-items: center; gap: 8px; width: max-content; max-width: 100%; margin: 4px auto 12px; padding: 6px 6px 6px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); box-shadow: var(--sh-2); font-size: 13px; transform-origin: 50% 100%; animation: lbPop .55s var(--ease) both; }
+  .linkbar.leaving { animation: lbOut .25s var(--ease) both; pointer-events: none; }
   @keyframes lbPop { 0% { opacity: 0; transform: translateY(26px) scale(.8); } 55% { opacity: 1; transform: translateY(-3px) scale(1.04); } 100% { opacity: 1; transform: none; } }
   @keyframes lbOut { to { opacity: 0; transform: translateY(10px) scale(.92); } }
   @media (prefers-reduced-motion: reduce) { .linkbar, .linkbar.leaving { animation: none; } }

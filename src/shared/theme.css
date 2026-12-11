@@ -1,38 +1,51 @@
   :root {
-    --bg: #ffffff;
-    --panel: #f7f8f6;
-    --ink: #202522;
-    --muted: #646b67;          /* 흰 바탕·패널 위에서 대비 4.5:1 이상 */
-    --line: #e4e8e5;
+    /* 디자인: 브레드보드 노트 — 따뜻한 종이 바탕, 머리카락 같은 선, 빨강은 신호(LED)처럼 아껴 씀 */
+    --bg: #fbfaf7;             /* 글을 얹는 면 */
+    --panel: #f1f0eb;          /* 종이 바탕 · 사이드바 */
+    --ink: #171614;
+    --muted: #5f5d57;          /* 바탕·패널 위에서 대비 4.5:1 이상 */
+    --line: #e3e1d9;
     --accent: #d42a25;         /* 흰 글자를 얹어도 대비 4.5:1 이상 */
-    --accent-soft: #fff0ef;
-    --sidebar: #fbfcfb;
+    --accent-soft: #fbe8e5;
+    --sidebar: #f1f0eb;
     --board: #14201b;
     --danger: #c9241f;         /* 위험·오류 글자 */
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+    --r-s: 6px; --r-m: 10px; --r-l: 14px;   /* 모서리: 작은 것 · 버튼 · 카드와 창 */
+    --ease: cubic-bezier(.2,.7,0,1);        /* 빠르게 나와 부드럽게 멈춤 */
+    --ease-pop: cubic-bezier(.3,1.35,.5,1);
+    --sh-1: 0 1px 0 rgba(23,22,20,.04);
+    --sh-2: 0 0 0 1px rgba(23,22,20,.03), 0 14px 30px -12px rgba(23,22,20,.24);
+    --sh-3: 0 0 0 1px rgba(23,22,20,.04), 0 34px 70px -24px rgba(23,22,20,.38);
+    --holes: color-mix(in srgb, var(--ink) 11%, transparent);   /* 바탕의 브레드보드 구멍 */
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #19211d;
-      --panel: #101613;
-      --ink: #e8efea;
-      --muted: #94a39a;
-      --line: #2c3832;
-      --sidebar: #151c18;
-      --accent-soft: #3a1d1c;
+      --bg: #171715;
+      --panel: #0f0f0e;
+      --ink: #ecebe5;
+      --muted: #9c9a91;
+      --line: #2b2a26;
+      --sidebar: #0f0f0e;
+      --accent-soft: #3b1a17;
       --board: #0b100d;
       --danger: #ff6b66;       /* 어두운 바탕에서 대비 4.5:1 이상 */
+      --sh-2: 0 0 0 1px rgba(0,0,0,.4), 0 16px 34px -12px rgba(0,0,0,.6);
+      --sh-3: 0 0 0 1px rgba(0,0,0,.5), 0 34px 70px -24px rgba(0,0,0,.75);
     }
   }
   :root[data-theme="dark"] {
-      --bg: #19211d;
-      --panel: #101613;
-      --ink: #e8efea;
-      --muted: #94a39a;
-      --line: #2c3832;
-      --sidebar: #151c18;
-      --accent-soft: #3a1d1c;
+      --bg: #171715;
+      --panel: #0f0f0e;
+      --ink: #ecebe5;
+      --muted: #9c9a91;
+      --line: #2b2a26;
+      --sidebar: #0f0f0e;
+      --accent-soft: #3b1a17;
       --board: #0b100d;
       --danger: #ff6b66;       /* 어두운 바탕에서 대비 4.5:1 이상 */
+      --sh-2: 0 0 0 1px rgba(0,0,0,.4), 0 16px 34px -12px rgba(0,0,0,.6);
+      --sh-3: 0 0 0 1px rgba(0,0,0,.5), 0 34px 70px -24px rgba(0,0,0,.75);
   }
   :root[data-theme="dark"] { color-scheme: dark; } :root[data-theme="light"] { color-scheme: light; }   /* 설정에서 고른 테마 */
   * { box-sizing: border-box; }

@@ -1,4 +1,4 @@
-  .sd { width: 150px; height: 52px; padding: 0; border: 1px solid var(--line); border-radius: 26px; background: var(--bg); color: var(--ink); overflow: hidden; box-shadow: 0 28px 70px rgba(14,20,16,.28); }
+  .sd { width: 150px; height: 52px; padding: 0; border: 1px solid var(--line); border-radius: 26px; background: var(--bg); color: var(--ink); overflow: hidden; box-shadow: var(--sh-3); }
   .sd::backdrop { background: rgba(14,20,16,.45); transition: opacity .3s ease; animation: sdBd .3s ease; }
   .sd.closing::backdrop { opacity: 0; }
   @keyframes sdBd { from { opacity: 0; } to { opacity: 1; } }

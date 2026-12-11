@@ -1,5 +1,5 @@
   /* 캔버스: 우클릭 메뉴 · 선택 사각형 · 묶음 상자 · 이름표 · 정렬 안내선 */
-  .cv-menu { position: absolute; z-index: 30; display: none; min-width: 214px; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); box-shadow: 0 16px 38px rgba(26,36,30,.18); font-size: 13px; }
+  .cv-menu { position: absolute; z-index: 30; display: none; min-width: 214px; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); box-shadow: var(--sh-2); font-size: 13px; }
   .cv-menu.on { display: block; }
   .cv-menu button { display: flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%; padding: 7px 10px; border: 0; border-radius: 9px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
   .cv-menu button:hover:not(:disabled), .cv-menu button:focus-visible { background: color-mix(in srgb, var(--ink) 7%, transparent); outline: none; }

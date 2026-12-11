@@ -10,5 +10,5 @@
   .pair-link span:empty { display: none; }
   .work-main.snap.before .pair-link.b, .work-main.snap.after .pair-link.t { display: flex; }   /* 지금 사진 쪽으로 이어지는 변화 표시 */
   .snap[hidden] { display: none !important; }
-  .snap.in { animation: snapIn .6s cubic-bezier(.2,.85,.25,1) both; }
+  .snap.in { animation: snapIn .6s var(--ease) both; }
   @keyframes snapIn { from { opacity: 0; transform: translateY(-10px) scale(.985); } to { opacity: 1; transform: none; } }

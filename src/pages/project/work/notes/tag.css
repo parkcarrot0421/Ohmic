@@ -18,13 +18,13 @@
   .nt-x { flex: 1; min-width: 0; } .nt-x b { display: block; font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; } .nt-x small { display: block; color: var(--muted); font-size: 11px; } .nt-x small:empty { display: none; }
   .nt-tag:not(.op) .nt-x b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .nt-fold { display: grid; grid-template-rows: 0fr; } .nt-tag.op .nt-fold { grid-template-rows: 1fr; }
-  .nt-fold > div { min-height: 0; overflow: hidden; visibility: hidden; } .nt-tag.op .nt-fold > div { visibility: visible; animation: foldIn .3s cubic-bezier(.2,.85,.25,1); }   /* 펼치는 즉시 커서를 넣을 수 있게 */
+  .nt-fold > div { min-height: 0; overflow: hidden; visibility: hidden; } .nt-tag.op .nt-fold > div { visibility: visible; animation: foldIn .3s var(--ease); }   /* 펼치는 즉시 커서를 넣을 수 있게 */
   .nt-tl { margin: 0; padding: 2px 10px 0 14px; list-style: none; }
   .nt-tl li { position: relative; padding: 0 26px 12px 22px; word-break: keep-all; overflow-wrap: anywhere; white-space: pre-wrap; } .nt-tl small { display: block; color: var(--muted); font-size: 11px; }
   .nt-tl li::before { content: ''; position: absolute; left: 0; top: 5px; width: 8px; height: 8px; box-sizing: border-box; border: 2px solid var(--c); border-radius: 50%; background: var(--bg); z-index: 1; }
   .nt-tl li::after { content: ''; position: absolute; left: 3px; top: 13px; bottom: -8px; width: 2px; background: var(--c); } .nt-tag.ok .nt-tl li:last-child::after { display: none; }
   .nt-tl li.fx::before { border-color: #34d17a; background: #34d17a; } .nt-tl li.au::before { border-style: dotted; } .nt-tl li.au { color: var(--muted); font-size: 12px; }
-  .nt-tl li.nw { animation: ntNew .4s cubic-bezier(.2,.85,.25,1); } @keyframes ntNew { from { opacity: 0; transform: translateX(-8px); } }
+  .nt-tl li.nw { animation: ntNew .4s var(--ease); } @keyframes ntNew { from { opacity: 0; transform: translateX(-8px); } }
   .nt-tl li button { position: absolute; right: 0; top: 0; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); font: inherit; font-size: 15px; cursor: pointer; opacity: 0; } .nt-tl li:hover button, .nt-tl li button:focus-visible { opacity: 1; } .nt-tl li button:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); } @media (hover: none) { .nt-tl li button { opacity: 1; } }
   .nt-cp { position: relative; margin: 0 14px 12px 36px; } .nt-cp[hidden] { display: none; } .nt-cp::before { content: ''; position: absolute; z-index: 1; left: -22px; top: 10px; width: 8px; height: 8px; box-sizing: border-box; border: 2px dashed var(--c); border-radius: 50%; background: var(--bg); }
   .nt-kd { display: flex; gap: 2px; margin-left: -9px; } .nt-kd button { height: 28px; padding: 0 9px; border: 0; border-radius: 9px; background: none; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; } .nt-kd button:hover, .nt-kd .sel { color: var(--ink); } .nt-kd .sel { background: color-mix(in srgb, var(--ink) 7%, transparent); }

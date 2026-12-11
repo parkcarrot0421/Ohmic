@@ -88,6 +88,7 @@ window.ohmicOrder = {
     'pages/login/login',
     'layout/mobile',
     'pages/project/view3d/view3d',
+    'shared/design',
   ],
   /* 화면: 순서는 상관없음. 어디에 들어갈지는 body.html.js 부터 @@include 를 따라감 */
   html: [

@@ -1,7 +1,7 @@
   /* ── 카드 작업 팝업 ── */
-  .card-pop { position: fixed; z-index: 80; width: 252px; padding: 6px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); box-shadow: 0 18px 44px rgba(26,36,30,.2); outline: none; }
+  .card-pop { position: fixed; z-index: 80; width: 252px; padding: 6px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); box-shadow: var(--sh-2); outline: none; }
   .card-pop[hidden] { display: none; }
-  .card-pop.in { animation: cpIn .18s cubic-bezier(.2,.85,.25,1); }
+  .card-pop.in { animation: cpIn .18s var(--ease); }
   @keyframes cpIn { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
   .cp-head { display: flex; align-items: baseline; gap: 8px; padding: 8px 12px 6px; font-size: 12px; color: var(--muted); min-width: 0; }
   .cp-head b { flex: none; color: var(--ink); font-size: 13px; }
@@ -17,7 +17,7 @@
   .card-pop hr { border: 0; height: 1px; margin: 5px 8px; background: var(--line); }
   @media (max-width: 560px) {
     .card-pop.sheet { left: 8px !important; right: 8px; bottom: 8px; top: auto !important; width: auto; transform-origin: 50% 100%; }
-    .card-pop.sheet.in { animation: cpUp .22s cubic-bezier(.2,.85,.25,1); }
+    .card-pop.sheet.in { animation: cpUp .22s var(--ease); }
     @keyframes cpUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
   }
   @media (prefers-reduced-motion: reduce) { .card-pop.in, .card-pop.sheet.in { animation: none; } }
@@ -26,7 +26,7 @@
   .cp-item.open:not(.soon) { background: color-mix(in srgb, var(--ink) 7%, transparent); }
   .cp-item:disabled { opacity: .38; cursor: default; }
   .cp-item kbd { margin-left: auto; padding-left: 16px; color: var(--muted); font: inherit; font-size: 12px; font-weight: 500; }
-  .cp-sub { position: absolute; left: calc(100% + 6px); top: 0; min-width: 232px; padding: 6px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); box-shadow: 0 18px 44px rgba(26,36,30,.2); }
+  .cp-sub { position: absolute; left: calc(100% + 6px); top: 0; min-width: 232px; padding: 6px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); box-shadow: var(--sh-2); }
   .cp-sub.left { left: auto; right: calc(100% + 6px); }
   .cp-sub hr { border: 0; height: 1px; margin: 5px 8px; background: var(--line); }
   .cp-back { display: none; align-items: center; gap: 6px; width: 100%; padding: 8px 10px; border: 0; border-radius: 12px; background: none; color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }

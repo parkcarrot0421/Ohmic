@@ -1,5 +1,5 @@
   /* 라즈베리파이 촬영 대기 안내 */
-  .pi-bar { position: fixed; z-index: 85; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 24px); padding: 10px 10px 10px 18px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 600; box-shadow: 0 14px 36px rgba(26,36,30,.28); }
+  .pi-bar { position: fixed; z-index: 85; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 24px); padding: 10px 10px 10px 18px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 600; box-shadow: var(--sh-2); }
   .pi-bar[hidden] { display: none; }
   .busy-bar { padding: 10px 20px 10px 18px; pointer-events: none; }
   .work-empty.restoring > * { visibility: hidden; }

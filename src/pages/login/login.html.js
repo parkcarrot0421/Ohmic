@@ -2,6 +2,7 @@ part(`
 <main class="login" id="login" hidden>
   <div class="lg">
 @@include pages/login/logo.html
+    <p class="lg-cap">Breadboard notebook</p>
     <form id="lgForm" novalidate>
       <div class="lg-f"><label for="lgId">아이디</label><input id="lgId" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20"></div>
       <div class="lg-f" id="lgCodeF" hidden><label for="lgCode">복구 코드</label><input class="lg-mono" id="lgCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20"></div>

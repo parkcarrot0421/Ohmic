@@ -1,5 +1,5 @@
   .cx-issues, .cx-fns { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-  .cx-issues li, .cx-fns li, .cx-ok { animation: wkIn .55s cubic-bezier(.2,.85,.25,1) both; animation-delay: calc(var(--i, 0) * 45ms); }
+  .cx-issues li, .cx-fns li, .cx-ok { animation: wkIn .55s var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
   .cx-is { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: border-color .16s ease; }
   .cx-is:hover:not(:disabled) { border-color: var(--ink); }
   .cx-is:disabled { cursor: default; }

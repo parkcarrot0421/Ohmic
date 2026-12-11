@@ -1,5 +1,5 @@
   /* 되돌리기 버튼 */
-  .undo { position: fixed; z-index: 85; left: 50%; bottom: 28px; transform: translateX(-50%); display: inline-flex; border-radius: 22px; box-shadow: 0 14px 36px rgba(26,36,30,.18); transition: bottom .3s cubic-bezier(.2,.85,.25,1); }
+  .undo { position: fixed; z-index: 85; left: 50%; bottom: 28px; transform: translateX(-50%); display: inline-flex; border-radius: 22px; box-shadow: var(--sh-2); transition: bottom .3s var(--ease); }
   .undo[hidden] { display: none; }
   .undo-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 22px; background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none; transition: background .15s ease; }
   .undo-btn:hover { background: color-mix(in srgb, var(--ink) 4%, var(--bg)); }

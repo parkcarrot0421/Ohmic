@@ -1,5 +1,5 @@
   /* 인식이 틀렸어요 작성 창 (Morph Popover) */
-  .mp { position: fixed; z-index: 82; overflow: hidden; box-sizing: border-box; border: 1px solid var(--line); background: var(--bg); color: var(--ink); box-shadow: 0 18px 44px rgba(26,36,30,.2); outline: none; will-change: width, height, left, top; }
+  .mp { position: fixed; z-index: 82; overflow: hidden; box-sizing: border-box; border: 1px solid var(--line); background: var(--bg); color: var(--ink); box-shadow: var(--sh-2); outline: none; will-change: width, height, left, top; }
   .mp[hidden] { display: none; } .mp[data-phase=idle] { pointer-events: none; }
   .mp-title { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; font-size: 14px; font-weight: 600; white-space: nowrap; transition: opacity .12s ease; }
   .mp-title svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }

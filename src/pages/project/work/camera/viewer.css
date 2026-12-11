@@ -1,5 +1,5 @@
   /* 웹에서 찍기: 실시간 화면과 촬영 버튼 */
-  .cam-dlg { position: fixed; width: min(960px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 22px; background: #0e1210; overflow: hidden; box-shadow: 0 28px 70px rgba(14,20,16,.4); }
+  .cam-dlg { position: fixed; width: min(960px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 22px; background: #0e1210; overflow: hidden; box-shadow: var(--sh-3); }
   .cam-dlg::backdrop { background: rgba(14,20,16,.45); }
   .cam-dlg img { display: block; width: 100%; height: 100%; object-fit: contain; } .cam-dlg img:not([src]) { visibility: hidden; } .cam-dlg img.turn { transform: rotate(180deg); }
   .cam-x { position: absolute; left: 14px; top: 14px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: rgba(0,0,0,.5); color: #fff; cursor: pointer; }

@@ -1,6 +1,6 @@
   .cvtools { display: none; position: absolute; left: 50%; bottom: 16px; z-index: 5; width: max-content; height: 56px; transform: translateX(-50%); opacity: 0; transform-origin: 50% 100%; }
   .work-area.canvas .cvtools { display: block; }
-  .cvbar { position: relative; height: 56px; display: flex; align-items: center; gap: 4px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); box-shadow: 0 14px 34px rgba(26,36,30,.16); }
+  .cvbar { position: relative; height: 56px; display: flex; align-items: center; gap: 4px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); box-shadow: var(--sh-2); }
   .cvtool { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 52px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--muted); cursor: pointer; transition: color .18s ease; }
   .cvtool svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; will-change: transform; }
   .cvtool[aria-pressed="true"] { color: var(--ink); }

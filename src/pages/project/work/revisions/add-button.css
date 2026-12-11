@@ -1,9 +1,9 @@
   .work-main { position: relative; min-width: 0; }
   .rv { display: none; }
-  .rv.on { display: block; animation: foldIn .35s cubic-bezier(.2,.85,.25,1); }
+  .rv.on { display: block; animation: foldIn .35s var(--ease); }
   @keyframes foldIn { from { opacity: 0; transform: translateY(-8px); } }
   .rv > div { min-height: 0; overflow: hidden; padding: 0 22px; }
-  .rev-add { display: flex; align-items: center; justify-content: center; gap: 8px; width: min(100%, 520px); height: 64px; margin: 12px auto; border: 1.5px dashed var(--line); border-radius: 14px; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; transition: border-color .16s ease, color .16s ease, background .16s ease, transform .3s cubic-bezier(.2,.85,.25,1); }
+  .rev-add { display: flex; align-items: center; justify-content: center; gap: 8px; width: min(100%, 520px); height: 64px; margin: 12px auto; border: 1.5px dashed var(--line); border-radius: 14px; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; transition: border-color .16s ease, color .16s ease, background .16s ease, transform .3s var(--ease); }
   .rev-add:hover, .rev-add.over { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
   .rev-add:active { transform: scale(.98); }
   .rev-add svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

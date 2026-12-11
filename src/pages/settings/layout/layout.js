@@ -24,7 +24,7 @@ part(() => {
       const fit = ([w, h]) => { setPage.style.setProperty('--sw', w - 2 + 'px'); setPage.style.setProperty('--sh', h + 'px'); };
       function render() {
         setPage.style.width = W.x.toFixed(2) + 'px'; setPage.style.height = H.x.toFixed(2) + 'px';
-        setPage.style.borderRadius = (26 - 4 * clamp(X.x, 0, 1)).toFixed(2) + 'px';
+        setPage.style.borderRadius = (26 - 10 * clamp(X.x, 0, 1)).toFixed(2) + 'px';
         const x = clamp(X.x, -.1, 1.1);
         b1.style.transform = `translateY(${(-4 * (1 - x)).toFixed(2)}px) rotate(${(45 * x).toFixed(2)}deg)`;
         b2.style.transform = `translateY(${(4 * (1 - x)).toFixed(2)}px) rotate(${(-45 * x).toFixed(2)}deg)`;
