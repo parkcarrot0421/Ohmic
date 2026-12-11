@@ -237,15 +237,20 @@ part(() => {
 
     if (k === 'J') {
       /* 점퍼선 (수-수 듀폰선): 2.54mm 각진 검은 머리(14mm)에 걸쇠 창, 위가 좁아지며 윤이 나는 피복선(지름 1.3mm)이 곧게 나와 부드럽게 휨 */
-      const j = M.J[i], plastic = v3CM({ color: 0x151617, roughness: .48 }), dark = v3CM({ color: 0x050505, roughness: .9 }), HOUS = 5.3;
+      const j = M.J[i], plastic = v3CM({ color: 0x1a1b1d, roughness: .62, clearcoat: .2, clearcoatRoughness: .6 }, true), dark = v3CM({ color: 0x050505, roughness: .9 }), HOUS = 5.3;
       const endPos = e => H && H.end === e ? H.endW.clone().setY(H.endW.y + H.lift) : v3EndPos(j[e], M);
-      const plugHead = at => {
-        add(v3Geo('jpin', () => new T.BoxGeometry(.25, .5, .25)), silver, at.clone().add(V(0, .05, 0)));            // 구멍 위로 살짝 보이는 핀
-        add(v3Geo('jhous', () => v3RBox(.96, HOUS, .96, .1)), plastic, at.clone().add(V(0, .25 + HOUS / 2, 0)));
-        add(v3Geo('jwin', () => new T.BoxGeometry(.4, 1.6, .02)), dark, at.clone().add(V(0, .25 + HOUS * .56, .485)), false);   // 옆의 걸쇠 창
-        add(v3Geo('jtop', () => v3RBox(.7, .6, .7, .14)), plastic, at.clone().add(V(0, .25 + HOUS + .28, 0)));
-        add(v3Geo('jneck', () => new T.CylinderGeometry(.3, .3, .3, 16)), plastic, at.clone().add(V(0, .25 + HOUS + .66, 0)));
-        return at.clone().add(V(0, .25 + HOUS + .78, 0));
+      const plugHead = at => {                                  // 실제 듀폰 수 단자: 곧은 검은 네모 하우징(14mm), 한 면에 걸쇠 홈과 은백색 단자가 보이는 작은 네모 창, 아래로 은색 핀(6mm), 위로 선이 곧장 들어감
+        const B = .25, bright = v3CM({ color: 0xf6f7f5, metalness: .8, roughness: .12 });
+        add(v3Geo('jpin2', () => new T.BoxGeometry(.25, 2.4, .25)), silver, at.clone().add(V(0, B - 1.2, 0)));    // 핀 (구멍 안으로 들어감, 들면 보임)
+        add(v3Geo('jhous', () => v3RBox(.96, HOUS, .96, .1)), plastic, at.clone().add(V(0, B + HOUS / 2, 0)));
+        add(v3Geo('jface', () => new T.BoxGeometry(.5, .03, .5)), dark, at.clone().add(V(0, B - .005, 0)), false);   // 핀이 나오는 아래 입구
+        for (const sd of [1, -1]) {                              // 앞뒤 두 면
+          add(v3Geo('jgroove', () => new T.BoxGeometry(.5, HOUS * .55, .02)), v3CM({ color: 0x0c0c0d, roughness: .8 }), at.clone().add(V(0, B + HOUS * .58, sd * .482)), false);   // 걸쇠 홈
+          add(v3Geo('jwin', () => new T.BoxGeometry(.4, .4, .02)), dark, at.clone().add(V(0, B + HOUS * .17, sd * .484)), false);     // 단자 창
+          add(v3Geo('jterm', () => new T.BoxGeometry(.28, .28, .02)), bright, at.clone().add(V(0, B + HOUS * .17, sd * .487)), false); // 창 안의 은백색 단자
+        }
+        add(v3Geo('jtopin', () => new T.BoxGeometry(.66, .03, .66)), dark, at.clone().add(V(0, B + HOUS + .005, 0)), false);   // 선이 들어가는 위 입구
+        return at.clone().add(V(0, B + HOUS - .1, 0));
       };
       tag = { k: 'J', i, end: 'a' }; const A = plugHead(endPos('a'));
       tag = { k: 'J', i, end: 'b' }; const B = plugHead(endPos('b'));
@@ -285,14 +290,17 @@ part(() => {
         add(new T.TubeGeometry(far ? new T.CatmullRomCurve3(pts, false, 'centripetal', .25) : new T.LineCurve3(pts[0], pts[1]), far ? 32 : 1, .075, 8, false), silver);
         add(new T.BoxGeometry(.2, .26, .2), silver, top.clone().setY(BASE - .55));   // 다리의 작은 받침 마디
       });
-      const lens = v3CM({ color: l.hue, roughness: .34, clearcoat: .45, clearcoatRoughness: .35, sheen: .6, sheenColor: '#ffffff', sheenRoughness: .5, transparent: true, opacity: on ? .97 : .9, emissive: l.hue, emissiveIntensity: on ? 2.4 : .06 }, true);
+      const lens = v3CM({ color: l.hue, roughness: .34, clearcoat: .45, clearcoatRoughness: .35, sheen: .6, sheenColor: '#ffffff', sheenRoughness: .5, transparent: true, opacity: on ? .95 : .74, depthWrite: false, emissive: l.hue, emissiveIntensity: on ? 2.4 : .1 }, true);
       const rim = add(v3Geo('ledrim', () => { const sh = new T.Shape(), R0 = 1.14, cut = Math.acos(1 / R0); sh.absarc(0, 0, R0, cut, Math.PI * 2 - cut, false); sh.closePath(); const ge = new T.ExtrudeGeometry(sh, { depth: .3, bevelEnabled: true, bevelThickness: .05, bevelSize: .05, bevelSegments: 2, curveSegments: 32 }); ge.rotateX(-Math.PI / 2); return ge; }), lens, mid.clone().setY(BASE + .05));
       rim.rotation.y = Math.atan2(-dir.z, dir.x);   // 깎인 쪽(음극)이 다리 방향에 맞게
       add(v3Geo('ledbody', () => new T.CylinderGeometry(.98, .98, 2.0, 40, 1, true)), lens, mid.clone().setY(BASE + 1.4));
       add(v3Geo('leddome', () => new T.SphereGeometry(.98, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2)), lens, mid.clone().setY(BASE + 2.4));
       const inner = v3CM({ color: 0x6f7577, metalness: .9, roughness: .35 });
-      add(new T.BoxGeometry(.55, 1.0, .12), inner, mid.clone().addScaledVector(dir, -.24).setY(BASE + .9)).lookAt(mid.clone().addScaledVector(dir, 5).setY(BASE + .9));
-      add(new T.BoxGeometry(.2, .8, .1), inner, mid.clone().addScaledVector(dir, .32).setY(BASE + .8));
+      const cath = mid.clone().addScaledVector(dir, -.26), anode = mid.clone().addScaledVector(dir, .3);
+      add(v3Geo('ledanvil', () => new T.BoxGeometry(.5, 1.2, .1)), inner, cath.clone().setY(BASE + .75), false).rotation.y = Math.atan2(-dir.z, dir.x) + Math.PI / 2;   // 음극 받침(넓은 쪽)
+      add(v3Geo('ledcup', () => new T.CylinderGeometry(.3, .15, .3, 20, 1, true)), v3CM({ color: 0xd8dcdf, metalness: 1, roughness: .18, side: T.DoubleSide }), cath.clone().setY(BASE + 1.5), false);   // 반사 컵
+      add(v3Geo('ledpost', () => new T.BoxGeometry(.16, 1.25, .1)), inner, anode.clone().setY(BASE + .8), false).rotation.y = Math.atan2(-dir.z, dir.x) + Math.PI / 2;   // 양극 기둥
+      add(new T.TubeGeometry(new T.QuadraticBezierCurve3(cath.clone().setY(BASE + 1.6), mid.clone().setY(BASE + 2.0), anode.clone().setY(BASE + 1.42)), 12, .018, 4, false), v3CM({ color: 0xe8c56a, metalness: 1, roughness: .3 }), null, false);   // 금선
       if (on) {
         if (!v3HaloTex) { v3HaloTex = v3Halo(); v3HaloTex.keep = true; }
         const halo = new T.Sprite(v3CM.halo || (v3CM.halo = new T.SpriteMaterial({ map: v3HaloTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .8 })));
@@ -449,6 +457,7 @@ part(() => {
       const PX = 40, X0 = -32.8, W = 65.6, D = z1 - z0 - .4, Z0 = z0 + .2, cvs = document.createElement('canvas'); cvs.width = Math.round(W * PX); cvs.height = Math.round(D * PX);
       const c = cvs.getContext('2d'), X = v => (v - X0) * PX, Y = v => (v - Z0) * PX, inside = z => z > Z0 && z < Z0 + D;
       c.fillStyle = '#f4f3ee'; c.fillRect(0, 0, cvs.width, cvs.height);
+      { let sd = 7; const rn = () => ((sd = (sd * 16807) % 2147483647) / 2147483647); for (let n = 0; n < 9000; n++) { c.fillStyle = rn() < .5 ? 'rgba(0,0,0,.025)' : 'rgba(255,255,255,.05)'; c.fillRect(rn() * cvs.width, rn() * cvs.height, 2, 2); } }   // 사출 플라스틱의 잔 결
       const bc = document.createElement('canvas'); bc.width = cvs.width; bc.height = cvs.height; const b = bc.getContext('2d');   // 높낮이 그림: 흰 곳이 높고 구멍은 깊게
       b.fillStyle = '#fff'; b.fillRect(0, 0, bc.width, bc.height);
       const line = (z, color, w = .13, x0 = -29.6, x1 = 29.6) => { if (!inside(z)) return; c.fillStyle = color; c.fillRect(X(x0), Y(z) - w * PX / 2, (x1 - x0) * PX, w * PX); };
@@ -462,12 +471,15 @@ part(() => {
       for (let y = 2; y <= 11; y++) { const z = 9.4 - PHYS[y]; for (const x of [-32.2, 32.2]) text(LET[y - 2], x, z, .6, '#8b8e8a'); }   // a(앞)…j(뒤)
       for (let n = 1; n <= 63; n++) if (n === 1 || n % 5 === 0) for (const z of [-6.3, 6.3]) text(String(n), n - 1 - 31, z, .55, '#8b8e8a', 500);
       for (const [x, z] of spots) if (inside(z)) {         // 구멍: 깔때기처럼 비스듬히 파인 테두리 → 어두운 네모 구멍, 안쪽 깊이 금속 집게가 살짝 비침
-        const q = (v, w) => [X(x - w), Y(z - w), 2 * w * PX, 2 * w * PX];
-        c.fillStyle = '#dcdbd2'; c.fillRect(...q(0, .37));
-        c.fillStyle = '#c9c8bf'; c.fillRect(X(x - .37), Y(z - .37), .74 * PX, .1 * PX); c.fillRect(X(x - .37), Y(z - .37), .1 * PX, .74 * PX);   // 위·왼쪽 비탈은 그늘
-        c.fillStyle = '#1d1f1e'; c.fillRect(...q(0, .24));
-        c.fillStyle = '#0c0d0d'; c.fillRect(X(x - .24), Y(z - .24), .48 * PX, .16 * PX);
-        b.fillStyle = '#9a9a9a'; b.fillRect(...q(0, .37)); b.fillStyle = '#000'; b.fillRect(...q(0, .25));
+        const q = w => [X(x - w), Y(z - w), 2 * w * PX, 2 * w * PX], O = .34, I = .17;
+        const face = (col, ...pts) => { c.fillStyle = col; c.beginPath(); pts.forEach(([u, v], n) => n ? c.lineTo(X(x + u), Y(z + v)) : c.moveTo(X(x + u), Y(z + v))); c.closePath(); c.fill(); };
+        face('#e2e1da', [-O, -O], [O, -O], [I, -I], [-I, -I]);        // 깔때기 네 비탈: 빛 받는 쪽은 밝고 반대쪽은 그늘
+        face('#ebeae4', [O, -O], [O, O], [I, I], [I, -I]);
+        face('#c3c2b9', [-O, -O], [-I, -I], [-I, I], [-O, O]);
+        face('#b4b3aa', [-O, O], [-I, I], [I, I], [O, O]);
+        c.fillStyle = '#1a1c1b'; c.fillRect(...q(I));
+        c.fillStyle = '#6f726f'; c.fillRect(X(x - I * .55), Y(z + I * .25), I * 1.1 * PX, I * .45 * PX);   // 안쪽 금속 집게
+        b.fillStyle = '#b0b0b0'; b.fillRect(...q(O)); b.fillStyle = '#5a5a5a'; b.fillRect(...q((O + I) / 2)); b.fillStyle = '#000'; b.fillRect(...q(I));
       }
       const tex = new T.CanvasTexture(cvs); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
       const bump = new T.CanvasTexture(bc); bump.anisotropy = 8;
@@ -503,14 +515,18 @@ part(() => {
     add(pcb, [new T.MeshPhysicalMaterial({ map: silk, roughness: .42, clearcoat: .45, clearcoatRoughness: .35 }), mat(0x1f5e78, { roughness: .7 })]);
 
     /* USB-B: 눌러 만든 은색 금속 틀(앞면에 네모난 입구와 흰 혀), 보드 밖으로 6mm 나옴 */
-    box(.75, 3.9, 6.4, 4.7, 4.3, steel, TOP, .18);
-    for (const k of [-1.6, 0, 1.6]) box(.75 + k, 3.9, .1, 4.72, .1, tin, TOP + 4.3);          // 윗면의 눌린 자국
+    box(.75, 3.9, 6.4, 4.7, 4.3, steel, TOP, .42);
+    for (const k of [-1.2, 1.4]) { const d = add(new T.SphereGeometry(.42, 16, 8), tin, W(.75 + k, 3.9, TOP + 4.3)); d.scale.set(1, .18, 1); }   // 윗면의 눌린 자국
+    for (const s of [-1, 1]) box(-2.4, 3.9 + s * 2.2, .24, .3, 4.0, steel, TOP + .15, .08);   // 앞 테두리
+    box(5.2, 3.9, 1.2, 5.1, .5, tin, TOP, .05);                                               // 기판에 납땜된 다리
     add(new T.BoxGeometry(3.4, 3.1, .3), mat(0x0c0d0e, { roughness: .9 }), W(-2.42, 3.9, TOP + 2.15));
     add(new T.BoxGeometry(2.2, .55, .34), white, W(-2.42, 3.9, TOP + 2.55));
     /* DC 전원 잭: 검은 플라스틱 몸체 + 둥근 입구와 가운데 핀 */
-    box(2.0, 17.6, 5.5, 3.5, 4.3, black, TOP, .15);
-    const jack = add(new T.CylinderGeometry(1.15, 1.15, .32, 32), mat(0x070808, { roughness: .9 }), W(-.76, 17.6, TOP + 2.2)); jack.rotation.x = Math.PI / 2;
-    const jp = add(new T.CylinderGeometry(.33, .33, .36, 16), tin, W(-.76, 17.6, TOP + 2.2)); jp.rotation.x = Math.PI / 2;
+    box(3.0, 17.6, 4.4, 3.6, 4.0, black, TOP, .3);
+    const barrel = add(new T.CylinderGeometry(1.72, 1.72, 1.7, 40), black, W(-.05, 17.6, TOP + 2.05)); barrel.rotation.x = Math.PI / 2;   // 앞의 둥근 통
+    const jack = add(new T.CylinderGeometry(1.1, 1.1, .32, 32), mat(0x070808, { roughness: .9 }), W(-.76, 17.6, TOP + 2.05)); jack.rotation.x = Math.PI / 2;
+    const jp = add(new T.CylinderGeometry(.33, .33, .36, 16), tin, W(-.78, 17.6, TOP + 2.05)); jp.rotation.x = Math.PI / 2;
+    for (const s of [-1, 1]) box(4.6, 17.6 + s * 1.2, .6, .5, .25, tin, TOP);
     /* 리셋 버튼 6×6mm: 은색 금속 틀 + 검은 받침 + 빨간 둥근 단추 */
     box(6.3, 2.6, 2.36, 2.36, .55, black, TOP, .06); box(6.3, 2.6, 2.2, 2.2, .12, steel, TOP + .55, .04);
     add(new T.CylinderGeometry(.62, .66, .55, 32), mat(0xc42b24, { roughness: .35 }), W(6.3, 2.6, TOP + .95));
@@ -739,9 +755,8 @@ part(() => {
     v3Ready().then(ok => {
       if (id !== v3Seq || !ok) return;
       const top = v3Top(); Object.assign(v3View, top); Object.assign(v3Goal, top); v3Tw = null; v3Draw();
-      requestAnimationFrame(() => {                       // 먼저 사진 자리에 위에서 본 3D가 겹쳐 나타나고(흐림이 걷힘), 잠깐 머문 뒤 화면이 부드럽게 따라가며 기울어짐
-        if (id !== v3Seq) return; v3Stage.classList.add('in'); const t0 = performance.now();
-        setTimeout(() => { if (id === v3Seq && !v3Tw && v3Touch < t0) v3Fly(v3HomeNear(top.th), 1400); }, reduceMotion ? 0 : 750);
+      requestAnimationFrame(() => {                       // 사진 자리에 위에서 본 3D가 겹쳐 나타남(흐림이 걷힘). 캔버스와 같은 구도 그대로 시작 — 기울여 보려면 끌거나 처음 각도(0)
+        if (id !== v3Seq) return; v3Stage.classList.add('in');
       });
     });
   }
