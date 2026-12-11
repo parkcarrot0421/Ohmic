@@ -52,7 +52,12 @@ part(() => {
     if (e.key === 'ArrowDown') { e.preventDefault(); commandIndex = (commandIndex + 1) % Math.max(commands.length, 1); markCommand(); }
     if (e.key === 'ArrowUp') { e.preventDefault(); commandIndex = (commandIndex - 1 + commands.length) % Math.max(commands.length, 1); markCommand(); }
     if (e.key === 'Enter' && commands[commandIndex]) { e.preventDefault(); const c = commands[commandIndex]; c.dataset.project ? runProject(c.dataset.project) : runCommand(c.dataset.command); }
-    if (e.key === 'Escape') { e.preventDefault(); setCommandPalette(false); commandTrigger.focus(); }
+  });
+  commandPalette.addEventListener('keydown', e => {      // 목록 버튼에 포커스가 있어도 Esc 로 닫힘
+    if (e.key === 'Escape' && commandPalette.classList.contains('open')) { e.preventDefault(); setCommandPalette(false); commandTrigger.focus(); }
+  });
+  commandPalette.addEventListener('focusout', e => {      // Tab 으로 패널 밖에 나가면 닫음 (열린 채 남지 않게)
+    if (e.relatedTarget && !commandPalette.contains(e.relatedTarget)) setCommandPalette(false);
   });
   commandRows.forEach(row => row.addEventListener('click', () => runCommand(row.dataset.command)));
   document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && !document.querySelector('dialog[open]')) { e.preventDefault(); setCommandPalette(true); } });

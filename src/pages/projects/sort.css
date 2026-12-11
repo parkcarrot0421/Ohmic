@@ -13,3 +13,4 @@
   .sort-option { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 36px; padding: 0 9px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; font: inherit; font-size: 13px; text-align: left; transition: background .16s ease, color .16s ease, transform .16s ease; }
   .sort-option:hover, .sort-option.active { background: var(--accent-soft); color: var(--ink); }
   .sort-option.active::after { content: '✓'; color: var(--accent); font-weight: 800; }
+  .sort-menu.no-items { display: none; }   /* 프로젝트가 없을 때 */

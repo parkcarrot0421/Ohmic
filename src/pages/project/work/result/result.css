@@ -16,7 +16,7 @@
   .rlist ul { display: grid; gap: 6px; max-width: min(100%, 560px); margin: 8px 0 0; padding: 0; list-style: none; }
   .rlist li { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 14px; font-size: 13px; font-weight: 600; animation: wkIn .55s cubic-bezier(.2,.85,.25,1) both; animation-delay: calc(var(--i, 0) * 55ms); }
   .rlist li::before { content: ''; width: 8px; height: 8px; flex: none; border-radius: 50%; background: currentColor; }
-  .rlist li.err { background: var(--accent-soft); color: #c9241f; }
+  .rlist li.err { background: var(--accent-soft); color: var(--danger); }
   .rlist li.amb { background: color-mix(in srgb, #ff9f0a 17%, var(--bg)); color: #b45309; }
   @media (prefers-reduced-motion: reduce) { .rlist, .rlist li { transition: none; animation: none; } }
   .rb { position: relative; width: 64px; height: 0; max-width: 100%; border-radius: 20px; background: color-mix(in srgb, var(--ink) 7%, transparent); overflow: hidden; opacity: 0; }
@@ -33,4 +33,4 @@
   .rgoo i { position: absolute; left: 0; top: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); will-change: transform; }
   .rb.danger .rgoo i { background: #c9241f; }
   .rans { position: absolute; left: 16px; top: 11px; margin: 0; color: var(--ink); font-size: 14px; line-height: 22px; opacity: 0; will-change: transform, opacity; }
-  .rb.danger .rans { color: #c9241f; font-weight: 600; }
+  .rb.danger .rans { color: var(--danger); font-weight: 600; }

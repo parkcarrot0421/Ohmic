@@ -9,4 +9,4 @@
   .cp-w { display: flex; flex-direction: column; align-items: center; will-change: transform; }
   .cp-w b { display: block; height: 18px; font-weight: 500; line-height: 18px; white-space: nowrap; }
   .cp-w b:nth-child(2) { color: #1f9d55; }
-  .cp-w b:nth-child(3) { color: #c9241f; }
+  .cp-w b:nth-child(3) { color: var(--danger); }

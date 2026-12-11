@@ -31,6 +31,7 @@ part(() => {
       });
       $('projectList').classList.toggle('empty', !projects.length);
       $('emptyState').classList.toggle('has-projects', projects.length > 0);
+      $('sortMenu').classList.toggle('no-items', !projects.length);   // 정렬할 프로젝트가 없으면 정렬 버튼을 숨김
     }
     getProject = id => projects.find(p => p.id === id) || null;
     let justMade = null;

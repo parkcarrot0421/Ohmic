@@ -2,12 +2,13 @@
     --bg: #ffffff;
     --panel: #f7f8f6;
     --ink: #202522;
-    --muted: #7a817d;
+    --muted: #646b67;          /* 흰 바탕·패널 위에서 대비 4.5:1 이상 */
     --line: #e4e8e5;
-    --accent: #e5322d;
+    --accent: #d42a25;         /* 흰 글자를 얹어도 대비 4.5:1 이상 */
     --accent-soft: #fff0ef;
     --sidebar: #fbfcfb;
     --board: #14201b;
+    --danger: #c9241f;         /* 위험·오류 글자 */
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -19,6 +20,7 @@
       --sidebar: #151c18;
       --accent-soft: #3a1d1c;
       --board: #0b100d;
+      --danger: #ff6b66;       /* 어두운 바탕에서 대비 4.5:1 이상 */
     }
   }
   * { box-sizing: border-box; }

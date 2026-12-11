@@ -4,7 +4,7 @@
   .pi-one i { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); animation: piPulse 1.6s ease-in-out infinite; }
   .pi-one svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .pi-one span { display: grid; min-width: 0; } .pi-one b { overflow: hidden; font-size: 16px; letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; } .pi-one small { color: var(--muted); font-size: 13px; }
-  .pi-link p.bad { color: #c9241f; } .pi-link p:empty { display: none; }
+  .pi-link p.bad { color: var(--danger); } .pi-link p:empty { display: none; }
   .pi-other { margin: 6px 0 0 -8px; padding: 8px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; } .pi-other:hover { color: var(--ink); }
   .pi-link .pm-actions:has(.pm-create[hidden]) .pm-back { flex: 1; }
   @media (prefers-reduced-motion: reduce) { .pi-one i { animation: none; } }

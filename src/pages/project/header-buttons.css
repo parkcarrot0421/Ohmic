@@ -2,5 +2,5 @@
   .pj-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
   .pj-actions { display: flex; gap: 8px; }
   .pj-actions .ghost { height: 34px; padding: 0 14px; font-size: 13px; }
-  button.ghost.danger { color: #c9241f; }
-  button.ghost.danger:hover { border-color: #c9241f; }
+  button.ghost.danger { color: var(--danger); }
+  button.ghost.danger:hover { border-color: var(--danger); }
