@@ -60,7 +60,7 @@ part(() => {
     const resG = wlGrow(resM, bw, bh, 1.5);
     /* LED 다리 */
     const legs = L.legs.map(t => {
-      const H = loc(t), cor = new Uint8Array(n); wlSeg(cor, bw, bh, H, C0, p * 1.4);
+      const H = loc(t), cor = new Uint8Array(n); wlSeg(cor, bw, bh, H, C0, p * 2.2);   // 다리는 렌즈 가운데로 곧게 가지 않고 옆으로 휘어 나오기도 해서 넉넉히
       const allow = new Uint8Array(n); for (let i = 0; i < n; i++) allow[i] = legOK[i] && cor[i] && !resG[i] && !lens[i] ? 1 : 0;
       const seed = new Uint8Array(n); wlSeg(seed, bw, bh, H, H, p * .5); const m = wlGrowFrom(seed, allow, bw, bh), touch = wlGrow(lens, bw, bh, p * .75);
       let reach = false, cnt = 0; for (let i = 0; i < n; i++) if (m[i]) { cnt++; if (touch[i]) reach = true; }
@@ -128,13 +128,38 @@ part(() => {
       for (let b = 0; b < TB; b++) for (let a = 0; a < NA; a++) { const j = a * TB + b; if (ok[j]) continue; let best = -1, bd = 1e9; for (let a2 = 0; a2 < NA; a2++) if (ok[a2 * TB + b] && Math.abs(a2 - a) < bd) { bd = Math.abs(a2 - a); best = a2; } for (let c = 0; c < 3; c++) col[c][j] = best < 0 ? all[c] / na : col[c][best * TB + b]; }   // 빈 칸은 같은 줄의 가까운 칸으로
       return { col, NA, TB, body };
     };
+    const lensRim = wlGrow(lens, bw, bh, p * .3);
+    const wlTrace = (m, H) => {                         // 구멍에서 다리 방향을 따라 걸어감: 다리가 끝나거나, 렌즈에 닿거나, 크게 꺾이는 곳(렌즈 둘레의 투명한 테두리로 새는 곳)에서 멈춤
+      const on = (x, y) => { const X = Math.round(x), Y = Math.round(y); return X >= 0 && Y >= 0 && X < bw && Y < bh ? m[Y * bw + X] : 0; }, inLens = (x, y) => { const X = Math.round(x), Y = Math.round(y); return X >= 0 && Y >= 0 && X < bw && Y < bh && lensRim[Y * bw + X]; };
+      const toC = Math.atan2(C0[1] - H[1], C0[0] - H[0]); let hd = null, top = 0;   // 처음 방향: 렌즈 쪽 반원에서 구멍 밖(.35칸~1.3칸)으로 다리가 가장 길게 이어지는 쪽
+      for (let da = -88; da <= 88; da += 4) { const t = toC + da * Math.PI / 180, u = [Math.cos(t), Math.sin(t)]; let sc = 0, nn = 0; for (let d = p * .35; d <= p * 1.3; d += 1) { nn++; if (on(H[0] + u[0] * d, H[1] + u[1] * d)) sc++; } sc /= nn; if (sc > top) { top = sc; hd = u; } }
+      if (!hd || top < .5) return null;
+      const st = Math.max(1, p * .12), probe = p * .45, pts = [H.slice()]; let P = H.slice(), len = 0, miss = 0, dMin = 1e9, kMin = 1;
+      for (let it = 0; it < 400; it++) {
+        let best = null; for (let da = -36; da <= 36; da += 4) {
+          const t = Math.atan2(hd[1], hd[0]) + da * Math.PI / 180, u = [Math.cos(t), Math.sin(t)]; let sc = 0, nn = 0;
+          for (let d = st; d <= probe; d += 1) { nn++; if (on(P[0] + u[0] * d, P[1] + u[1] * d)) sc++; }
+          sc = sc / nn - Math.abs(da) / 400; if (!best || sc > best.sc) best = { sc, u };
+        }
+        const N = [P[0] + best.u[0] * st, P[1] + best.u[1] * st];
+        if (inLens(N[0], N[1])) { pts.push(N); break; }
+        if (best.sc < .55 || !on(N[0], N[1])) { if (len < p * .45 && ++miss < 6) { P = N; len += st; continue; } break; }   // 구멍 자리는 다리가 안 보여도 건너감
+        const turn = best.u[0] * hd[0] + best.u[1] * hd[1]; hd = [hd[0] * .6 + best.u[0] * .4, hd[1] * .6 + best.u[1] * .4]; const hl = Math.hypot(...hd); hd = [hd[0] / hl, hd[1] / hl];
+        const dc = Math.hypot(N[0] - C0[0], N[1] - C0[1]); if (dc < dMin) { dMin = dc; kMin = pts.length + 1; }
+        if (turn < Math.cos(30 * Math.PI / 180) || dc > dMin + p * .15) break;   // 다리는 렌즈로 다가감: 렌즈에서 멀어지기 시작하면 다리가 아닌 것(렌즈 테두리·그림자)을 따라가는 것
+        P = N; len += st; pts.push(N);
+      }
+      pts.length = Math.min(pts.length, Math.max(kMin, 2)); if (wlLen(pts) < p * .7 || pts.length < 4) return null;
+      return wlEven(wlSmooth(pts, 1.5), 20);
+    };
     const lensNear = wlGrow(lens, bw, bh, p * .8);
     const legOut = legs.map(g => {                     // LED 다리: 구멍 → 렌즈 의 중심선(휜 모양)과 굵기·단면 색
-      if (!g.m) return null; const c = wlPath(g.m, bw, bh, g.H, 20, lensStop) || wlPath(g.m, bw, bh, g.H, 20, lensNear); if (!c) return null;   // 렌즈 바로 밑까지 못 가면 조금 떨어진 곳까지
+      if (!g.m) return null; const c = wlTrace(g.m, g.H) || wlPath(g.m, bw, bh, g.H, 20, lensStop) || wlPath(g.m, bw, bh, g.H, 20, lensNear); if (!c) return null;   // 다리를 따라 끝까지. 못 따라가면 렌즈 바로 밑까지, 그래도 못 가면 조금 떨어진 곳까지
       const pf = crossOf(c, skipLed); if (!pf) return null;
       return { c: c.map(q => [q[0] + x0, q[1] + y0]), ...pf, ...texOf(c, pf) };
     });
-    if (!legOut[0] && legOut[1]) legOut[0] = { ...legOut[1], copy: true }; if (!legOut[1] && legOut[0]) legOut[1] = { ...legOut[0], copy: true };   // 한쪽 다리를 못 찾으면 다른 쪽 다리 모양을 씀
+    const nearLens = wlGrow(lens, bw, bh, p * .9), underLens = H => { const x = Math.round(H[0]), y = Math.round(H[1]); return x >= 0 && y >= 0 && x < bw && y < bh && (al[y * bw + x] > .3 || nearLens[y * bw + x]); };   // 렌즈 바로 옆 구멍에 꽂혀 다리가 안 보이던 것
+    [0, 1].forEach(i => { if (!legOut[i] && legOut[1 - i]) legOut[i] = { ...legOut[1 - i], copy: true, hidden: underLens(legs[i].H) }; });   // 한쪽 다리를 못 찾으면 다른 쪽 다리 모양을 씀. 렌즈 밑에 가려 안 보이던 다리는 옮겨도 그리지 않음
     /* 가려졌던 저항 다리: 보이는 끝의 방향으로 나와 구멍으로 들어가게 이어 그림 */
     const patch = new Uint8ClampedArray(n * 4); for (let i = 0; i < n; i++) if (M[i]) { for (let c = 0; c < 3; c++) patch[i * 4 + c] = B[c][i]; patch[i * 4 + 3] = 255; }
     const glow = wlGrow(lens, bw, bh, p * 1.1), bodyG = resBody ? wlGrow(resBody, bw, bh, p * .25) : new Uint8Array(n), skipRes = new Uint8Array(n); for (let i = 0; i < n; i++) skipRes[i] = glow[i] || bodyG[i] || hole[i] || legW[i] ? 1 : 0;
