@@ -12,7 +12,12 @@ part(() => {
     // 렌즈와 이미 찾은 선은 다리로 세지 않음
     const no = new Uint8Array(n); let dr = Math.max(1, Math.round(p * .1));
     const mark = q => { const x = q % w, y = (q / w) | 0; for (let dy = -dr; dy <= dr; dy++) for (let dx = -dr; dx <= dr; dx++) { const a = x + dx, b = y + dy; if (a >= 0 && b >= 0 && a < w && b < h) no[b * w + a] = 1; } };
-    wires.forEach(wv => wv.px.forEach(mark));
+    wires.forEach(wv => {                      // 커넥터 머리 직사각형을 알면: 머리와 머리에서 멀리(2.5칸 넘게) 간 선만 막음. 머리 옆에 번진 덩어리(저항 다리가 커넥터 옆을 지나며 같이 묶임)는 막지 않음
+      const B = wv.boxes, pl = (wv.plugs || []).filter(Boolean);
+      if (!B || !B.length || !pl.length) { wv.px.forEach(mark); return; }
+      for (const q of wv.px) { const x = q % w, y = (q / w) | 0;
+        if (B.some(b => { const a = (x - b.cx) * b.ex + (y - b.cy) * b.ey, c = (y - b.cy) * b.ex - (x - b.cx) * b.ey; return Math.abs(c) <= b.hw && a >= b.lo && a <= b.hi; }) || pl.every(c => Math.hypot(c.px - x, c.py - y) > 2.5 * p)) mark(q); }
+    });
     const dr0 = dr; dr = rim ? Math.max(dr0, Math.round(p * .22)) : dr0; blockPx.forEach(mark); dr = dr0;   // 렌즈·저항 둘레의 어두운 테두리(흐림)도 다리로 세지 않게 조금 넓게
     const s = new Float32Array(n), K = [.24, .52, .24];
     const tmp = new Float32Array(n); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let t = 0; for (let k = -1; k <= 1; k++) t += K[k + 1] * gray[y * w + Math.min(w - 1, Math.max(0, x + k))]; tmp[y * w + x] = t; }

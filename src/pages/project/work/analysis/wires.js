@@ -286,6 +286,7 @@ part(() => {
       if (!boxes.length) { wv.outline = new Int32Array(0); wv.lx = wv.plug ? Math.round(wv.plug.px) : 0; wv.ly = wv.plug ? Math.round(wv.plug.py) : 0; wv.role = null; return; }
       const inBox = q => { const x = q % w, y = (q / w) | 0; return boxes.some(b => { const a = (x - b.cx) * b.ex + (y - b.cy) * b.ey, c = (y - b.cy) * b.ex - (x - b.cx) * b.ey;
         return Math.abs(c) <= b.hw && a >= b.lo && a <= b.hi; }); };
+      wv.boxes = boxes;                                                                         // 다리 찾기에서 씀: 커넥터 머리 직사각형 밖으로 번진 덩어리(저항 다리·그림자)는 다리 흔적을 가리지 않게
       const heads = new Set(); for (const hd of wv.heads) for (const q of hd.px) heads.add(q);
       line = [...new Set([...line, ...heads])].filter(inBox);
       const inLine = new Set(line);
