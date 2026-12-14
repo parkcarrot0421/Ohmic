@@ -49,9 +49,17 @@ part(() => {
       const d = new Date(), z = n => String(n).padStart(2, '0');
       return new File([blob], `pi_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.jpg`, { type: blob.type });
     }
-    const piSnap = async url => piFile(await piGet(url, '/capture', {}, 20000));   // 바로 한 장
+    async function piTurnSync(url) {                       // 사진 방향은 파이에 저장된 값을 따름 → 어느 컴퓨터에서 찍어도 같은 방향. 파이에 값이 없으면 이 브라우저 값을 파이에 올림
+      try {
+        const v = JSON.parse(await (await piGet(url, '/turn', {}, 4000)).text()).turn;
+        if (v === '0' || v === '180') { try { localStorage.setItem(PI_TURN, v); } catch {} }
+        else { let mine = null; try { mine = localStorage.getItem(PI_TURN); } catch {} if (mine === '0' || mine === '180') await piGet(url, '/turn', { v: mine }, 4000); }
+      } catch {}                                            // 예전 파이 프로그램(/turn 없음)이면 이 브라우저 값 그대로
+    }
+    const piSnap = async url => { await piTurnSync(url); return piFile(await piGet(url, '/capture', {}, 20000)); };   // 바로 한 장
     async function piRun(url) {                            // 파이에서 찍기: 촬영 대기 → 파이 화면의 촬영 버튼 → 사진 받기. 취소하면 null
       const json = async (...a) => JSON.parse(await (await piGet(url, ...a)).text());
+      await piTurnSync(url);
       const { sid } = await json('/arm', {}, 8000);
       const stop = new AbortController(); let user = false;
       piBar.querySelector('span').textContent = '파이에서 촬영 버튼을 눌러 주세요'; piBar.hidden = false;
@@ -73,6 +81,7 @@ part(() => {
     }
     async function piWeb(url) {                            // 웹에서 찍기: 실시간 화면을 보고 촬영 버튼. 닫으면 null
       await piGet(url, '/state', {}, 8000);                // 연결·토큰부터 확인
+      await piTurnSync(url);
       const d = $('camDlg'), img = $('camDlgImg'), x = d.querySelector('.cam-x'), b = d.querySelector('.cam-shot');
       return new Promise((ok, no) => {
         let over = false;

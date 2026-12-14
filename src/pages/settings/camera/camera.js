@@ -16,7 +16,8 @@ part(() => {
       clearTimeout(camT);
       if (!camSeen()) { camLive(false); camSeq++; camPanel.classList.remove('other'); return; }
       document.querySelectorAll('[name=camMode]').forEach(r => { r.checked = r.value === piMode(); });
-      document.querySelectorAll('[name=camTurn]').forEach(r => { r.checked = r.value === piTurned(); });
+      const turnMark = () => document.querySelectorAll('[name=camTurn]').forEach(r => { r.checked = r.value === piTurned(); });
+      turnMark(); const u = piLink(); if (u) piTurnSync(u).then(turnMark);   // 다른 컴퓨터에서 바꾼 방향도 보이게
       camCheck();
       const again = () => { camT = setTimeout(() => { if (!camSeen()) { camLive(false); return; } if (!document.hidden) camCheck(true); again(); }, 10000); }; again();
     }
@@ -36,7 +37,8 @@ part(() => {
       b.disabled = false;
     });
     document.querySelectorAll('[name=camMode]').forEach(r => r.addEventListener('change', () => { try { localStorage.setItem(PI_MODE, r.value); } catch {} }));
-    document.querySelectorAll('[name=camTurn]').forEach(r => r.addEventListener('change', () => { try { localStorage.setItem(PI_TURN, r.value); } catch {} if (camLiveOn.checked) camImg.classList.toggle('turn', r.value === '180'); else { camFree(); camLive(false); } }));
+    document.querySelectorAll('[name=camTurn]').forEach(r => r.addEventListener('change', () => { try { localStorage.setItem(PI_TURN, r.value); } catch {} { const u = piLink(); if (u) piGet(u, '/turn', { v: r.value }, 4000).catch(() => {}); }   // 파이에도 저장: 다른 컴퓨터도 같은 방향
+      if (camLiveOn.checked) camImg.classList.toggle('turn', r.value === '180'); else { camFree(); camLive(false); } }));
     /* 연결 */
     const camHosts = () => {                                 // 적은 이름이 있으면 그것만, 없으면 흔한 이름을 함께 찾아봄
       const v = $('camHost').value.trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, ''), port = h => /:\d+$/.test(h) ? h : h + ':5000';

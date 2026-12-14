@@ -174,6 +174,23 @@ def health():
     return jsonify(ok=True, camera=not cam_err)
 
 
+TURN_FILE = os.path.expanduser("~/.ohmic_turn")
+
+
+@app.get("/turn")                                    # 사진 방향(0 · 180): 웹 설정에서 바꾸면 여기에 저장되어 어느 컴퓨터에서 찍어도 같게
+def turn():
+    need()
+    v = request.args.get("v")
+    if v in ("0", "180"):
+        with open(TURN_FILE, "w") as f:
+            f.write(v)
+    try:
+        cur = open(TURN_FILE).read().strip()
+    except OSError:
+        cur = None
+    return jsonify(turn=cur if cur in ("0", "180") else None)
+
+
 @app.get("/capture")                                 # 화면 없이 바로 한 장 (확인용)
 def capture():
     need()
