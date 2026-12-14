@@ -180,16 +180,21 @@ part(() => {
       const comp = comps[ci], hx = (hd.minx + hd.maxx) / 2, hy = (hd.miny + hd.maxy) / 2;
       const atEdge = hd.from != null || hd.clip || Math.min(hd.minx, hd.miny, w - 1 - hd.maxx, h - 1 - hd.maxy) <= 2;   // 사진 끝·보드 밖에 걸친 것은 저항 색 띠일 수 없음
       if (skip && !atEdge && hx > skip[0] + p && hx < skip[1] - p && hy > skip[2] + p && hy < skip[3] - p) continue;     // 저항 몸통 위의 것(색 띠)은 제외. skip 은 몸통보다 한 칸씩 넓어 바로 옆 커넥터까지 빠지지 않게 줄여서 봄
-      let wx = 0, wy = 0, wn = 0;                                                             // 커넥터 근처 선의 무게중심 = 선이 들어오는 쪽
+      let wx = 0, wy = 0, wn = 0, bx = 0, by = 0, bn = 0;                                     // 커넥터 근처 선의 무게중심 = 선이 들어오는 쪽
       for (const q of comp.px) { if (!full[q] || headZone[q]) continue; const x = q % w, y = (q / w) | 0;
-        if (x > hd.minx - 4 * p && x < hd.maxx + 4 * p && y > hd.miny - 4 * p && y < hd.maxy + 4 * p) { wx += x; wy += y; wn++; } }
+        if (x > hd.minx - 4 * p && x < hd.maxx + 4 * p && y > hd.miny - 4 * p && y < hd.maxy + 4 * p) { wx += x; wy += y; wn++; if (region && region[q]) { bx += x; by += y; bn++; } } }
+      if (bn >= p * p) [wx, wy, wn] = [bx, by, bn];                                           // 보드 위 선만으로 셈: 밝은 사진은 보드 밖 책상(어두운 바탕)까지 선 덩어리에 붙어 무게중심이 엉뚱한 쪽으로 감
       if (!wn) { wx = (comp.minx + comp.maxx) / 2; wy = (comp.miny + comp.maxy) / 2; } else { wx /= wn; wy /= wn; }
       let cut = hd.from != null;                                                                // 사진 끝·보드 밖 검은 것에 잘린 커넥터: 꽂힌 구멍이 커넥터 끝에 살짝 보이기도 함
       if (cut) [wx, wy] = [[hd.minx - p, hy], [hd.maxx + p, hy], [hx, hd.miny - p], [hx, hd.maxy + p]][hd.from];
       else {                                                                                 // 커넥터가 사진 가장자리에 붙었거나 선 무게중심이 커넥터 안쪽이면: 선은 가장 가까운 사진 가장자리에서 들어옴
         const ed = [hd.minx, w - 1 - hd.maxx, hd.miny, h - 1 - hd.maxy], k = ed.indexOf(Math.min(...ed));
         const inHead = wx > hd.minx && wx < hd.maxx && wy > hd.miny && wy < hd.maxy;
-        if (ed[k] <= Math.max(2, .25 * p) || inHead && ed[k] < 2 * p) [wx, wy] = [[hd.minx - p, hy], [hd.maxx + p, hy], [hx, hd.miny - p], [hx, hd.maxy + p]][k];
+        const ext = [hd.minx - comp.minx, comp.maxx - hd.maxx, hd.miny - comp.miny, comp.maxy - hd.maxy], bw = hd.maxx - hd.minx, bh = hd.maxy - hd.miny;
+        const ax = bw > 1.4 * bh ? 0 : bh > 1.4 * bw ? 2 : -1, e2 = ax < 0 ? -1 : ext[ax] > ext[ax + 1] ? ax : ax + 1;   // 길쭉한 커넥터: 선은 긴 쪽 끝으로 나감 → 선 덩어리가 커넥터 밖으로 훨씬 더 뻗은 끝
+        const longEnd = e2 >= 0 && ext[e2] > p && ext[e2] > 1.5 * ext[e2 ^ 1];
+        if (ed[k] <= Math.max(2, .25 * p)) [wx, wy] = [[hd.minx - p, hy], [hd.maxx + p, hy], [hx, hd.miny - p], [hx, hd.maxy + p]][k];
+        else if (inHead && ed[k] < 2 * p) [wx, wy] = [[hd.minx - p, hy], [hd.maxx + p, hy], [hx, hd.miny - p], [hx, hd.maxy + p]][longEnd ? e2 : k];   // 무게중심이 커넥터 안이면 선이 뻗은 끝, 그것도 모르면 가까운 사진 가장자리
         cut = ed[k] <= 2 || !!hd.clip;                                       // 보드 밖 검은 것에서 잘라 낸 조각도 잘린 커넥터
       }
       let plugC = null, pd = -1;

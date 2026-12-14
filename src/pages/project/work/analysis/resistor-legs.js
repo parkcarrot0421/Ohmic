@@ -57,7 +57,7 @@ part(() => {
     const good = found.filter(f => f.len > .5 && f.extra < 1.2 + .9 * f.len).sort((a, b) => b.len - a.len);
     // 다른 다리의 길이 바로 옆을 지나가는 구멍은 지나친 구멍이므로 제외
     const passed = (f, o) => o.path.some((i, k) => k > p * .8 && Math.hypot(i % gw + ax - f.c.px, ((i / gw) | 0) + ay - f.c.py) < .75 * p);   // 다리가 비스듬히 지나가면 지나친 구멍과 0.7칸쯤 떨어짐
-    const ends = good.filter(f => !good.some(o => o !== f && o.len > f.len && passed(f, o)));
+    const ends = good.filter(f => !good.some(o => o !== f && o.len > f.len && o.extra < f.extra + 1 && passed(f, o)));   // 더 먼 구멍까지 가는 길이 어두운 다리 흔적을 벗어나 크게 돌아가면(extra 큼) 진짜 다리가 아님 → 지나친 구멍으로 보지 않음
     const opts = [];
     for (let i = 0; i < ends.length; i++) for (let j = i + 1; j < ends.length; j++) {
       const A = ends[i], B = ends[j], a = new Set(A.path), share = B.path.filter(q => a.has(q)).length / Math.min(A.path.length, B.path.length);

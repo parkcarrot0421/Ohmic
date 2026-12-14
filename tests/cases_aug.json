@@ -146,6 +146,42 @@
    ]
   },
   {
+   "file": "aug/app_1_bright2.jpg",
+   "desc": "앱에서 찍은 사진(보드 왼쪽 반): 파란 커넥터 위 전원줄, 초록 커넥터 E1이 LED 밑에 숨음, LED C2-C3, 저항 A4-(4,13) [bright2]",
+   "total": 830,
+   "wires": 2,
+   "wireAt": [
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     13
+    ]
+   ],
+   "led": [
+    [
+     2,
+     9
+    ],
+    [
+     3,
+     9
+    ]
+   ],
+   "resistor": [
+    [
+     4,
+     11
+    ],
+    [
+     4,
+     13
+    ]
+   ]
+  },
+  {
    "file": "aug/app_1_tiltTop.jpg",
    "desc": "앱에서 찍은 사진(보드 왼쪽 반): 파란 커넥터 위 전원줄, 초록 커넥터 E1이 LED 밑에 숨음, LED C2-C3, 저항 A4-(4,13) [tiltTop]",
    "total": 830,
@@ -184,6 +220,114 @@
   {
    "file": "aug/app_1_tiltSide.jpg",
    "desc": "앱에서 찍은 사진(보드 왼쪽 반): 파란 커넥터 위 전원줄, 초록 커넥터 E1이 LED 밑에 숨음, LED C2-C3, 저항 A4-(4,13) [tiltSide]",
+   "total": 830,
+   "wires": 2,
+   "wireAt": [
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     13
+    ]
+   ],
+   "led": [
+    [
+     2,
+     9
+    ],
+    [
+     3,
+     9
+    ]
+   ],
+   "resistor": [
+    [
+     4,
+     11
+    ],
+    [
+     4,
+     13
+    ]
+   ]
+  },
+  {
+   "file": "aug/app_1_tiltTop4.jpg",
+   "desc": "앱에서 찍은 사진(보드 왼쪽 반): 파란 커넥터 위 전원줄, 초록 커넥터 E1이 LED 밑에 숨음, LED C2-C3, 저항 A4-(4,13) [tiltTop4]",
+   "total": 830,
+   "wires": 2,
+   "wireAt": [
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     13
+    ]
+   ],
+   "led": [
+    [
+     2,
+     9
+    ],
+    [
+     3,
+     9
+    ]
+   ],
+   "resistor": [
+    [
+     4,
+     11
+    ],
+    [
+     4,
+     13
+    ]
+   ]
+  },
+  {
+   "file": "aug/app_1_tiltTopR.jpg",
+   "desc": "앱에서 찍은 사진(보드 왼쪽 반): 파란 커넥터 위 전원줄, 초록 커넥터 E1이 LED 밑에 숨음, LED C2-C3, 저항 A4-(4,13) [tiltTopR]",
+   "total": 830,
+   "wires": 2,
+   "wireAt": [
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     13
+    ]
+   ],
+   "led": [
+    [
+     2,
+     9
+    ],
+    [
+     3,
+     9
+    ]
+   ],
+   "resistor": [
+    [
+     4,
+     11
+    ],
+    [
+     4,
+     13
+    ]
+   ]
+  },
+  {
+   "file": "aug/app_1_tiltSide5.jpg",
+   "desc": "앱에서 찍은 사진(보드 왼쪽 반): 파란 커넥터 위 전원줄, 초록 커넥터 E1이 LED 밑에 숨음, LED C2-C3, 저항 A4-(4,13) [tiltSide5]",
    "total": 830,
    "wires": 2,
    "wireAt": [
@@ -470,6 +614,42 @@
    ]
   },
   {
+   "file": "aug/app_2_bright2.jpg",
+   "desc": "app_1 회로, 보드 전체. 파란 커넥터가 사진 위·왼쪽 끝에 잘림 [bright2]",
+   "total": 830,
+   "wires": 2,
+   "wireAt": [
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     13
+    ]
+   ],
+   "led": [
+    [
+     2,
+     9
+    ],
+    [
+     3,
+     9
+    ]
+   ],
+   "resistor": [
+    [
+     4,
+     11
+    ],
+    [
+     4,
+     13
+    ]
+   ]
+  },
+  {
    "file": "aug/app_2_tiltTop.jpg",
    "desc": "app_1 회로, 보드 전체. 파란 커넥터가 사진 위·왼쪽 끝에 잘림 [tiltTop]",
    "total": 830,
@@ -508,6 +688,114 @@
   {
    "file": "aug/app_2_tiltSide.jpg",
    "desc": "app_1 회로, 보드 전체. 파란 커넥터가 사진 위·왼쪽 끝에 잘림 [tiltSide]",
+   "total": 830,
+   "wires": 2,
+   "wireAt": [
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     13
+    ]
+   ],
+   "led": [
+    [
+     2,
+     9
+    ],
+    [
+     3,
+     9
+    ]
+   ],
+   "resistor": [
+    [
+     4,
+     11
+    ],
+    [
+     4,
+     13
+    ]
+   ]
+  },
+  {
+   "file": "aug/app_2_tiltTop4.jpg",
+   "desc": "app_1 회로, 보드 전체. 파란 커넥터가 사진 위·왼쪽 끝에 잘림 [tiltTop4]",
+   "total": 830,
+   "wires": 2,
+   "wireAt": [
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     13
+    ]
+   ],
+   "led": [
+    [
+     2,
+     9
+    ],
+    [
+     3,
+     9
+    ]
+   ],
+   "resistor": [
+    [
+     4,
+     11
+    ],
+    [
+     4,
+     13
+    ]
+   ]
+  },
+  {
+   "file": "aug/app_2_tiltTopR.jpg",
+   "desc": "app_1 회로, 보드 전체. 파란 커넥터가 사진 위·왼쪽 끝에 잘림 [tiltTopR]",
+   "total": 830,
+   "wires": 2,
+   "wireAt": [
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     13
+    ]
+   ],
+   "led": [
+    [
+     2,
+     9
+    ],
+    [
+     3,
+     9
+    ]
+   ],
+   "resistor": [
+    [
+     4,
+     11
+    ],
+    [
+     4,
+     13
+    ]
+   ]
+  },
+  {
+   "file": "aug/app_2_tiltSide5.jpg",
+   "desc": "app_1 회로, 보드 전체. 파란 커넥터가 사진 위·왼쪽 끝에 잘림 [tiltSide5]",
    "total": 830,
    "wires": 2,
    "wireAt": [
@@ -794,6 +1082,42 @@
    ]
   },
   {
+   "file": "aug/app_3_bright2.jpg",
+   "desc": "app_1 회로, 보드 전체 다른 각도. 초록 커넥터 비스듬 [bright2]",
+   "total": 830,
+   "wires": 2,
+   "wireAt": [
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     13
+    ]
+   ],
+   "led": [
+    [
+     2,
+     9
+    ],
+    [
+     3,
+     9
+    ]
+   ],
+   "resistor": [
+    [
+     4,
+     11
+    ],
+    [
+     4,
+     13
+    ]
+   ]
+  },
+  {
    "file": "aug/app_3_tiltTop.jpg",
    "desc": "app_1 회로, 보드 전체 다른 각도. 초록 커넥터 비스듬 [tiltTop]",
    "total": 830,
@@ -832,6 +1156,114 @@
   {
    "file": "aug/app_3_tiltSide.jpg",
    "desc": "app_1 회로, 보드 전체 다른 각도. 초록 커넥터 비스듬 [tiltSide]",
+   "total": 830,
+   "wires": 2,
+   "wireAt": [
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     13
+    ]
+   ],
+   "led": [
+    [
+     2,
+     9
+    ],
+    [
+     3,
+     9
+    ]
+   ],
+   "resistor": [
+    [
+     4,
+     11
+    ],
+    [
+     4,
+     13
+    ]
+   ]
+  },
+  {
+   "file": "aug/app_3_tiltTop4.jpg",
+   "desc": "app_1 회로, 보드 전체 다른 각도. 초록 커넥터 비스듬 [tiltTop4]",
+   "total": 830,
+   "wires": 2,
+   "wireAt": [
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     13
+    ]
+   ],
+   "led": [
+    [
+     2,
+     9
+    ],
+    [
+     3,
+     9
+    ]
+   ],
+   "resistor": [
+    [
+     4,
+     11
+    ],
+    [
+     4,
+     13
+    ]
+   ]
+  },
+  {
+   "file": "aug/app_3_tiltTopR.jpg",
+   "desc": "app_1 회로, 보드 전체 다른 각도. 초록 커넥터 비스듬 [tiltTopR]",
+   "total": 830,
+   "wires": 2,
+   "wireAt": [
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     13
+    ]
+   ],
+   "led": [
+    [
+     2,
+     9
+    ],
+    [
+     3,
+     9
+    ]
+   ],
+   "resistor": [
+    [
+     4,
+     11
+    ],
+    [
+     4,
+     13
+    ]
+   ]
+  },
+  {
+   "file": "aug/app_3_tiltSide5.jpg",
+   "desc": "app_1 회로, 보드 전체 다른 각도. 초록 커넥터 비스듬 [tiltSide5]",
    "total": 830,
    "wires": 2,
    "wireAt": [

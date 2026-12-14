@@ -90,7 +90,7 @@ part(() => {
           const sc2 = cand.filter(t => !isRail(t.c.y) && t.score >= 12 && lensD(t.c) < 1.4 * p).map(t => {
             const vx = t.c.px - body.x, vy = t.c.py - body.y, cs = Math.abs(vx * ux + vy * uy) / (Math.hypot(vx, vy) || 1); return { t, v: t.score * (.3 + .7 * cs) };
           }).sort((m, k) => k.v - m.v);
-          if (sc2[0] && sc2[0].t.score >= 15 && (!sc2[1] || sc2[0].v >= 1.3 * sc2[1].v)) {
+          if (sc2[0] && sc2[0].t.score >= 15 && (!sc2[1] || sc2[0].v >= 1.2 * sc2[1].v)) {   // 추측이라 확인 필요(unsure)로 남김: 둘째 후보보다 조금만 뚜렷해도 씀 (비스듬한 사진은 차이가 줄어듦)
             const f = sc2[0].t.c, pair = cells.filter(o => o.y === f.y && Math.abs(o.x - f.x) === 1).sort((m, k) => Math.hypot(m.px - body.x, m.py - body.y) - Math.hypot(k.px - body.x, k.py - body.y))[0];
             axisLegs = pair ? (f.x < pair.x ? [f, pair] : [pair, f]) : [f, null];
           }

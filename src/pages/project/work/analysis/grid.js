@@ -40,7 +40,11 @@ part(() => {
       const rowInfo = rows.map(m => {
         const xs = m.map(i => X[i]).sort((a, b) => a - b), df = [];
         for (let i = 1; i < xs.length; i++) { const d = xs[i] - xs[i - 1]; if (d > pitch * 0.8 && d < pitch * 1.25) df.push(d); }
-        return { idx: m, min: xs[0], max: xs[xs.length - 1], pr: df.length ? median(df) : pitch };
+        const pr = df.length ? median(df) : pitch;
+        let run = 0, top = 0, per = 0, prev2 = false;            // 전원줄은 구멍 5개마다 한 칸씩 비어 있음: '1 1 1 1 2' 무늬가 되풀이되면 전원줄, 빈칸 없이 8칸 넘게 이어지면 단자줄
+        for (let i = 1; i < xs.length; i++) { const d = (xs[i] - xs[i - 1]) / pr;
+          if (d > .8 && d < 1.25) { run++; top = Math.max(top, run); } else { if (d > 1.7 && d < 2.4) { if (prev2 && run === 4) per++; prev2 = true; } else prev2 = false; run = 0; } }
+        return { idx: m, min: xs[0], max: xs[xs.length - 1], pr, rail: per >= 2 && top <= 5 ? 1 : top >= 8 ? -1 : 0 };
       });
       const pBar = median(rowInfo.map(r => r.pr));
       // 줄 번호를 '찾은 순서'가 아니라 실제 세로 위치로 정함: 전원줄·단자·가운데 홈 사이 간격(PHYS)에 맞춰 배정.
@@ -49,7 +53,8 @@ part(() => {
       let fy = null;
       for (let s = 0.85; s <= 1.151; s += 0.01) for (let a = 0; a < yc.length; a++) for (let j = 0; j < NROWS; j++) {
         const unit = pBar * s, y0 = yc[a] - PHYS[j] * unit, as = []; let e = 0;
-        for (const v of yc) { const u = (v - y0) / unit, r = nearestRow(u), d = Math.abs(u - PHYS[r]); as.push(d < 0.35 ? r : -1); e += Math.min(d, 0.5); }
+        yc.forEach((v, ri) => { const u = (v - y0) / unit, r = nearestRow(u), d = Math.abs(u - PHYS[r]); as.push(d < 0.35 ? r : -1); e += Math.min(d, 0.5);
+          if (d < 0.35 && rowInfo[ri].rail && (rowInfo[ri].rail > 0) !== isRail(r)) e += 1; });   // 줄 무늬(전원줄/단자줄)와 다른 줄 번호면 감점: 전원↔단자 틈(2.9)과 가운데 홈(3.0)은 간격만으로 구분이 안 됨
         const used = new Set(); for (const r of as) if (r >= 0) { if (used.has(r)) e += 0.5; used.add(r); }
         if (!fy || e < fy.e) fy = { e, as };
       }

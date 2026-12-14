@@ -55,7 +55,7 @@ part(() => {
     }
     return Math.abs(up) >= 2 ? up : 0;   // 한 글자만으로는 정하지 않음 (구멍·기호를 숫자로 잘못 읽는 일이 있음)
   }
-  function recheck(data, w, h, fit, p, tpl) {   // 격자로 보충한 자리를 다시 봄: 이 사진에서 학습한 구멍 모양과 닮았으면 '직접 인식'으로 올림
+  function holeLook(data, w, h, p, tpl) {      // 이 사진에서 학습한 구멍 모양(tpl)과 한 자리를 비교하는 도구
     const N = 9, L = p * 0.9, n = N * N;
     const g = (x, y) => { x = Math.min(w - 1.001, Math.max(0, x)); y = Math.min(h - 1.001, Math.max(0, y));
       const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, v = (xx, yy) => { const q = (yy * w + xx) * 4; return 0.299 * data[q] + 0.587 * data[q + 1] + 0.114 * data[q + 2]; };
@@ -70,18 +70,56 @@ part(() => {
         if (Math.abs(i - 4) <= 1 && Math.abs(j - 4) <= 1) { ctr += v; cn++; } else if (i === 0 || j === 0 || i === N - 1 || j === N - 1) { edge += v; en++; } }
       return { ncc: d / n, con: edge / en - ctr / cn };
     };
-    const det = fit.cells.filter(c => !c.inferred), step = Math.max(1, Math.ceil(det.length / 200));
-    const cons = []; for (let i = 0; i < det.length; i += step) cons.push(look(det[i].px, det[i].py).con);
-    cons.sort((a, b) => a - b); const ref = cons[cons.length >> 1] || 0;
     const R = Math.max(2, Math.round(p * .25)), st = Math.max(1, Math.round(p / 12));
+    let minCon = 4;
+    const find = (x, y) => {                   // 자리 근처(1/4칸)에서 구멍 모양과 가장 닮은 곳. 충분히 닮았으면 그 자리, 아니면 null
+      if (x < 0 || y < 0 || x >= w || y >= h) return null;
+      let best = null;
+      for (let dy = -R; dy <= R; dy += st) for (let dx = -R; dx <= R; dx += st) { const s = look(x + dx, y + dy); if (!best || s.ncc > best.ncc) best = { ...s, dx, dy }; }
+      return best.ncc >= .62 && best.con >= minCon ? best : null;   // 빛 반사로 흐려도 모양이 같으면 구멍
+    };
+    const learn = cells => {                   // 어두운 정도 기준: 직접 본 구멍들의 중앙값의 30%
+      const det = cells.filter(c => !c.inferred), step = Math.max(1, Math.ceil(det.length / 200));
+      const cons = []; for (let i = 0; i < det.length; i += step) cons.push(look(det[i].px, det[i].py).con);
+      cons.sort((a, b) => a - b); minCon = Math.max(4, (cons[cons.length >> 1] || 0) * .3);
+    };
+    return { find, learn };
+  }
+  function recheck(data, w, h, fit, p, tpl) {   // 격자로 보충한 자리를 다시 봄: 이 사진에서 학습한 구멍 모양과 닮았으면 '직접 인식'으로 올림
+    const H = holeLook(data, w, h, p, tpl); H.learn(fit.cells);
     let ok = 0;
     for (const c of fit.cells) {
       if (!c.inferred) continue;
-      let best = null;
-      for (let dy = -R; dy <= R; dy += st) for (let dx = -R; dx <= R; dx += st) { const s = look(c.px + dx, c.py + dy); if (!best || s.ncc > best.ncc) best = { ...s, dx, dy }; }
-      if (best.ncc >= .62 && best.con >= Math.max(4, ref * .3)) { c.px += best.dx; c.py += best.dy; c.inferred = false; c.rechecked = true; ok++; }   // 빛 반사로 흐려도 모양이 같으면 구멍
+      const b = H.find(c.px, c.py);
+      if (b) { c.px += b.dx; c.py += b.dy; c.inferred = false; c.rechecked = true; ok++; }
     }
     fit.detected += ok; fit.inferred -= ok; fit.rechecked = ok;
+  }
+  function edgeShift(data, w, h, fit, p, tpl) {   // 보드 한쪽 끝 열들이 흐려(빛 반사·비스듬함) 통째로 안 잡히면 열 번호가 6칸(전원줄 묶음 하나) 밀려도 전원줄 무늬로는 모름
+    // → 격자를 보드 끝 너머로 6칸 늘려 그 자리에 흐린 구멍이 줄줄이 보이면 그쪽으로 6칸 옮김
+    const det = fit.cells.filter(c => !c.inferred);
+    if (fit.cells.length < 800 || det.length < 200) return;
+    const W = Math.max(w, h) / 2, nx = v => (v - 31) / 31, ny = v => (v - 9.5) / 10;
+    const Hi = fitHomography(det.map(c => [nx(c.x), ny(PHYS[c.y])]), det.map(c => [(c.px - w / 2) / W, (c.py - h / 2) / W]));
+    if (!Hi) return;
+    const pred = (x, y) => { const a = nx(x), b = ny(PHYS[y]), d = Hi[6] * a + Hi[7] * b + 1; return [((Hi[0] * a + Hi[1] * b + Hi[2]) / d) * W + w / 2, ((Hi[3] * a + Hi[4] * b + Hi[5]) / d) * W + h / 2]; };
+    const L = holeLook(data, w, h, p, tpl); L.learn(fit.cells);
+    const S = 6;
+    for (const dir of [1, -1]) {               // 1: 62번 열 너머(63~68)에 구멍이 있으면 모든 열 -6, -1: 0번 열 앞(-1~-6)에 있으면 +6
+      let cols = 0, all = 0;                   // 바로 옆 한 칸(k=1)은 줄 글자(A~J) 자리라 구멍처럼 보일 수 있어 뺌
+      for (let k = 2; k <= S; k++) { let n = 0; for (let y = 2; y <= 11; y++) if (L.find(...pred(dir > 0 ? 62 + k : -k, y))) n++; if (n >= 2) cols++; all += n; }
+      if (cols < 3 || all < 12) continue;
+      const lost = det.filter(c => dir > 0 ? c.x < S : c.x > 62 - S).length;   // 옮기면 반대쪽 끝 밖으로 나가는 직접 본 구멍: 거의 없어야 함 (그쪽은 원래 보드 밖)
+      if (lost > 20) continue;
+      const sh = -dir * S, cells = [];
+      for (const c of fit.cells) { const x = c.x + sh, g = groupOf(x, c.y); if (g) cells.push({ ...c, x, group: g }); }
+      const have = new Set(cells.map(c => c.x + ',' + c.y));
+      for (let y = 0; y < NROWS; y++) { const r = rowRange(y); for (let x = r.x0; x <= r.x1; x++) { const g = groupOf(x, y);
+        if (!g || have.has(x + ',' + y)) continue; const [px, py] = pred(x - sh, y); cells.push({ x, y, px, py, err: 0, group: g, inferred: true }); } }
+      fit.cells = cells; fit.detected = cells.filter(c => !c.inferred).length; fit.inferred = cells.length - fit.detected;
+      GROUP_NAMES.forEach(g => fit.groups[g] = 0); cells.forEach(c => fit.groups[c.group]++);
+      return;
+    }
   }
   function analyzeImage(data, w, h, prefer) {  // 한 장 분석: 구멍 후보 → 격자 맞춤 → 보충 자리 재확인
     let res = detect(data, w, h, SENS, SHAPE, DIGIT_OFF);
@@ -93,9 +131,9 @@ part(() => {
     // 격자 위치는 '구멍 배열이 가장 잘 맞는 방향'으로, 이름(위/아래)은 '숫자가 선 방향'으로 정함.
     // 830핀 보드는 180° 돌려도 모양이 같아서, 둘이 다르면 이름만 180° 바꾸면 됨 (A0 ↔ J62)
     const fill = FILL_MISSING, q = f => f ? f.detected - 2 * f.dropped : -1e9;
-    const lay = pf => {                        // 평소 방식으로 많이 어긋날 때만(10% 넘게) 다른 시작점으로도 맞춰 보고, 확실히 나은 쪽을 씀
-      const a = fitLayout(res.pts, res.pitch, w, h, fill, pf); if (a && a.dropped <= res.pts.length * .1) return a;   // 못 맞췄을 때도 다른 시작점으로 다시 맞춰 봄 (보드 일부만 찍혀 줄마다 첫 구멍이 다른 열인 사진)
-      let best = a;
+    const lay = pf => {                        // 평소 방식과 다른 시작점 방식으로 모두 맞춰 보고, 확실히 나은 쪽을 씀
+      // (보드 일부만 찍혀 줄마다 첫 구멍이 다른 열인 사진, 비스듬히 찍어 몇 줄만 끝 구멍들이 흐려 그 줄들의 열 번호가 통째로 밀리는 사진)
+      let best = fitLayout(res.pts, res.pitch, w, h, fill, pf);
       for (const mode of [true, 'chain']) { const b = fitLayout(res.pts, res.pitch, w, h, fill, pf, mode); if (q(b) > q(best) + res.pts.length * .05) best = b; }
       return best;
     };
@@ -111,7 +149,7 @@ part(() => {
       fit.cells.forEach(c => { c.x = 62 - c.x; c.y = NROWS - 1 - c.y; c.group = groupOf(c.x, c.y); });
       GROUP_NAMES.forEach(g => fit.groups[g] = 0); fit.cells.forEach(c => fit.groups[c.group]++);
     }
-    if (fit && res.tpl) recheck(data, w, h, fit, res.pitch, res.tpl);
+    if (fit && res.tpl) { edgeShift(data, w, h, fit, res.pitch, res.tpl); recheck(data, w, h, fit, res.pitch, res.tpl); }
     return { res, fit, up, scale: 1 };
   }
   function hiRect(A) {                      // 1차 결과로 보드 위치를 알면, 원본 사진에서 보드만 잘라 구멍이 크게 보이도록 키워 다시 분석
