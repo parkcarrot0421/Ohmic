@@ -4,6 +4,7 @@ part(`
                   <div class="pk-seg bd-seg" id="bdSeg" role="tablist" aria-label="보드"><span class="pk-hl" id="bdHl"></span><button type="button" role="tab" aria-selected="true">Arduino</button><button type="button" role="tab" aria-selected="false" tabindex="-1">STM32</button><button type="button" role="tab" aria-selected="false" tabindex="-1">Raspberry Pi</button></div>
                   <div class="code-actions">
                     <button class="ghost tb-btn run-btn" id="codeRun" type="button" aria-pressed="false"><svg class="run-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="run-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg><span>실행</span></button>
+                    <button class="ghost tb-btn" id="codeCompile" type="button" aria-controls="compilerResult">컴파일</button>
                     <button class="ghost tb-btn" id="codePins" type="button">핀 넣기</button>
                     <button class="ghost tb-btn" id="codeFmt" type="button">정리</button>
                     <button class="cp-btn" id="codeCopy" type="button" aria-label="코드 복사">

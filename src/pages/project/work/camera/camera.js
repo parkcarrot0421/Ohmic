@@ -100,7 +100,12 @@ part(() => {
       try {
         for (let url = piLink(); ;) {
           if (!url) { if (!(url = await piConnect()) || currentId !== pid) return null; }
-          try { const f = await (piMode() === 'web' ? piWeb(url) : piRun(url)); return currentId === pid ? f : null; }   // 기다리는 사이 다른 프로젝트로 옮겼으면 넣지 않음
+          try {
+            const file = await (piMode() === 'web' ? piWeb(url) : piRun(url));
+            if (!file || currentId !== pid) return null;
+            const cropped = await adjustCameraCorners(file);
+            return currentId === pid ? cropped : null;
+          }
           catch (e) {
             const lost = !e || !e.why || e.code === 403;   // 파이를 못 찾거나 토큰이 바뀜: 다시 연결하면 됨
             if (!(await ask({ title: '사진을 가져오지 못했어요', desc: piWhy(e, url), ok: lost ? '다시 연결' : '설정' }))) return null;

@@ -4,7 +4,9 @@ part(() => {
       LANG = B.lang; INDENT = LANG === 'py' ? '    ' : '  '; COMMENT = LANG === 'py' ? '#' : '//'; EXT = B.ext;
       CODE_TPL = BC.tpl; BLANK = CODE_TPL.find(t => t.id === 'empty'); PART_TPL = BC.parts; TPL_ALL = CODE_TPL.concat(PART_TPL); SNIP = BC.snip; FN_DOC = BC.doc;
       $('codeFile').textContent = B.file; $('codeDl').textContent = '.' + EXT;
-      $('codeRun').disabled = LANG === 'py'; $('codeRun').title = LANG === 'py' ? 'Python은 실행 미지원' : '';
+      $('codeRun').disabled = LANG === 'py'; $('codeRun').title = LANG === 'py' ? 'Python은 실행 미지원' : '브라우저 시뮬레이션';
+      compilerButton.hidden = key !== 'arduino';
+      clearCompiler();
       $('cxFill').textContent = LANG === 'py' ? 'setup 줄 채우기' : 'setup 채우기';
     }
     // 보드 선택 (Segmented Control)

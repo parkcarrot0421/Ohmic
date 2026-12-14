@@ -7,6 +7,7 @@ part(() => {
       if (pj) { autoSnap(pj, text); pj.code = text; pj.updatedAt = Date.now(); save(); }
     }
     function codeChanged() {
+      if (!compilerPanel.hidden) clearCompiler();
       codeRender(); assistSoon();
       pending = { id: currentId, text: ed.value };
       setCodeState('저장 중…');
