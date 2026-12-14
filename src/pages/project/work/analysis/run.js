@@ -5,7 +5,17 @@ part(() => {
     const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height);
     return { w: c.width, h: c.height, id: g.getImageData(0, 0, c.width, c.height) };
   }
-  const preAnalyze = async src => { const m = shrink(src); return { ...m, pre: await analyzeAsync(src, m.w, m.h, m.id) }; };
+  function brightenPhoto(d) {                  // 화면에 보일 사진을 밝게: 어두운 사진일수록 많이 (중간 밝기를 0.58쯤으로). 흰 곳은 그대로 255 라 날아가지 않음
+    const hist = new Uint32Array(256); let n = 0;
+    for (let i = 0; i < d.length; i += 16) { hist[(d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8]++; n++; }
+    let k = 0, med = 0; for (; med < 255 && k + hist[med] < n / 2; med++) k += hist[med];
+    const m = Math.max(.04, med / 255), gamma = Math.min(1, Math.max(.55, Math.log(.58) / Math.log(m)));
+    if (gamma > .97) return;                    // 이미 밝은 사진
+    const lut = new Uint8ClampedArray(256); for (let v = 0; v < 256; v++) lut[v] = Math.round(255 * Math.pow(v / 255, gamma));
+    for (let i = 0; i < d.length; i += 4) { d[i] = lut[d[i]]; d[i + 1] = lut[d[i + 1]]; d[i + 2] = lut[d[i + 2]]; }
+  }
+  // 인식은 원래 사진으로 끝낸 뒤, 보여 줄 사진만 밝힘 (워커를 못 써 화면 쪽에서 인식해야 하면 원래대로 둠)
+  const preAnalyze = async src => { const m = shrink(src), pre = await analyzeAsync(src, m.w, m.h, m.id); if (pre) brightenPhoto(m.id.data); return { ...m, pre }; };
 
   let quiet = false;                           // true면 화면 글자·회로 카드는 건드리지 않고 분석만
   function withPhoto(src, rec, fn, m) {          // 지금 사진을 잠깐 치워 두고 다른 사진(rec)을 분석해 fn을 실행한 뒤, 지금 사진으로 그대로 되돌림 (한 번에 끝나서 화면에는 안 보임)

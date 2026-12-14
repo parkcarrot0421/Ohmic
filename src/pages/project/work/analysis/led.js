@@ -24,6 +24,21 @@ part(() => {
     if (!cnt) return null;
     return k === 0 ? [body.maxx, sy / cnt] : k === 1 ? [body.minx, sy / cnt] : k === 2 ? [sx / cnt, body.maxy] : [sx / cnt, body.miny];
   }
+  function lensMask(cells, p) {             // LED 렌즈처럼 색이 진하고 둥글고 굵은 덩어리 자리 (점퍼선 찾기에서 선으로 보지 않게). 없으면 null
+    if (cells.length < 830 || !p) return null;
+    const w = cv.width, h = cv.height, d = imgData.data, n = w * h, m = new Uint8Array(n), K = boardGain(cells, p);
+    for (let i = 0, q = 0; i < n; i++, q += 4) {
+      const r = d[q] * K[0], g = d[q + 1] * K[1], b = d[q + 2] * K[2], mx = Math.max(r, g, b);
+      if (mx > 35 && (mx - Math.min(r, g, b)) / mx > .38) m[i] = 1;
+    }
+    const out = new Uint8Array(n); let any = false;
+    for (const c of labelComps(m, w, h, p * p * 2)) {
+      const bw = c.maxx - c.minx + 1, bh = c.maxy - c.miny + 1, lo = Math.min(bw, bh), hi = Math.max(bw, bh);
+      if (lo < 1.4 * p || hi > 6 * p || hi / lo > 2.2 || c.area < .45 * bw * bh) continue;   // 전선은 가늘고 길어서 빠짐
+      for (const q of c.px) out[q] = 1; any = true;
+    }
+    return any ? out : null;
+  }
   function findLed(cells, p, wires, avoid) {   // avoid: 다리로 세지 않을 자리(먼저 찾은 저항의 몸통과 다리)
     if (cells.length < 830 || !p) return null;
     const w = cv.width, h = cv.height, d = imgData.data, n = w * h, m = new Uint8Array(n), K = boardGain(cells, p);
@@ -64,7 +79,24 @@ part(() => {
     if (inPhoto >= 780 ? use.length < 780 && locSeen < .75 : use.length < Math.max(24, .3 * inPhoto)) { led.weak = true; return led; }      // 보드 일부만 찍힌 사진은 흐린 구멍이 많아도 격자는 줄 간격으로 맞춤
     const first = cand.filter(t => t.score >= 55).sort((a, b) => b.dist - a.dist)[0];
     if (!first) {                         // 뚜렷한 다리 흔적이 없음(다리가 렌즈에 가려졌거나 흐림): 다리가 나오는 렌즈 바닥 쪽 바로 옆, 같은 줄 나란한 두 구멍 중 흔적이 큰 쌍
-      const base = lensBase(body.px, w, p) || cutBase(body, w, h); if (!base) return led;
+      // 누운 LED(렌즈가 길쭉함)인데 바닥 쪽을 못 찾을 때 쓰는 마지막 추측: 은색 다리가 밝아 흔적 점수가 낮은 사진. 렌즈 축 방향, 렌즈 바로 옆에서 흔적이 가장 뚜렷한 구멍 = 첫 다리, 그 옆(렌즈 쪽) 구멍 = 렌즈에 가려진 둘째 다리
+      let axisLegs = null;
+      {
+        let mx = 0, my = 0, a = 0, b = 0, e = 0; for (const q of body.px) { mx += q % w; my += (q / w) | 0; } mx /= body.area; my /= body.area;
+        for (const q of body.px) { const x = (q % w) - mx, y = ((q / w) | 0) - my; a += x * x; b += y * y; e += x * y; }
+        const tr = (a + b) / 2, rr = Math.sqrt(((a - b) / 2) ** 2 + e * e), ratio = Math.sqrt((tr + rr) / Math.max(1e-6, tr - rr)), ang = .5 * Math.atan2(2 * e, a - b), ux = Math.cos(ang), uy = Math.sin(ang);
+        if (ratio >= 1.12) {
+          const lensD = c => { let m = 1e18; for (let k = 0; k < body.px.length; k += 2) { const q = body.px[k], dd = ((q % w) - c.px) ** 2 + (((q / w) | 0) - c.py) ** 2; if (dd < m) m = dd; } return Math.sqrt(m); };
+          const sc2 = cand.filter(t => !isRail(t.c.y) && t.score >= 12 && lensD(t.c) < 1.4 * p).map(t => {
+            const vx = t.c.px - body.x, vy = t.c.py - body.y, cs = Math.abs(vx * ux + vy * uy) / (Math.hypot(vx, vy) || 1); return { t, v: t.score * (.3 + .7 * cs) };
+          }).sort((m, k) => k.v - m.v);
+          if (sc2[0] && sc2[0].t.score >= 15 && (!sc2[1] || sc2[0].v >= 1.3 * sc2[1].v)) {
+            const f = sc2[0].t.c, pair = cells.filter(o => o.y === f.y && Math.abs(o.x - f.x) === 1).sort((m, k) => Math.hypot(m.px - body.x, m.py - body.y) - Math.hypot(k.px - body.x, k.py - body.y))[0];
+            axisLegs = pair ? (f.x < pair.x ? [f, pair] : [pair, f]) : [f, null];
+          }
+        }
+      }
+      const base = lensBase(body.px, w, p) || cutBase(body, w, h); if (!base) { if (axisLegs) { led.legs = axisLegs; led.guess = true; } return led; }
       // 누운 LED 다리는 렌즈 축을 따라 바닥에서 곧장 나와 같은 줄에 꽂힘: 바닥 바로 앞(또는 바닥에 살짝 가려진) 구멍 + 축 방향 다음 구멍
       const ul = Math.hypot(base[0] - body.x, base[1] - body.y) || 1, ux = (base[0] - body.x) / ul, uy = (base[1] - body.y) / ul;
       const fwd = c => (c.px - base[0]) * ux + (c.py - base[1]) * uy, side = c => Math.abs((c.px - base[0]) * uy - (c.py - base[1]) * ux);
@@ -75,7 +107,7 @@ part(() => {
         const ev2 = (sc.get(a) || 0) + (sc.get(b) || 0), v = ev2 - 10 * Math.abs(fwd(a)) / p - 10 * (side(a) + side(b)) / p;   // 흔적 점수 10 안팎은 잡음 수준이라 자리(바닥 바로 앞, 두 구멍 다 축 가까이)를 크게 봄
         if (!best || v > best.v) best = { v, ev2, fit: Math.abs(fwd(a)) < .5 * p && side(a) < .35 * p, legs: a.x < b.x ? [a, b] : [b, a] };
       }
-      if (best && (best.ev2 >= 8 || best.fit)) { led.legs = best.legs; led.guess = true; }   // 추측이라 unsure(확인 필요) 그대로
+      if (best && (best.ev2 >= 8 || best.fit)) { led.legs = best.legs; led.guess = true; } else if (axisLegs) { led.legs = axisLegs; led.guess = true; }   // 추측이라 unsure(확인 필요) 그대로
       return led;
     }
     led.legs[0] = first.c;

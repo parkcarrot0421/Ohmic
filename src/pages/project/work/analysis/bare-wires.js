@@ -101,6 +101,10 @@ part(() => {
       if (t.weak || t.len < 2 * U || wd > 1.7 * U || (t.len < 4 * U && t.len / wd < 3.2)) continue;      // 짧거나 뚱뚱함: 부품·글자
       const ys = t.path.map(q => q[1]), xs = t.path.map(q => q[0]), rg = a => Math.max(...a) - Math.min(...a);
       if (t.color === 'black' && rg(ys) < .7 * U && rg(xs) > 15 * U && wd < .6 * U) continue;             // 보드 틈 그림자
+      if (t.color === 'black') {                                                                            // 사진 테두리를 따라 길게 붙은 검은 띠 = 보드 너머 바탕(책상·사진 밖)이 보인 것
+        let hug = 0; for (const q of t.path) { const [x, y] = toImg(q[0], q[1]); if (Math.min(x, y, W0 - 1 - x, H0 - 1 - y) < 1.3 * p) hug++; }
+        if (hug > .7 * t.path.length) continue;
+      }
       if (t.color === 'black' && t.len <= 6.5 * U && wd > .85 * U && t.path.every(q => inside(q))) continue;   // 짧고 굵은 검은 조각 = 커넥터만 보인 것. 선이 안 보이면 판정하지 않음
       t.ends = [true, false].map(s => {
         const tip = t.path[s ? 0 : t.path.length - 1], e = dir(t.path, s), ah = [tip[0] + e[0] * .6 * U, tip[1] + e[1] * .6 * U], u = Math.round(ah[0]), v = Math.round(ah[1]);

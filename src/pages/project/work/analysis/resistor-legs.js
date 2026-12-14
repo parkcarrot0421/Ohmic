@@ -22,6 +22,7 @@ part(() => {
       const x = i % gw, y = (i / gw) | 0, q = ((y + ay) * w + x + ax) * 4, r = d[q], gg = d[q + 1], b = d[q + 2], chroma = Math.max(r, gg, b) - Math.min(r, gg, b);
       const k = g[i] / bg[((y / T) | 0) * tw + ((x / T) | 0)];
       cost[i] = chroma > 60 ? 8 : k < dk[0] ? 1 : k < dk[1] ? 2.5 : 8;
+      if (cost[i] > 2.5 && (y + ay <= 1 || x + ax <= 1 || y + ay >= h - 2 || x + ax >= w - 2)) cost[i] = 2.5;   // 사진 끝: 다리가 사진 밖으로 나갔다가 다시 들어오기도 함 → 사진 테두리를 따라 이어 봄
     }
     const dist = new Float32Array(N).fill(1e9), len = new Float32Array(N), par = new Int32Array(N).fill(-1), bk = [];
     const push = (i, c) => { const k = Math.round(c * 4); (bk[k] || (bk[k] = [])).push(i); };
@@ -66,6 +67,10 @@ part(() => {
     }
     opts.sort((x, y) => y.sc - x.sc);
     if (!opts.length) return null;
+    {                                                                         // 짝 중 한 다리가 크게 돌아가야만 닿으면(흔적이 흐린 사진) 엉뚱한 구멍과 짝짓지 않고 확실한 다리 하나만
+      const solo = ends.filter(f => f.extra < 1).sort((a, b) => b.score - a.score)[0], worst = Math.max(...opts[0].legs.map(c => ends.find(f => f.c === c).extra));
+      if (solo && worst > 3.5) { rz.unsure = true; rz.path = solo.path.map(i => (((i / gw) | 0) + ay) * w + i % gw + ax); return [solo.c, null]; }
+    }
     rz.unsure = opts.length > 1 && opts[0].sc - opts[1].sc < 12;   // 비슷한 답이 둘이면 확인 필요
     rz.path = opts[0].paths.flat().map(i => (((i / gw) | 0) + ay) * w + i % gw + ax);   // 두 다리가 지나간 자리 (사진 좌표): LED 다리를 다시 찾을 때 뺌
     return opts[0].legs;

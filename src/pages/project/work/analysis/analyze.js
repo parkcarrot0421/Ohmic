@@ -2,16 +2,58 @@ part(() => {
   /* ---------- 그리기 ---------- */
   /* ---------- 인식 업그레이드: 보드만 잘라 고해상도로 다시 분석 + 보충한 자리 재확인 ---------- */
   const HI_PITCH = 22, HI_MAX = 3200;          // 2차 분석 목표 구멍 간격(px), 잘라낸 영상의 최대 크기
+  function labelVote(fit, data, w, h) {          // 격자에 맞춰 숫자 줄(전원줄↔단자 사이 두 틈)을 펴서 읽음: 위 틈은 바로, 아래 틈은 뒤집어 인쇄됨
+    const use = fit ? fit.cells.filter(c => !c.inferred) : []; if (use.length < 30) return 0;   // → 바로 찍은 사진이면 +, 180° 돌려 찍었으면 -
+    const sc = Math.max(w, h) / 2, H = fitHomography(use.map(c => [(c.x - 31) / 31, (PHYS[c.y] - 9.5) / 10]), use.map(c => [(c.px - w / 2) / sc, (c.py - h / 2) / sc])); if (!H) return 0;
+    const at = (gx, gy) => { const a = (gx - 31) / 31, b = (gy - 9.5) / 10, k = H[6] * a + H[7] * b + 1; return [(H[0] * a + H[1] * b + H[2]) / k * sc + w / 2, (H[3] * a + H[4] * b + H[5]) / k * sc + h / 2]; };
+    const xs = use.map(c => c.x), gx0 = Math.max(-1, Math.min(...xs) - 1), gx1 = Math.min(63, Math.max(...xs) + 1), U = 24;
+    const T = digitTemplates(); let vote = 0;
+    const gm = (gx0 + gx1) / 2, yTop = at(gm, PHYS[11] + .9)[1], yBot = at(gm, PHYS[2] - .9)[1];
+    for (const [g0, g1, upper] of [[PHYS[11] + .25, PHYS[11] + 1.6, yTop < yBot], [PHYS[2] - 1.6, PHYS[2] - .25, yBot < yTop]]) {   // 숫자는 단자 줄 바로 바깥에 붙어 인쇄됨
+      const gc = (g0 + g1) / 2, flip = !(at(gm, gc + 1)[1] < at(gm, gc)[1]);     // 사진에서 위가 위로 오게 펴서 읽음 (격자 이름의 위/아래와 상관없이)
+      const W = Math.round((gx1 - gx0) * U), Hh = Math.round((g1 - g0) * U); if (W < U * 2 || Hh < 8) continue;
+      const g = new Float32Array(W * Hh), col = new Uint8Array(W * Hh); let ok = 0;
+      for (let j = 0; j < Hh; j++) for (let i = 0; i < W; i++) {
+        const gx = flip ? gx1 - i / U : gx0 + i / U, gy = flip ? g0 + j / U : g1 - j / U, [x, y] = at(gx, gy), q = j * W + i;
+        if (x < 0 || y < 0 || x > w - 1 || y > h - 1) { g[q] = -1; continue; }
+        const k = ((y | 0) * w + (x | 0)) * 4, r = data[k], gg = data[k + 1], b = data[k + 2];
+        g[q] = .299 * r + .587 * gg + .114 * b; col[q] = Math.max(r, gg, b) - Math.min(r, gg, b) > 45 ? 1 : 0; ok++;
+      }
+      if (ok < W * Hh * .5) continue;
+      const v = Array.from(g).filter(t => t >= 0).sort((a, b) => a - b), bright = v[Math.floor(v.length * .8)];
+      const m = new Uint8Array(W * Hh); for (let q = 0; q < m.length; q++) m[q] = g[q] >= 0 && !col[q] && g[q] < bright * .72 ? 1 : 0;
+      for (const c of labelComps(m, W, Hh, 8)) {
+        const bw = c.maxx - c.minx + 1, bh = c.maxy - c.miny + 1;
+        if (bh < U * .25 || bh > U * .9 || bw > U * 1.6 || bw < 2 || c.miny === 0 || c.maxy === Hh - 1) continue;
+        const ink = new Uint8Array(bw * bh); for (const q of c.px) ink[(((q / W) | 0) - c.miny) * bw + (q % W) - c.minx] = 1;
+        let cuts = [0, bw];                                                      // 붙어 찍힌 두 자리 숫자(10, 25…)는 가운데 잉크가 가장 적은 세로줄에서 나눔
+        if (bw > bh * .95) { let bx = -1, bv = 1e9; for (let x = Math.round(bw * .3); x <= Math.round(bw * .7); x++) { let t = 0; for (let y = 0; y < bh; y++) t += ink[y * bw + x]; if (t < bv) { bv = t; bx = x; } } cuts = [0, bx, bx + 1, bw]; }
+        for (let k = 0; k + 1 < cuts.length; k += 2) {
+          let x0 = cuts[k], x1 = cuts[k + 1], y0 = bh, y1 = -1;
+          for (let y = 0; y < bh; y++) for (let x = x0; x < x1; x++) if (ink[y * bw + x]) { if (y < y0) y0 = y; if (y > y1) y1 = y; }
+          if (y1 < 0) continue; while (x0 < x1 && ![...Array(bh).keys()].some(y => ink[y * bw + x0])) x0++; while (x1 > x0 && ![...Array(bh).keys()].some(y => ink[y * bw + x1 - 1])) x1--;
+          const cw = x1 - x0, ch = y1 - y0 + 1; if (cw < 2 || ch < U * .25 || cw > U * .75) continue;
+          const crop = new Float32Array(cw * ch); for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) crop[y * cw + x] = ink[(y0 + y) * bw + x0 + x];
+          const ds = digitScore(crop, cw, ch, T);
+          if (ds.best < DIGIT_MATCH - .1 || (ds.rot !== 0 && ds.rot !== 2)) continue;
+          // 뒤집으면 모양이 바뀌는 숫자만: 2·3·4·5·7 은 선 방향 그대로, 6↔9 는 보드에 9가 없으므로 9로 읽히면 뒤집힌 6
+          const sgn = '23457'.includes(ds.ch) ? 1 : ds.ch === '6' ? 1 : ds.ch === '9' ? -1 : 0;
+          if (sgn) vote += sgn * (ds.rot === 0 ? 1 : -1) * (upper ? 1 : -1) * Math.min(.3, ds.margin);   // 사진 위쪽 줄 숫자가 바로 서 있으면 바로 찍은 사진
+        }
+      }
+    }
+    return vote;
+  }
   function orient(res, fit) {                  // 윗줄 숫자는 바로, 아랫줄 숫자는 뒤집혀 인쇄 → 숫자 방향으로 사진이 180° 돌았는지 판단
     let up = 0;
-    const pts = fit ? fit.cells.map(c => ({ x: c.px, y: c.py })) : res.pts;
+    const pts = fit ? fit.cells.filter(c => !c.inferred).map(c => ({ x: c.px, y: c.py })) : res.pts;   // 직접 본 구멍만 (격자가 어긋나면 보충한 자리가 사진 밖까지 퍼져 가운데가 틀어짐)
     if (!res.votes || !res.votes.length || !pts.length) return 0;
     const ys = pts.map(q => q.y).sort((a, b) => a - b), yc = ys[ys.length >> 1], near = res.pitch * .6;
     for (const [y, rot, , x] of res.votes) {
       if (fit && pts.some(q => Math.abs(q.x - x) < near && Math.abs(q.y - y) < near)) continue;   // 구멍 자리에 있는 건 글자가 아님 (빛 반사로 찌그러진 구멍이 '4'처럼 보이는 경우)
       up += (rot === 0) === (y < yc) ? 1 : -1;
     }
-    return up;
+    return Math.abs(up) >= 2 ? up : 0;   // 한 글자만으로는 정하지 않음 (구멍·기호를 숫자로 잘못 읽는 일이 있음)
   }
   function recheck(data, w, h, fit, p, tpl) {   // 격자로 보충한 자리를 다시 봄: 이 사진에서 학습한 구멍 모양과 닮았으면 '직접 인식'으로 올림
     const N = 9, L = p * 0.9, n = N * N;
@@ -59,7 +101,9 @@ part(() => {
     };
     const f0 = lay(0), f2 = lay(2);
     const geo = q(f2) > q(f0) ? f2 : f0, clear = Math.abs(q(f2) - q(f0)) > Math.max(15, geo ? geo.cells.length * .02 : 0);
-    const up = prefer != null ? prefer : orient(res, geo), pf = up < 0 ? 2 : 0;
+    let up = prefer;
+    if (up == null) { const lv = labelVote(geo, data, w, h); up = Math.abs(lv) >= .25 ? Math.sign(lv) * Math.round(1 + lv * lv * 10) : orient(res, geo); }   // 펴서 읽은 숫자 방향이 뚜렷하면 그것을, 아니면 예전 투표 (+ = 바로 찍은 사진)
+    const pf = up < 0 ? 2 : 0;
     const xs = geo ? geo.cells.filter(c => !c.inferred).map(c => c.x) : [], part = xs.length && Math.max(...xs) - Math.min(...xs) < 45;
     // 보드 일부만 찍힌 사진은 180° 돌려도 구멍 배열이 똑같이 맞아서, 배열로는 방향을 못 정함 → 글자 방향을 따르고 글자도 모르면 바로 세워 찍은 것으로 봄
     let fit = clear && !part ? geo : (pf === 2 ? f2 : f0) || geo;
@@ -124,7 +168,7 @@ part(() => {
     if (fit) fit.covered = markCovered(cells, res.pitch);
     if (cells.length) {
       resistor = findResistor(cells, res.pitch);
-      wires = findWires(cells, res.pitch, resistor && resistor.bbox);
+      wires = findWires(cells, res.pitch, resistor && resistor.bbox, resistor);
       const bare = findBareWires(cells, res.pitch, wires, resistor && resistor.bbox);   // wires 를 바로잡을 수 있어 먼저 실행
       wires = wires.concat(bare);
       led = findLed(cells, res.pitch, wires);
@@ -140,11 +184,13 @@ part(() => {
         }
       }
       if (resistor && cells.length >= 830) {
-        const legs2 = traceResistor(cells, res.pitch, wires, resistor, led);
+        // 저항 다리를 먼저 정함: LED 는 렌즈 자리만 막고 다리는 아직 모르는 걸로 넘김 (LED 가 멀리 있는 저항 다리 구멍을 제 다리로 먼저 가져가면 저항이 그 구멍을 못 씀)
+        const legs2 = traceResistor(cells, res.pitch, wires, resistor, led && { ...led, legs: [null, null] });
         if (legs2) {
           resistor.legs = legs2;
           if (led) {                            // 저항 다리가 지나간 자리는 LED 다리 흔적으로 착각하기 쉬움: 저항 몸통과 다리를 빼고 LED 다리를 다시 찾음
             const led2 = findLed(cells, res.pitch, wires, resistor.px.concat(resistor.path)); if (led2) led = led2;
+            if (led.legs.some(l => l && legs2.includes(l))) { led.legs = led.legs.map(l => l && legs2.includes(l) ? null : l); led.unsure = true; }   // 저항 다리 구멍은 LED 다리일 수 없음
           }
         }
         else {                                   // 새 방식으로 못 찾으면 예전 결과를 쓰되, 말이 안 되는 것(같은 구멍, 몸통에서 너무 먼 곳)은 버림
