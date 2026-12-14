@@ -32,6 +32,24 @@ part(() => {
       $('projectList').classList.toggle('empty', !projects.length);
       $('emptyState').classList.toggle('has-projects', projects.length > 0);
       $('sortMenu').classList.toggle('no-items', !projects.length);   // 정렬할 프로젝트가 없으면 정렬 버튼을 숨김
+      drawNavProjects(list);
+    }
+    /* 사이드바: '프로젝트' 아래에 목록과 같은 순서로 쌓음. 많으면 앞의 NAV_MAX 개 + 모두 보기 */
+    const NAV_MAX = 8;
+    const DOC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>';
+    function drawNavProjects(list) {
+      const ul = $('navProjects'); ul.textContent = '';
+      list.slice(0, NAV_MAX).forEach(p => {
+        const li = document.createElement('li'), a = document.createElement('a'), t = document.createElement('span');
+        a.href = '#/project/' + p.id; a.dataset.id = p.id; a.title = p.name; a.innerHTML = DOC; t.textContent = p.name; a.append(t); li.append(a); ul.append(li);
+      });
+      if (list.length > NAV_MAX) {
+        const li = document.createElement('li'), a = document.createElement('a'), t = document.createElement('span');
+        a.href = '#/projects'; a.className = 'nav-more'; a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="18" cy="12" r="1" fill="currentColor"/></svg>';
+        t.textContent = '모두 보기'; a.append(t); li.append(a); ul.append(li);
+      }
+      ul.hidden = !list.length;
+      markNavProject();
     }
     getProject = id => projects.find(p => p.id === id) || null;
     let justMade = null;

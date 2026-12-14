@@ -8,6 +8,14 @@ part(() => {
   let renderProjectView = () => {};
   const parseHash = () => { const m = location.hash.match(/^#\/(\w+)(?:\/([\w-]+))?/); return { page: m ? m[1] : 'projects', id: m && m[2] }; };
   const pageFromHash = () => parseHash().page;
+  const markNavProject = () => {                            // 사이드바 프로젝트 목록에서 지금 연 프로젝트 표시
+    const { page, id } = parseHash();
+    document.querySelectorAll('#navProjects a[data-id]').forEach(a => {
+      const on = page === 'project' && a.dataset.id === id;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+  };
   const showPage = name => {
     if (name === 'settings') { const { id } = parseHash(); location.replace(lastHash); openSettings(id); return; }
     if (!PAGES[name]) name = 'projects';
@@ -24,11 +32,12 @@ part(() => {
     if (name === pageFromHash()) lastHash = location.hash || '#/projects';
     Object.keys(PAGES).forEach(key => { $('view-' + key).hidden = key !== name; });
     navItems.forEach(link => {
-      const on = link.dataset.page === navKey;
+      const on = link.dataset.page === navKey && name !== 'project';   // 프로젝트 안에서는 아래 목록의 그 프로젝트가 표시됨
       link.classList.toggle('active', on);
       if (on) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
     });
     document.querySelectorAll('.page-only').forEach(el => { el.hidden = el.dataset.for !== name; });
+    markNavProject();
     $('pageTitle').textContent = title;
     document.title = name === 'projects' ? 'Ohmic' : title + ' · Ohmic';
     document.querySelector('.workspace').scrollTop = 0;
