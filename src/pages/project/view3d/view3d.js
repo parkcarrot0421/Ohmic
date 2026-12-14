@@ -711,13 +711,15 @@ part(() => {
       v3Tw = null; v3Touch = performance.now();
       const pick = e.button === 0 && !e.shiftKey && v3PickAt(e);
       if (pick) { v3Grab(pick, e); v3Stage.setPointerCapture(e.pointerId); v3Stage.classList.add('drag'); return; }   // 부품을 잡음
-      drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, pan: e.button === 2 || e.shiftKey }; v3Mark(null); v3Stage.setPointerCapture(e.pointerId); v3Stage.classList.add('drag');
+      drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, pan: e.button === 2 || e.shiftKey }; v3HoverHole(null); v3Stage.setPointerCapture(e.pointerId); v3Stage.classList.add('drag');
     });
-    let hoverRaf = 0;
+    let hoverRaf = 0; const hoverEv = { clientX: 0, clientY: 0 };
     v3Stage.addEventListener('pointermove', e => {
       if (v3Hold) { v3Move(e); return; }
       if (!drag) {                                         // 부품 위에 오면 잡을 수 있다는 손 모양
-        if (!hoverRaf && e.pointerType === 'mouse' && !e.target.closest('.v3d-bin')) { const ev = { clientX: e.clientX, clientY: e.clientY }; hoverRaf = requestAnimationFrame(() => { hoverRaf = 0; if (v3Hold || !v3) return; const over = !!v3PickAt(ev); v3Stage.classList.toggle('over', over); v3HoverHole(over ? null : ev); }); }
+        if (e.pointerType !== 'mouse' || e.target.closest('.v3d-bin')) return;
+        hoverEv.clientX = e.clientX; hoverEv.clientY = e.clientY; v3TipAt(e.clientX, e.clientY);   // 말풍선은 이벤트마다 바로 옮김
+        if (!hoverRaf) hoverRaf = requestAnimationFrame(() => { hoverRaf = 0; if (v3Hold || !v3) return; const ev = { ...hoverEv }, over = !!v3PickAt(ev); v3Stage.classList.toggle('over', over); v3HoverHole(over ? null : ev, over); });   // 무거운 찾기는 한 장면에 한 번, 가장 최근 위치로
         return;
       }
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;

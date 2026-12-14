@@ -30,16 +30,33 @@ part(() => {
     if (!n && !v3Hl.count) return;
     v3Hl.count = n; v3Hl.instanceMatrix.needsUpdate = true; v3Hl.material.color.set(color); if (!v3Hold) v3Draw();   // 끄는 중이면 부품을 옮길 때 같이 그림 (한 번만)
   }
-  function v3HoverHole(e) {                                 // 빈 곳에 마우스를 올리면 가장 가까운 구멍과 이어진 구멍
-    const at = e && v3HoleAt(e, .62);
-    if (!at) { v3Tip.hidden = true; v3Mark(null); return; }
-    const n = (v3Nets.get(v3Net(at)) || []).length, r = v3Stage.getBoundingClientRect();
-    v3Tip.textContent = `${v3HoleName(at)} · ${isRail(at[1]) ? '가로 줄 전체' : `세로 ${n}칸`}이 이어져 있어요`;
-    v3Tip.style.transform = `translate(${Math.round(e.clientX - r.left + 14)}px, ${Math.round(e.clientY - r.top + 16)}px)`; v3Tip.hidden = false;
-    v3Mark([at]);
+  /* 구멍 정보 말풍선: 마우스가 움직일 때마다 바로 그 자리에 붙음(따라오며 늦지 않게). 구멍 사이를 지나도 잠깐은 그대로 두어 깜빡이지 않음 */
+  let v3TipKey = '', v3TipOff = 0;
+  function v3TipAt(x, y) {                                  // pointermove 마다 부름: 위치만 옮김
+    if (v3Tip.hidden) return;
+    const r = v3Stage.getBoundingClientRect();
+    v3Tip.style.transform = `translate3d(${Math.round(x - r.left + 12)}px, ${Math.round(y - r.top + 14)}px, 0)`;
+  }
+  function v3HoverHole(e, now) {                            // 빈 곳에 마우스를 올리면 가장 가까운 구멍과 이어진 구멍
+    const at = e && v3HoleAt(e, 1.6);   // 1.6: 가운데 홈(3칸)·전원줄 사이 홈 위에서도 가까운 구멍을 계속 보여 줌
+    if (!at) {
+      clearTimeout(v3TipOff);
+      const off = () => { v3Tip.hidden = true; v3TipKey = ''; v3Mark(null); };
+      if (now || !e) off(); else v3TipOff = setTimeout(off, 180);   // 보드 밖·가운데 홈을 잠깐 지날 때는 바로 끄지 않음
+      return;
+    }
+    clearTimeout(v3TipOff);
+    const key = at[0] + ',' + at[1];
+    if (key !== v3TipKey) {                                 // 구멍이 바뀔 때만 글자와 강조를 바꿈
+      v3TipKey = key;
+      const n = (v3Nets.get(v3Net(at)) || []).length;
+      v3Tip.textContent = `${v3HoleName(at)} · ${isRail(at[1]) ? '가로 줄 전체' : `세로 ${n}칸`}이 이어져 있어요`;
+      v3Mark([at]);
+    }
+    const was = v3Tip.hidden; v3Tip.hidden = false; if (was) v3TipAt(e.clientX, e.clientY);
   }
   function v3DropHint(h, trash) {                           // 끄는 동안: 놓으면 꽂힐 구멍
-    v3Tip.hidden = true;
+    clearTimeout(v3TipOff); v3Tip.hidden = true; v3TipKey = '';
     if (trash || h.i < 0) { v3Mark(null); return; }
     const it = v3M[h.k][h.i];
     if (h.end) { const hole = v3HoleNear(h.endW, 2.2); v3Mark(hole && [hole]); return; }
