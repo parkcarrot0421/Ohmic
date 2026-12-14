@@ -230,6 +230,36 @@ part(() => {
         o.heads.some(c => Math.hypot(Math.max(0, c.minx - hd.maxx, hd.minx - c.maxx), Math.max(0, c.miny - hd.maxy, hd.miny - c.maxy)) < 0.35 * p));   // 같은 커넥터가 둘로 갈라진 경우는 하나로
       if (dup) dup.heads.push(hd); else list.push({ plug: plugC, heads: [hd] });
     }
+    const headBox = (hd, plugs) => {                                            // 커넥터 머리를 기운 직사각형으로 봄. 직사각형 모양이 아니면 null (테두리 없음)
+      const pl = (plugs || []).find(Boolean), m = .35 * p;
+      // 방향: 꽂힌 구멍 둘레(1.8칸)의 머리 픽셀로만 잼 → 머리가 사진 끝 검은 것과 붙어 커져도 방향이 틀어지지 않음
+      const near = pl ? hd.px.filter(q => Math.hypot(q % w - pl.px, ((q / w) | 0) - pl.py) < 1.8 * p) : [];
+      const src = near.length > p * p * .4 ? near : hd.px;
+      let mx = 0, my = 0; for (const q of src) { mx += q % w; my += (q / w) | 0; } mx /= src.length; my /= src.length;
+      let sxx = 0, syy = 0, sxy = 0; for (const q of src) { const dx = q % w - mx, dy = ((q / w) | 0) - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+      const th = .5 * Math.atan2(2 * sxy, sxx - syy), ex = Math.cos(th), ey = Math.sin(th);
+      const pc = (v, t) => v[Math.min(v.length - 1, Math.max(0, Math.round(t * (v.length - 1))))];
+      const Ball = hd.px.map(q => (((q / w) | 0) - my) * ex - (q % w - mx) * ey).sort((a, b) => a - b);
+      const W = pc(Ball, .98) - pc(Ball, .02) + 1;
+      const bc = pl ? (pl.py - my) * ex - (pl.px - mx) * ey : (pc(Ball, .02) + pc(Ball, .98)) / 2;   // 가운데 줄은 꽂힌 구멍을 지남
+      const hw = Math.min(Math.max(W, .9 * p) / 2, .65 * p) + m;                // 폭은 실제 커넥터 크기(약 1.3칸)를 넘지 않음
+      const band = hd.px.filter(q => Math.abs((((q / w) | 0) - my) * ex - (q % w - mx) * ey - bc) <= hw); if (!band.length) return null;
+      const A = band.map(q => (q % w - mx) * ex + (((q / w) | 0) - my) * ey).sort((a, b) => a - b);
+      const a0 = pc(A, .02), a1 = pc(A, .98), L = a1 - a0 + 1;
+      // 모양 검사: 꽂힌 구멍에서 선 쪽으로 커넥터 크기(폭 0.9칸 × 길이 2.2칸) 직사각형을 놓고, 그 안이 머리로 얼마나 채워졌는지
+      const hs = new Set(hd.px); let tot = 0, hit = 0, dir = 1;
+      if (pl) { const sp = (pl.px - mx) * ex + (pl.py - my) * ey; dir = sp > (a0 + a1) / 2 ? -1 : 1; }   // 구멍 → 선 쪽 방향
+      const ox = pl ? pl.px : mx + ((a0 + a1) / 2) * ex - bc * ey, oy = pl ? pl.py : my + ((a0 + a1) / 2) * ey + bc * ex;
+      for (let t = 0; t <= 2.2 * p; t += 1) for (let u = -.45 * p; u <= .45 * p; u += 1) {
+        const x = Math.round(ox + dir * t * ex - u * ey), y = Math.round(oy + dir * t * ey + u * ex); if (x < 0 || y < 0 || x >= w || y >= h) continue;
+        tot++; if (hs.has(y * w + x)) hit++; }
+      const fill = tot ? hit / tot : 0;
+      const part = !!(hd.clip || hd.occl || hd.from != null) || Math.min(hd.minx, hd.miny, w - 1 - hd.maxx, h - 1 - hd.maxy) <= 2;   // 가려지거나 사진 끝에 잘린 머리는 모양 검사를 하지 않음
+      if (!part && fill < .35) return null;                                      // 커넥터 직사각형이 아님: 테두리 없음
+      let lo = a0 - m, hi = Math.min(a1, a0 + 4.5 * p) + m;                     // 길이도 커넥터 크기(약 4칸)까지
+      if (pl) { const sp = (pl.px - mx) * ex + (pl.py - my) * ey; if (sp > (a0 + a1) / 2) { lo = Math.max(a0, a1 - 4.5 * p) - m - 1.5 * p; hi = a1 + m; } else hi += 1.5 * p; }   // 꽂힌 구멍 반대쪽 끝 = 선이 나가는 쪽: 1.5칸 더
+      return { cx: mx - bc * ey, cy: my + bc * ex, ex, ey, hw, lo, hi };
+    };
     const out = [], wid = new Int16Array(n).fill(-1), own = new Int16Array(n).fill(-1);
     const finish = wv => {                                                              // 테두리(바깥 3px)와 글자 위치 계산
       const ring = new Set(), R = 3; let cx = 0, cy = 0;
@@ -244,13 +274,21 @@ part(() => {
         const m2 = new Uint8Array(n); for (const q of line) m2[q] = 1;
         const keep = labelComps(m2, w, h, 1).filter(c => c.area >= p * p * 1.5); if (keep.length) line = keep.flatMap(c => c.px);
       }
-      const inLine = new Set(line);
       wv.line = line;
+      // 커넥터 머리 = 기운 직사각형. 머리가 직사각형 모양이 아니면 테두리를 그리지 않고,
+      // 맞으면 테두리는 직사각형(+0.35칸)과 선이 나가는 쪽 1.5칸까지만 (그 밖으로 번진 덩어리는 잘라 냄)
+      const boxes = (wv.heads || []).map(hd => headBox(hd, wv.plugs)).filter(Boolean);
+      if (!boxes.length) { wv.outline = new Int32Array(0); wv.lx = wv.plug ? Math.round(wv.plug.px) : 0; wv.ly = wv.plug ? Math.round(wv.plug.py) : 0; wv.role = null; return; }
+      const inBox = q => { const x = q % w, y = (q / w) | 0; return boxes.some(b => { const a = (x - b.cx) * b.ex + (y - b.cy) * b.ey, c = (y - b.cy) * b.ex - (x - b.cx) * b.ey;
+        return Math.abs(c) <= b.hw && a >= b.lo && a <= b.hi; }); };
+      const heads = new Set(); for (const hd of wv.heads) for (const q of hd.px) heads.add(q);
+      line = [...new Set([...line, ...heads])].filter(inBox);
+      const inLine = new Set(line);
       for (const q of wv.px) { cx += q % w; cy += (q / w) | 0; }
       for (const q of line) { const x = q % w, y = (q / w) | 0;
         for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
           const x2 = x + dx, y2 = y + dy; if (dx * dx + dy * dy > R * R || x2 < 0 || y2 < 0 || x2 >= w || y2 >= h) continue;
-          const j = y2 * w + x2; if (!inLine.has(j) && (all || !headZone[j])) ring.add(j);
+          const j = y2 * w + x2; if (!inLine.has(j)) ring.add(j);
         } }
       cx /= wv.px.length; cy /= wv.px.length;
       let lab = line.length ? line[0] : wv.px[0], ld = 1e9;                                                            // 글자 표시 위치: 선 위에서 중심에 가장 가까운 점
@@ -262,7 +300,7 @@ part(() => {
       const outside = comp.minx <= 1 || comp.miny <= 1 || comp.maxx >= w - 2 || comp.maxy >= h - 2;   // 선이 사진 가장자리까지 나감
       if (list.length >= 2 && !outside) {                                      // 보드 밖으로 휘어 돌아와도, 양 끝이 꽂혀 있으면 보드 안 점퍼
         const idx = out.length; for (const q of comp.px) own[q] = idx;
-        const wv = { kind: 'internal', plugs: list.map(o => o.plug), plug: list[0].plug, px: comp.px };
+        const wv = { kind: 'internal', plugs: list.map(o => o.plug), plug: list[0].plug, px: comp.px, heads: list.flatMap(o => o.heads) };
         finish(wv); out.push(wv); continue;
       }
       const base = out.length, qu = [];                                                        // 밖에서 오는 점퍼: 커넥터마다 하나, 선은 가까운 커넥터 쪽으로 나눔
@@ -274,7 +312,7 @@ part(() => {
       }
       list.forEach((o, k) => {
         const px = comp.px.filter(q => own[q] === base + k);
-        const wv = { kind: 'external', plugs: [o.plug], plug: o.plug, px };
+        const wv = { kind: 'external', plugs: [o.plug], plug: o.plug, px, heads: o.heads };
         finish(wv); for (const q of wv.line) wid[q] = base + k; for (const hd of o.heads) for (const q of hd.px) if (own[q] === base + k) wid[q] = base + k; out.push(wv);   // 커넥터를 눌러도 이 점퍼가 골라지게 (선이 사진 밖이라 거의 안 보여도)
       });
     }
