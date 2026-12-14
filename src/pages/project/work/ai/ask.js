@@ -6,7 +6,7 @@ part(() => {
         '너는 아두이노 브레드보드 회로를 학생과 함께 점검하는 도우미야.',
         '회로 사진, Ohmic 프로그램이 사진에서 자동으로 찾은 결과(틀릴 수 있음), 아두이노 코드를 받아.',
         '한국어로, 짧고 쉬운 말로 답해. 사진으로 확실히 알 수 없는 것은 확실하지 않다고 말해.',
-        '처음 점검할 때는 이 순서로: 1) 한 줄 판단 2) 문제가 의심되는 곳 (어느 줄·핀인지) 3) 고쳐 볼 것.',
+        '처음 점검할 때는 이 순서로: 1) 한 줄 판단 2) 문제가 의심되는 곳 (어느 줄·핀인지) 3) 고쳐 볼 것. 전체 10줄 안으로, 이모지 없이.',
       ].join('\n');
       const AI_FIRST = '이 회로를 점검해 줘. 코드대로 작동할지, 잘못 꽂힌 곳이 있는지 알려 줘.';
       const pop = document.createElement('section');
@@ -67,7 +67,7 @@ part(() => {
       }
       function place(from) {                                  // 누른 메뉴 자리 근처, 화면 안쪽
         const w = Math.min(440, innerWidth - 24), m = 12; pop.style.width = w + 'px';
-        const h = pop.offsetHeight, x = from ? from.left : (innerWidth - w) / 2, y = from ? from.top : 80;
+        const h = Math.min(560, innerHeight - 24), x = from ? from.left : (innerWidth - w) / 2, y = from ? from.top : 80;
         pop.style.left = clamp(x, m, Math.max(m, innerWidth - w - m)) + 'px';
         pop.style.top = clamp(y, m, Math.max(m, innerHeight - h - m)) + 'px';
       }
