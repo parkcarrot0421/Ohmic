@@ -1,0 +1,42 @@
+.camera-crop {
+  box-sizing: border-box;
+  width: min(960px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 22px 30px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: var(--sh-3);
+}
+.camera-crop::backdrop { background: rgb(14 20 16 / .55); }
+.camera-crop h2 { margin: 0; font-size: 20px; }
+.camera-crop p { margin: 6px 0 18px; color: var(--muted); font-size: 13px; }
+.camera-crop-frame { position: relative; margin: auto; background: #171715; touch-action: none; }
+.camera-crop-frame img, .camera-crop-frame canvas { display: block; width: 100%; height: 100%; }
+.camera-crop-frame canvas { position: absolute; inset: 0; pointer-events: none; }
+.camera-corner {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+.camera-corner::after {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #238960;
+  box-shadow: 0 0 0 2px #183d30;
+}
+.camera-corner:active { cursor: grabbing; }
+.camera-corner:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.camera-crop-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 22px; }
+.camera-crop-actions .camera-crop-confirm { background: var(--ink); border-color: var(--ink); color: var(--bg); }

@@ -183,7 +183,20 @@ part(() => {
   /* 회로 다시 따지기 (3D 모델로): 전원·신호 핀은 전류가 나오는 곳, GND는 들어가는 곳. 점퍼선·저항은 통로.
      LED 하나는 '자기를 뺀 나머지'로 이었을 때 두 다리가 각각 나오는 곳과 GND에 닿으면 켜짐 (극성은 사진으로 알 수 없어 따지지 않음) */
   const v3Net = ([x, y]) => isRail(y) ? 'r' + y : groupOf(x, y) + x;
-  const v3IsSrc = r => r !== 'GND' && !/^(NC|IOREF|RESET|AREF|SCL|SDA)$/.test(r);
+  const v3IsSrc = r => {
+    if (unoOutputLevels) return r === '5V' || r === '3V3' || (unoOutputLevels[r] || 0) > .05;
+    return r !== 'GND' && !/^(NC|IOREF|RESET|AREF|SCL|SDA)$/.test(r);
+  };
+  const v3UnoPowerKey = model => unoOutputLevels
+    ? 'uno:' + model.J.flatMap(jumper => [jumper.a, jumper.b]).map(end => end.pin && v3IsSrc(end.pin) ? end.pin : '').join(',')
+    : '';
+  let v3UnoKey = '', v3UnoDrawAt = 0;
+  onUnoOutputs = () => {
+    if (!v3 || !v3M || v3Stage.hidden || !v3Stage.getClientRects().length || v3Hold) return;
+    if (v3UnoKey === v3UnoPowerKey(v3M)) return;
+    if (unoOutputLevels && performance.now() - v3UnoDrawAt < 80) return;
+    v3Parts();
+  };
   function v3Solve(M) {
     const endKey = e => e.h ? v3Net(e.h) : e.pin ? 'P' + e.pin : null, pins = new Set();
     M.J.forEach(j => [j.a, j.b].forEach(e => { if (e.pin) pins.add(e.pin); }));
@@ -211,8 +224,8 @@ part(() => {
       if (p) color.set(sp[0] + ',' + sp[1], p === 'GND' ? ROLE_COLOR.GND : p === '5V' ? ROLE_COLOR['5V'] : roleColor(p));
       else if (all.src.has(all.find(k)) && !(all.gnd != null && all.find(k) === all.gnd)) color.set(sp[0] + ',' + sp[1], '#b266ff');
     }
-    const short = w.gnd != null && w.src.has(w.gnd);
-    return { on, over, color, short };
+    const shortPins = w.gnd == null ? [] : [...pins].filter(pin => v3IsSrc(pin) && w.find('P' + pin) === w.gnd);
+    return { on, over, color, short: shortPins.length > 0, shortPins };
   }
 
   /* ---------- 부품 그리기. 크기는 실제 부품 치수(mm ÷ 2.54) ----------
@@ -257,6 +270,7 @@ part(() => {
   function v3Parts() {                                      // 모두 다시 그림 (놓았을 때·부품이 생기거나 빠질 때만)
     if (v3Soon) { cancelAnimationFrame(v3Soon); v3Soon = 0; }
     const T = v3T, g = v3.parts, M = v3M; v3Clear(g); v3.items = new Map(); v3.moved = null;
+    v3UnoKey = v3UnoPowerKey(M); v3UnoDrawAt = performance.now();
     const S = v3.solve = v3Solve(M);
     v3.glows.forEach(l => { l.intensity = 0; l.userData.base = null; }); v3.glowN = 0;
     if (S.color.size) {                                                 // 회로에 쓰인 구멍 색 표시
@@ -269,7 +283,7 @@ part(() => {
     const lit = S.on.filter(Boolean).length, bits = [];
     if (M.J.length) bits.push(`점퍼선 ${M.J.length}`); if (M.R.length) bits.push(`저항 ${M.R.length}`);
     if (M.L.length) bits.push(M.L.length === 1 ? (lit ? 'LED 켜짐' : 'LED 꺼짐') : `LED ${M.L.length}개 중 ${lit}개 켜짐`);
-    if (S.short) bits.push('⚠ 전원과 GND가 바로 이어졌어요');
+    if (S.short) bits.push(`⚠ ${S.shortPins.join(', ')}와 GND가 바로 이어졌어요`);
     else if (S.over.some(Boolean)) bits.push('⚠ 저항 없이 이어진 LED가 있어요 (실제로는 LED가 상할 수 있어요)');
     v3Note.textContent = bits.length ? bits.join(' · ') : cells.length ? '오른쪽 보관함에서 부품을 끌어다 꽂아 보세요' : '사진을 인식하면 점퍼선과 부품이 나타나요';
     v3Reset.hidden = !v3Edited; v3SelCheck();

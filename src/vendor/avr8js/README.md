@@ -1,0 +1,1 @@
+Selected ESM modules from [AVR8js 0.21.1](https://www.npmjs.com/package/avr8js/v/0.21.1), under the MIT license. Only module filenames and relative import extensions were adapted for direct use by browser module workers.

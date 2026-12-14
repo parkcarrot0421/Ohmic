@@ -3,11 +3,11 @@
   .code-bar { display: grid; grid-template-columns: minmax(150px, 1fr) auto auto; align-items: center; gap: 10px 16px; margin-bottom: 12px; }
   .code-name { display: flex; align-items: baseline; gap: 10px; font-size: 14px; font-weight: 700; white-space: nowrap; }
   #codeDl { min-width: 58px; }
-  @container (max-width: 840px) {
+  @container (max-width: 940px) {
     .code-bar { grid-template-columns: 1fr auto; } .code-actions { grid-column: 1 / -1; } .code-actions .cm-wrap { margin-left: auto; }
   }
   @container (max-width: 480px) {
-    .code-actions { flex-wrap: nowrap; gap: 5px; } .code-actions .tb-btn:not(.cm-btn), .code-actions .cp-btn { flex: 1 1 auto; min-width: 0; padding: 0 5px; font-size: 13px; justify-content: center; white-space: nowrap; }
+    .code-actions { gap: 5px; } .code-actions .tb-btn:not(.cm-btn), .code-actions .cp-btn { flex: 1 1 auto; min-width: 0; padding: 0 5px; font-size: 13px; justify-content: center; white-space: nowrap; }
     .code-bar { gap: 10px 6px; } .code-name { flex-direction: column; gap: 0; } .code-actions .cp-ic { display: none; }
   }
   .code-state { color: var(--muted); font-size: 12px; font-weight: 500; }
