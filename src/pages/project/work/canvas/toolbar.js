@@ -52,7 +52,7 @@ part(() => {
       const i = tbtn.findIndex(b => b.dataset.tool === (view3d ? 'view3d' : 'view2d')); if (i > -1) { icp[i].x = .7; twake(); }
     }
     const ix = t => tbtn.findIndex(b => b.dataset.tool === t), pop = t => { const i = ix(t); if (i > -1) { icp[i].x = .7; twake(); } };
-    const V3_TOOLS = { v3undo: 'undo', v3redo: 'redo', v3home: 'home', fit: 'fit', v3help: 'help' };   // 3D 도구 막대 → view3d/tools.js 의 v3Actions
+    const V3_TOOLS = { v3undo: 'undo', v3redo: 'redo', v3layout: 'layout', fit: 'fit', v3help: 'help' };   // 3D 도구 막대 → view3d/tools.js 의 v3Actions
     function setTool(t) {
       if (t === 'view2d' || t === 'view3d') { setView(t === 'view3d'); return; }
       if (view3d) { if (V3_TOOLS[t] && v3) { v3Tw = null; v3Actions[V3_TOOLS[t]](); pop(t); } return; }   // 3D에서는 선택·손·확대·격자 대신 3D 도구

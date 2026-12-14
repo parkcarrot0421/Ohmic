@@ -38,17 +38,18 @@ part(() => {
     scene.add(sun);
     const floor = new T.Mesh(new T.PlaneGeometry(400, 400), new T.ShadowMaterial({ opacity: .2 }));
     floor.rotation.x = -Math.PI / 2; floor.position.y = -3.41; floor.receiveShadow = true; scene.add(floor);
+    const softs = [];                                       // 보드 밑 그림자: 보드를 옮기면 같이 옮김
     { /* 접촉 그림자: 보드가 바닥에 닿는 곳 바로 아래가 가장 진하고 밖으로 부드럽게 옅어짐 (허공에 뜬 느낌을 없앰) */
       const soft = (w, d, blur) => { const c = document.createElement('canvas'), S = 8; c.width = Math.round((w + 2 * blur) * S); c.height = Math.round((d + 2 * blur) * S); const g = c.getContext('2d');
         g.filter = `blur(${blur * S * .45}px)`; g.fillStyle = '#000'; g.beginPath(); g.roundRect(blur * S, blur * S, w * S, d * S, S * .6); g.fill();
         const t = new T.CanvasTexture(c); return new T.Mesh(new T.PlaneGeometry(w + 2 * blur, d + 2 * blur), new T.MeshBasicMaterial({ map: t, transparent: true, opacity: .38, depthWrite: false })); };
-      for (const [w, d, x, z, k] of [[65.6, 23.2, 0, 0, 2.2], [21.4, 27.4, -49, 0, 1.6]]) { const m = soft(w, d, k); m.rotation.x = -Math.PI / 2; m.position.set(x, -3.405, z); m.renderOrder = -1; scene.add(m); }
+      for (const [w, d, x, z, k] of [[65.6, 23.2, 0, 0, 2.2], [21.4, 27.4, -49, 0, 1.6]]) { const m = soft(w, d, k); m.rotation.x = -Math.PI / 2; m.position.set(x, -3.405, z); m.renderOrder = -1; scene.add(m); softs.push(m); }
     }
     const group = new T.Group(), parts = new T.Group(); scene.add(group, parts);
     const glows = [0, 1, 2].map(() => { const l = new T.PointLight(0xffffff, 0, 24, 2); scene.add(l); return l; });   // 켜진 LED 빛 (늘 3개, 안 쓸 땐 0)
-    v3 = { renderer, scene, camera, group, parts, glows, glowN: 0, items: new Map(), moved: null, solve: null, pins: {}, spots: [], sharp, low: false, lowUntil: 0 };
+    v3 = { renderer, scene, camera, group, parts, glows, glowN: 0, softs, items: new Map(), moved: null, solve: null, pins: {}, spots: [], sharp, low: false, lowUntil: 0 };
     v3Effects();
-    v3Static(); v3Merge(group); v3ToolsSetup();             // 구멍 강조·선택 테두리 (view3d/tools.js)
+    v3Static(); v3Merge(v3.bb); v3Merge(v3.uno); v3ToolsSetup();             // 구멍 강조·선택 테두리 (view3d/tools.js)
     new ResizeObserver(() => v3Size()).observe(v3Stage);
     v3Controls();
   }
@@ -96,7 +97,7 @@ part(() => {
   }
 
   /* ---------- 장면 만들기 ---------- */
-  const v3Pos = (x, y, up = 0) => new v3T.Vector3(x - 31, up, 9.4 - PHYS[y]);
+  const v3Pos = (x, y, up = 0) => { const o = v3 && v3.off ? v3.off.bb : null; return new v3T.Vector3(x - 31 + (o ? o.x : 0), up, 9.4 - PHYS[y] + (o ? o.z : 0)); };   // 브레드보드를 옮긴 만큼 더함
   function v3Clear(g) {
     g.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); const ms = [].concat(o.material || []); ms.forEach(m => { if (m.userData.keep) return; if (m.map && !m.map.keep) m.map.dispose(); m.dispose(); }); });
     g.clear();
@@ -120,11 +121,13 @@ part(() => {
     lamp(0, 19.8, 0, 16, .2, 10, 12); lamp(-12, 12, -19.8, 10, 6, .2, 7); lamp(19.8, 10, 6, .2, 4, 14, 5); lamp(-19.8, 8, 4, .2, 3, 10, 3); lamp(8, 6, 19.8, 18, 1.2, .2, 4);   // 길쭉한 조명판: 금속 모서리에 가는 빛줄기
     const pm = new T.PMREMGenerator(renderer), tex = pm.fromScene(room, .04).texture; pm.dispose(); return tex;
   }
-  function v3Static() {                                     // 움직이지 않는 것: 브레드보드와 왼쪽 마이크로컨트롤러 보드 (한 번만 만듦)
-    const T = v3T, g = v3.group;
-    const add = (geo, m, at, shadow = true) => { const o = new T.Mesh(geo, m); if (at) o.position.copy(at); o.castShadow = shadow; o.receiveShadow = true; g.add(o); return o; };
-    v3Breadboard(v3Mat, add);
-    v3.pins = v3Board(v3Mat, add);                           // 핀 이름 → 소켓 윗면 위치
+  function v3Static() {                                     // 브레드보드와 왼쪽 마이크로컨트롤러 보드 (한 번만 만듦). 둘은 따로 묶어 '위치 조정'으로 옮길 수 있음
+    const T = v3T; v3.bb = new T.Group(); v3.uno = new T.Group(); v3.group.add(v3.bb, v3.uno);
+    const adder = g => (geo, m, at, shadow = true) => { const o = new T.Mesh(geo, m); if (at) o.position.copy(at); o.castShadow = shadow; o.receiveShadow = true; g.add(o); return o; };
+    v3Breadboard(v3Mat, adder(v3.bb));
+    v3.pins0 = v3Board(v3Mat, adder(v3.uno)); v3.pins = {};   // 핀 이름 → 소켓 윗면 위치 (pins0: 보드를 옮기기 전)
+    v3.bb.add(v3.softs[0]); v3.uno.add(v3.softs[1]);
+    v3.off = { bb: new T.Vector3(), uno: new T.Vector3() }; v3LayoutLoad();
     v3.spots = []; for (let y = 0; y < NROWS; y++) { const r = rowRange(y); for (let x = r.x0; x <= r.x1; x++) if (groupOf(x, y)) v3.spots.push([x, y]); }
   }
 
@@ -137,7 +140,7 @@ part(() => {
     }
     buckets.forEach(b => {
       if (b.list.length < 2) return;
-      const geos = b.list.map(o => { const ge = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); ge.applyMatrix4(o.matrixWorld); return ge; });
+      const geos = b.list.map(o => { const ge = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); ge.applyMatrix4(o.matrix); return ge; });   // 보드 묶음 안의 자리로 합침 (matrixWorld면 옮겨 둔 보드 자리가 두 번 더해져 부품이 따로 떨어짐)
       const n = geos.reduce((t, ge) => t + ge.attributes.position.count, 0), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let at = 0;
       geos.forEach(ge => { pos.set(ge.attributes.position.array, at * 3); nor.set(ge.attributes.normal.array, at * 3); at += ge.attributes.position.count; ge.dispose(); });
       const mg = new T.BufferGeometry(); mg.setAttribute('position', new T.BufferAttribute(pos, 3)); mg.setAttribute('normal', new T.BufferAttribute(nor, 3)); mg.computeBoundingSphere();
@@ -246,7 +249,8 @@ part(() => {
   }
   function v3Dirty() {                                      // 무엇이 움직였을 때만 그림자를 다시 계산. 끄는 동안은 0.12초에 한 번만 (놓으면 바로)
     const now = performance.now();
-    if (!v3Hold || v3Hold.settling || now - (v3.shadowAt || 0) > 120) { v3.renderer.shadowMap.needsUpdate = true; v3.shadowAt = now; }
+    const busy = (v3Hold && !v3Hold.settling) || v3Lay;    // 끄는 중(부품·보드)
+    if (!busy || now - (v3.shadowAt || 0) > 120) { v3.renderer.shadowMap.needsUpdate = true; v3.shadowAt = now; }
     else { clearTimeout(v3.shadowT); v3.shadowT = setTimeout(() => { v3.renderer.shadowMap.needsUpdate = true; v3.shadowAt = performance.now(); v3Draw(); }, 130); }
     v3Draw();
   }
@@ -406,7 +410,8 @@ part(() => {
   }
   function v3HoleNear(p, maxD = 1e9) {                      // 3D 위치 p 에서 가장 가까운 구멍
     if (!p) return null; let best = null, bd = maxD * maxD;
-    for (const sp of v3.spots) { const d = (sp[0] - 31 - p.x) ** 2 + (9.4 - PHYS[sp[1]] - p.z) ** 2; if (d < bd) { bd = d; best = sp; } }
+    const o = v3.off.bb;
+    for (const sp of v3.spots) { const d = (sp[0] - 31 + o.x - p.x) ** 2 + (9.4 - PHYS[sp[1]] + o.z - p.z) ** 2; if (d < bd) { bd = d; best = sp; } }
     return best && best.slice();
   }
   const v3HoleAt = (e, maxD) => v3HoleNear(v3Cast(e), maxD);
@@ -554,18 +559,18 @@ part(() => {
       const tex = new T.CanvasTexture(cvs); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = v3.renderer.capabilities.getMaxAnisotropy();
       const bump = new T.CanvasTexture(bc); bump.anisotropy = tex.anisotropy;
       const top = new T.Mesh(new T.PlaneGeometry(W, D), new T.MeshPhysicalMaterial({ map: tex, bumpMap: bump, bumpScale: 2.5, roughness: .62, clearcoat: .08, clearcoatRoughness: .7, sheen: .25, sheenColor: 0xfff8ee, sheenRoughness: .8 }));
-      top.rotation.x = -Math.PI / 2; top.position.set(X0 + W / 2, .004, Z0 + D / 2); top.receiveShadow = true; v3.group.add(top);
+      top.rotation.x = -Math.PI / 2; top.position.set(X0 + W / 2, .004, Z0 + D / 2); top.receiveShadow = true; v3.bb.add(top);
     });
     /* 구멍의 어두운 속을 그림이 아닌 작은 판으로도 그림: 멀리서·비스듬히 봐도 그림이 뭉개져 점이 사라지지 않음 */
     const core = new T.PlaneGeometry(.36, .36); core.rotateX(-Math.PI / 2);
     const holes = new T.InstancedMesh(core, new T.MeshStandardMaterial({ color: 0x141615, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), spots.length), m4 = new T.Matrix4();
     spots.forEach(([x, z], n) => holes.setMatrixAt(n, m4.makeTranslation(x, .012, z)));
-    holes.receiveShadow = true; v3.group.add(holes);
+    holes.receiveShadow = true; v3.bb.add(holes);
     /* 구멍 안쪽 깊이 보이는 금속 집게: 양쪽에서 조이는 두 판이 어두운 구멍 속에서 살짝 반짝임 (인쇄 무늬가 아니라 진짜 구멍처럼) */
     const leaf = new T.PlaneGeometry(.24, .045); leaf.rotateX(-Math.PI / 2);
     const clips = new T.InstancedMesh(leaf, new T.MeshStandardMaterial({ color: 0x5f6568, metalness: .9, roughness: .45, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), spots.length);
     spots.forEach(([x, z], n) => clips.setMatrixAt(n, m4.makeTranslation(x, .014, z + .12)));   // 안쪽 벽의 집게 한쪽 끝만 살짝
-    clips.receiveShadow = true; v3.group.add(clips);
+    clips.receiveShadow = true; v3.bb.add(clips);
   }
   function v3Halo() {                                       // 켜진 LED 둘레의 번지는 빛
     const cvs = document.createElement('canvas'); cvs.width = cvs.height = 128;
@@ -753,7 +758,7 @@ part(() => {
         const d = v3Goal[k] - v3View[k];
         if (Math.abs(d) > 1e-4 && !reduceMotion) { v3View[k] += d * .22; moving = true; } else v3View[k] = v3Goal[k];
       }
-      const now = performance.now(); if (moving || v3Hold) v3.lowUntil = now + 220;
+      const now = performance.now(); if (moving || v3Hold || v3Lay) v3.lowUntil = now + 220;
       const low = now < v3.lowUntil;                       // 화면을 돌리거나 부품을 끄는 동안은 1배로 그려 빠르게, 멈추면 선명하게
       if (low !== v3.low && v3.sharp > 1) { v3.low = low; v3.renderer.setPixelRatio(low ? 1 : v3.sharp); v3.renderer.setSize(v3Stage.clientWidth, v3Stage.clientHeight, false); if (v3.fx) v3.fx.composer.setPixelRatio(low ? 1 : v3.sharp); }
       if (v3.fx) v3.fx.ao.enabled = !low;
@@ -768,15 +773,19 @@ part(() => {
       if (v3Hold && v3Hold.settling) { const h = v3Hold; v3Hold = null; ++v3AnimId; if (h.end) v3Item('J', h.i); v3Held(); }   // 내려가 꽂히는 중에 또 잡으면 바로 꽂힌 걸로
       if ((e.button !== 0 && e.button !== 2) || e.target.closest('.v3d-bin') || v3Hold) return;
       v3Tw = null; v3Touch = performance.now();
-      const pick = e.button === 0 && !e.shiftKey && v3PickAt(e);
+      if (v3Lay && v3Lay.dropping) { v3Lay = null; v3LayoutSave(); v3Parts(); }   // 내려놓는 중에 또 누르면 바로 끝냄
+      if (v3Layout && e.button === 0 && !e.shiftKey) { const which = v3BoardAt(e); if (which) { v3LayoutGrab(which, e); drag = null; v3Stage.setPointerCapture(e.pointerId); v3Stage.classList.add('drag'); return; } }   // 위치 조정: 보드를 잡음
+      const pick = e.button === 0 && !e.shiftKey && !v3Layout && v3PickAt(e);
       if (pick) { v3Grab(pick, e); v3Stage.setPointerCapture(e.pointerId); v3Stage.classList.add('drag'); return; }   // 부품을 잡음
       drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, pan: e.button === 2 || e.shiftKey }; v3HoverHole(null); v3Stage.setPointerCapture(e.pointerId); v3Stage.classList.add('drag');
     });
     let hoverRaf = 0; const hoverEv = { clientX: 0, clientY: 0 };
     v3Stage.addEventListener('pointermove', e => {
       if (v3Hold) { v3Move(e); return; }
+      if (v3Lay) { v3LayoutMove(e); return; }
       if (!drag) {                                         // 부품 위에 오면 잡을 수 있다는 손 모양
         if (e.pointerType !== 'mouse' || e.target.closest('.v3d-bin')) return;
+        if (v3Layout) { v3Stage.classList.toggle('over', !e.shiftKey && !!v3BoardAt(e)); return; }   // 위치 조정 중: 보드 위에서 손 모양
         hoverEv.clientX = e.clientX; hoverEv.clientY = e.clientY; v3TipAt(e.clientX, e.clientY);   // 말풍선은 이벤트마다 바로 옮김
         if (!hoverRaf) hoverRaf = requestAnimationFrame(() => { hoverRaf = 0; if (v3Hold || !v3) return; const ev = { ...hoverEv }, over = !!v3PickAt(ev); v3Stage.classList.toggle('over', over); v3HoverHole(over ? null : ev, over); });   // 무거운 찾기는 한 장면에 한 번, 가장 최근 위치로
         return;
@@ -788,7 +797,7 @@ part(() => {
       }
       v3Draw();
     });
-    const end = e => { if (v3Hold) v3Drop(e); else if (drag && !drag.pan && e.type === 'pointerup' && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 4) v3Select(null); drag = null; v3Stage.classList.remove('drag'); v3Bin.classList.remove('busy'); };
+    const end = e => { if (v3Lay) v3LayoutDrop(); else if (v3Hold) v3Drop(e); else if (drag && !drag.pan && e.type === 'pointerup' && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 4) v3Select(null); drag = null; v3Stage.classList.remove('drag'); v3Bin.classList.remove('busy'); };
     v3Stage.addEventListener('pointerup', end); v3Stage.addEventListener('pointercancel', end);
     v3Stage.addEventListener('contextmenu', e => e.preventDefault());
     v3Stage.addEventListener('pointerleave', () => { if (!v3Hold) v3HoverHole(null); });
@@ -799,6 +808,7 @@ part(() => {
       e.preventDefault(); v3Tw = null; v3Touch = performance.now();
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? v3Stage.clientHeight : 1, dx = e.deltaX * unit, dy = e.deltaY * unit;
       if (e.ctrlKey || e.metaKey) zoomBy(Math.exp(dy * .01));    // 벌리기(deltaY<0) → 가까이, 모으기 → 멀리
+      else if (e.shiftKey) { v3Goal.th += dx * .006; v3Goal.ph = clamp(v3Goal.ph + dy * .006, .12, 1.5); v3Draw(); }   // Shift+두 손가락: 눌러 끌 때처럼 화면 각도를 돌림 (손가락 방향 = 끄는 방향)
       else { v3Pan(-dx, -dy); v3Draw(); }
     }, { passive: false });
     let g0 = 1;
@@ -807,6 +817,92 @@ part(() => {
     v3Stage.addEventListener('gestureend', e => e.preventDefault());
     v3Stage.addEventListener('dblclick', v3Home);
     ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'wheel', 'gesturestart', 'gesturechange', 'gestureend', 'click', 'dblclick', 'contextmenu'].forEach(t => v3Stage.addEventListener(t, e => e.stopPropagation()));   // 뒤의 2D 캔버스가 같이 움직이지 않게
+  }
+  /* ---------- 위치 조정: 브레드보드·마이크로컨트롤러 보드를 끌어 바닥 위에서 옮김. 둘이 겹치지 않게, 너무 멀리 가지 않게.
+     옮긴 자리는 프로젝트마다 이 브라우저에 저장. 꽂힌 부품·점퍼선은 보드를 따라감 ---------- */
+  let v3Layout = false, v3Lay = null, v3LayRaf = 0;
+  const V3_FOOT = { bb: { x: 0, z: 0, w: 65.6, d: 23.2 }, uno: { x: -49, z: 0, w: 21.4, d: 27.4 } };   // 바닥에 닿는 넓이 (옮기기 전 가운데)
+  const v3LayoutKey = () => 'ohmic.v3.layout.' + (canvasProject() || '');
+  function v3LayoutLoad() {
+    let d = null; try { d = JSON.parse(localStorage.getItem(v3LayoutKey()) || 'null'); } catch {}
+    for (const k of ['bb', 'uno']) { const a = d && Array.isArray(d[k]) ? d[k] : [0, 0]; v3.off[k].set(+a[0] || 0, 0, +a[1] || 0); }
+    v3LayoutApply();
+  }
+  function v3LayoutSave() {
+    const o = v3.off, r = v => Math.round(v * 100) / 100, zero = ['bb', 'uno'].every(k => !o[k].x && !o[k].z);
+    try { if (zero) localStorage.removeItem(v3LayoutKey()); else localStorage.setItem(v3LayoutKey(), JSON.stringify({ bb: [r(o.bb.x), r(o.bb.z)], uno: [r(o.uno.x), r(o.uno.z)] })); } catch {}
+  }
+  function v3LayoutApply() {                                // 보드 묶음 위치 · 핀 위치를 옮긴 만큼
+    v3.bb.position.copy(v3.off.bb); v3.uno.position.copy(v3.off.uno);
+    for (const n in v3.pins0) v3.pins[n] = v3.pins0[n].clone().add(v3.off.uno);
+  }
+  const v3Overlap = (a, oa, b, ob, gap = 1) => Math.abs(a.x + oa.x - b.x - ob.x) < (a.w + b.w) / 2 + gap && Math.abs(a.z + oa.z - b.z - ob.z) < (a.d + b.d) / 2 + gap;
+  function v3BoardAt(e) {                                   // 화면의 점 아래에 있는 보드: 'bb' | 'uno' | null
+    if (!v3 || !v3.bb) return null; v3Cast(e);
+    const hit = v3Ray.intersectObjects([v3.bb, v3.uno], true).find(h => h.object.isMesh && h.object !== v3.softs[0] && h.object !== v3.softs[1]);
+    if (!hit) return null; let o = hit.object; while (o && o !== v3.bb && o !== v3.uno) o = o.parent;
+    return o === v3.bb ? 'bb' : o === v3.uno ? 'uno' : null;
+  }
+  function v3LayoutSet(on) {
+    v3Layout = on; v3Stage.classList.toggle('layout', on); v3Stage.classList.remove('over');
+    document.querySelectorAll('[data-tool="v3layout"]').forEach(b => b.setAttribute('aria-pressed', String(on)));
+    if (on) { v3Select(null); v3HoverHole(null); v3Flash('브레드보드나 보드를 끌어 옮겨요'); } else if (v3Lay) v3LayoutDrop();
+  }
+  function v3LayoutGrab(k, e) {
+    const at = v3Cast(e); if (!at) return;
+    v3Lay = { k, at, from: v3.off[k].clone(), goal: v3.off[k].clone() }; v3LayoutTie();
+  }
+  /* 끄는 동안은 다시 그리지 않고 옮기기만 함 (다시 그리면 가끔 한 장면이 늦음): 브레드보드에만 꽂힌 것은 브레드보드를, 보드 소켓에만 꽂힌 것은 보드를 따라감.
+     두 보드를 잇는 점퍼선(또는 책상 위에 늘어뜨린 끝)만 모양이 바뀌므로 그것만 그때그때 다시 그림 */
+  function v3LayoutTie() {
+    const M = v3M, H = v3Lay, side = new Map();
+    const of = e => e.h ? 'bb' : e.pin ? 'uno' : 'desk';
+    v3.parts.children.forEach(o => { const key = o.userData.item; let s = 'bb';
+      if (key && key[0] === 'J') { const j = M.J[+key.slice(1)], a = of(j.a), b = of(j.b); s = a === b ? a : 'mix'; }
+      side.set(o, s); });
+    H.side = side; H.bb0 = v3.off.bb.clone(); H.uno0 = v3.off.uno.clone();
+    H.glows = v3.glows.filter(l => l.userData.base).map(l => [l, l.userData.base.clone()]);   // 켜진 LED 빛 (브레드보드의 LED)
+  }
+  function v3LayoutShow() {                                 // 지금 보드 자리에 맞춰 부품을 옮김 (다시 그리지 않음)
+    const H = v3Lay; if (!H || !H.side) return;
+    const d = { bb: v3.off.bb.clone().sub(H.bb0), uno: v3.off.uno.clone().sub(H.uno0) };
+    const redo = [];
+    for (const [o, s] of H.side) { if (s === 'bb' || s === 'uno') o.position.copy(d[s]); else if (s === 'mix') redo.push(o); }
+    for (const o of redo) {                                  // 두 보드를 잇는 선만 새 모양으로 (목록을 도는 중에 바꾸면 끝없이 돎 → 따로 모아 둠)
+      const key = o.userData.item; v3Item('J', +key.slice(1)); H.side.delete(o); H.side.set(v3.items.get(key), 'mix');
+    }
+    for (const [l, base] of H.glows) { l.userData.base = base.clone().add(d.bb); l.position.copy(l.userData.base); }
+    v3Dirty();
+  }
+  function v3LayoutMove(e) {
+    const H = v3Lay; if (!H || H.dropping) return; const p = v3Cast(e); if (!p) return;
+    const k = H.k, other = k === 'bb' ? 'uno' : 'bb', lim = 90, want = H.from.clone().add(p.sub(H.at)).setY(0);
+    want.x = clamp(want.x, -lim, lim); want.z = clamp(want.z, -lim, lim);
+    const goal = H.goal, ok = v => !v3Overlap(V3_FOOT[k], v, V3_FOOT[other], v3.off[other]);
+    if (ok(want)) goal.copy(want);                           // 겹치면 겹치지 않는 쪽(가로·세로 하나)으로만 미끄러짐
+    else { const a = goal.clone().setX(want.x), b = goal.clone().setZ(want.z); if (ok(a)) goal.copy(a); else if (ok(b)) goal.copy(b); }
+    v3LayoutStep();
+  }
+  function v3LayoutStep() {                                 // 보드가 손을 부드럽게 따라옴 (한 장면에 한 번). 꽂힌 부품·선도 같이 그림 (1ms 남짓)
+    if (v3LayRaf) return;
+    v3LayRaf = requestAnimationFrame(() => {
+      v3LayRaf = 0; const H = v3Lay; if (!H || !v3) return;
+      const cur = v3.off[H.k], d = H.goal.clone().sub(cur), near = d.length() < .02 || reduceMotion;
+      if (near) cur.copy(H.goal); else cur.add(d.multiplyScalar(.35));
+      v3LayoutApply(); v3LayoutShow();
+      if (!near) v3LayoutStep();
+    });
+  }
+  function v3LayoutDrop() {
+    const H = v3Lay; if (!H || H.dropping) return; H.dropping = true; if (v3LayRaf) { cancelAnimationFrame(v3LayRaf); v3LayRaf = 0; }
+    v3Stage.classList.remove('drag');
+    const from = v3.off[H.k].clone(), to = H.goal.clone(), t0 = performance.now(), ms = reduceMotion ? 0 : 160;   // 손을 놓은 자리까지 마저 스르륵
+    const f = now => {
+      if (v3Lay !== H || !v3) return;
+      const k = ms ? Math.min(1, (now - t0) / ms) : 1; v3.off[H.k].lerpVectors(from, to, 1 - (1 - k) ** 3); v3LayoutApply(); v3LayoutShow();
+      if (k < 1) requestAnimationFrame(f); else { v3Lay = null; v3LayoutSave(); v3Parts(); }   // 다 오면 한 번만 제대로 다시 그림
+    };
+    requestAnimationFrame(f);
   }
   function v3Pan(dx, dy) {                                  // 화면 위의 점이 손가락을 따라오게 카메라를 옮김 (화면 px)
     const k = v3Goal.r / (v3Stage.clientHeight || 600) * .573, c = Math.cos(v3Goal.th), s = Math.sin(v3Goal.th);
@@ -860,6 +956,7 @@ part(() => {
     const id = ++v3Seq; v3Stage.hidden = false; v3Stage.classList.remove('in');
     v3Ready().then(ok => {
       if (id !== v3Seq || !ok) return;
+      if (v3.bb) { v3LayoutLoad(); v3Parts(); }             // 프로젝트마다 옮겨 둔 보드 자리
       const top = v3Top(); Object.assign(v3View, top); Object.assign(v3Goal, top); v3Tw = null; v3Draw();
       requestAnimationFrame(() => {                       // 사진 자리에 위에서 본 3D가 겹쳐 나타남(흐림이 걷힘). 캔버스와 같은 구도 그대로 시작 — 기울여 보려면 끌거나 처음 각도(0)
         if (id !== v3Seq) return; v3Stage.classList.add('in');
@@ -867,7 +964,7 @@ part(() => {
     });
   }
   function v3Close(now) {
-    const id = ++v3Seq, hide = () => { if (id === v3Seq) { v3Stage.hidden = true; v3Say(''); } }; v3Select(null); v3HelpOpen(false);
+    const id = ++v3Seq, hide = () => { if (id === v3Seq) { v3Stage.hidden = true; v3Say(''); } }; v3Select(null); v3HelpOpen(false); if (v3Layout) v3LayoutSet(false);
     v3Stage.classList.remove('in'); v3Bin.classList.remove('toggled');   // 다음에 열 때도 처음처럼 조금 늦게 스르륵
     if (now || reduceMotion || !v3 || v3Stage.hidden) { v3Tw = null; hide(); return; }
     v3Fly(v3Top(), 650, hide); setTimeout(hide, 900);      // 다른 탭으로 가 화면이 멈춰도 닫히게

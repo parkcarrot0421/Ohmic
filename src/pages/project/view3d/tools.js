@@ -3,7 +3,7 @@ part(() => {
      · 구멍에 마우스를 올리면 함께 이어진 구멍(세로 5칸 / 전원 줄 전체)을 강조하고 이름을 보여 줌
      · 부품을 끄는 동안 놓으면 꽂힐 구멍을 미리 강조 (꽂을 수 없으면 빨강)
      · 부품을 누르면 선택: 돌리기(R) · 삭제(Delete) · 색 바꾸기(점퍼선 1~8)
-     · 되돌리기(⌘Z) · 다시 실행(⌘⇧Z) · 보기 단추(처음 각도 · 위에서 · 확대 · 축소) · 단축키 도움말(?)
+     · 되돌리기(⌘Z) · 다시 실행(⌘⇧Z) · 보기 단추(위치 조정 · 위에서 · 확대 · 축소) · 단축키 도움말(?)
      · 3D 단추에 마우스를 올리면 3D 도구를 미리 불러 와 처음 열 때 기다리는 시간을 줄임 */
   let v3Sel = null, v3Hl = null, v3SelBox = null, v3Nets = null;   // v3Sel = {k, i}: 선택한 부품
   const v3UndoList = [], v3RedoList = [], V3_UNDO_MAX = 60;
@@ -138,7 +138,7 @@ part(() => {
   function v3HelpOpen(open) { v3Help.hidden = !open; $('v3dHelpBtn').setAttribute('aria-expanded', String(open)); }
   const v3Actions = {
     undo: () => v3Step(true), redo: () => v3Step(false),
-    home: () => v3Home(), top: () => v3Fly(v3TopView(), 700), fit: () => v3Fly(v3Top(), 700),   // fit: 캔버스에서 보던 사진 자리·크기·방향 그대로 위에서
+    home: () => v3Home(), layout: () => v3LayoutSet(!v3Layout), top: () => v3Fly(v3TopView(), 700), fit: () => v3Fly(v3Top(), 700),   // fit: 캔버스에서 보던 사진 자리·크기·방향 그대로 위에서
     zin: () => v3ZoomBy(1 / 1.25), zout: () => v3ZoomBy(1.25),
     help: () => v3HelpOpen(v3Help.hidden),
     rotate: v3Rotate, remove: v3Remove, deselect: () => v3Select(null),
@@ -154,7 +154,7 @@ part(() => {
     if (mod && k === 'z') act = e.shiftKey ? 'redo' : 'undo';
     else if (mod && k === 'y') act = 'redo';
     else if (mod || e.altKey) return;
-    else if (e.key === 'Escape') act = !v3Help.hidden ? 'help' : v3Sel ? 'deselect' : null;
+    else if (e.key === 'Escape') act = !v3Help.hidden ? 'help' : v3Layout ? 'layout' : v3Sel ? 'deselect' : null;
     else if ((e.key === 'Delete' || e.key === 'Backspace') && v3Sel) act = 'remove';
     else if (k === 'r' && v3Sel) act = 'rotate';
     else if (e.key === '+' || e.key === '=') act = 'zin';
@@ -162,6 +162,7 @@ part(() => {
     else if (e.key === '0') act = 'home';
     else if (k === 'f') act = 'fit';
     else if (k === 't') act = 'top';
+    else if (k === 'm') act = 'layout';                       // 위치 조정 켜기·끄기
     else if (e.key === '?') act = 'help';
     else if (/^[1-8]$/.test(e.key) && v3Sel && v3Sel.k === 'J') { e.preventDefault(); e.stopImmediatePropagation(); v3Recolor(V3_PAL[+e.key - 1]); return; }
     if (!act) return;

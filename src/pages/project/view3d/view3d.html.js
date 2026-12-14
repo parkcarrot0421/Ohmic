@@ -31,8 +31,9 @@ part(`
             <dt>돌리기 · 빼기</dt><dd><kbd>R</kbd> · <kbd>Delete</kbd></dd>
             <dt>점퍼선 색</dt><dd><kbd>1</kbd>~<kbd>8</kbd></dd>
             <dt>되돌리기</dt><dd><kbd>⌘Z</kbd> · 다시 <kbd>⌘⇧Z</kbd></dd>
-            <dt>화면 돌리기</dt><dd>빈 곳을 끌기</dd>
+            <dt>화면 돌리기</dt><dd>빈 곳을 끌기 · <kbd>Shift</kbd>+두 손가락</dd>
             <dt>화면 옮기기</dt><dd>두 손가락 · 오른쪽 끌기 · <kbd>Shift</kbd>+끌기</dd>
+            <dt>보드 옮기기</dt><dd>아래 도구 막대의 위치 조정 · <kbd>M</kbd></dd>
             <dt>확대 · 축소</dt><dd>벌리기·모으기 · <kbd>+</kbd> <kbd>−</kbd></dd>
             <dt>처음 각도 · 위에서</dt><dd><kbd>0</kbd> · <kbd>T</kbd> · 빈 곳 두 번 누르기</dd><dt>캔버스 구도로</dt><dd><kbd>F</kbd> · 아래 도구 막대의 맞춤</dd>
             <dt>이어진 구멍</dt><dd>구멍에 마우스를 올리기</dd>

@@ -11,6 +11,7 @@
   .v3d-stage.in { opacity: 1; filter: none; scale: 1; }
   @media (prefers-reduced-motion: reduce) { .v3d-stage { transition: none; } }
   .v3d-stage.over { cursor: pointer; }
+  .v3d-stage.layout.over { cursor: grab; }   /* 위치 조정: 보드를 잡을 수 있음 */
   .v3d-stage.drag, .v3d-stage.drag .v3d-bin { cursor: grabbing; }
 
   /* 부품 보관함: 왼쪽 탭 줄처럼 오른쪽 끝에 화면 높이만큼 붙은 판. 평소엔 오른쪽 밖에 들어가 있다가 3D로 바뀌면 스르륵 열림 */
