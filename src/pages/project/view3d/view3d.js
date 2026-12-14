@@ -2,16 +2,21 @@ part(() => {
   /* ---------- 3D 보기 (테스트): 지금 사진의 인식 결과(구멍·점퍼선·저항·LED)를 3D로 다시 그림 ----------
      길이 단위 = 구멍 간격(2.54mm). 보드 윗면이 y=0, 가로 x = 열 - 31, 앞뒤 z = 9.4 - PHYS[줄] (하단 전원이 앞쪽).
      Three.js 는 3D 탭을 처음 열 때 인터넷에서 한 번 불러옴 (file:// 로 열어도 되게 모듈을 동적으로 import). */
-  const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+  const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/+esm';   // 후처리 모듈이 같은 three 를 쓰도록 +esm 판
+  const V3_FX = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/', V3_FX_MODS = ['EffectComposer', 'RenderPass', 'GTAOPass', 'UnrealBloomPass', 'OutputPass', 'ShaderPass'];
   const v3Stage = $('v3dStage'), v3Msg = $('v3dMsg'), v3Note = $('v3dNote');
   const V3_HOME = { tx: -9, ty: -1, tz: 0, th: .38, ph: .92, r: 105 };   // 처음 각도: 브레드보드와 왼쪽 보드가 함께 보이게
-  let v3T = null, v3Load = null, v3 = null;               // v3 = { renderer, scene, camera, group }
+  let v3T = null, v3FX = null, v3Load = null, v3 = null;   // v3FX: 후처리(주변 그늘·빛 번짐) 모듈, 못 불러오면 null               // v3 = { renderer, scene, camera, group }
   const v3View = { ...V3_HOME }, v3Goal = { ...V3_HOME };
   let v3Raf = 0, v3Tw = null, v3Seq = 0, v3Touch = 0;               // v3Tw: 정해진 시간 동안 카메라를 옮기는 움직임 (캔버스 ↔ 3D 전환)
 
   function v3Say(text) { v3Msg.textContent = text; v3Msg.hidden = !text; }
   function v3Three() {
-    if (!v3Load) v3Load = import(THREE_URL).then(m => (v3T = m)).catch(e => { v3Load = null; throw e; });
+    if (!v3Load) v3Load = import(THREE_URL).then(async m => {
+      v3T = m;
+      try { const mods = await Promise.all(V3_FX_MODS.map(n => import(V3_FX + n + '.js/+esm'))); v3FX = Object.assign({}, ...mods); } catch { v3FX = null; }   // 후처리가 없어도 3D는 그대로 보임
+      return m;
+    }).catch(e => { v3Load = null; throw e; });
     return v3Load;
   }
 
@@ -35,14 +40,48 @@ part(() => {
     const group = new T.Group(), parts = new T.Group(); scene.add(group, parts);
     const glows = [0, 1, 2].map(() => { const l = new T.PointLight(0xffffff, 0, 24, 2); scene.add(l); return l; });   // 켜진 LED 빛 (늘 3개, 안 쓸 땐 0)
     v3 = { renderer, scene, camera, group, parts, glows, glowN: 0, items: new Map(), moved: null, solve: null, pins: {}, spots: [], sharp, low: false, lowUntil: 0 };
+    v3Effects();
     v3Static(); v3Merge(group); v3ToolsSetup();             // 구멍 강조·선택 테두리 (view3d/tools.js)
     new ResizeObserver(() => v3Size()).observe(v3Stage);
     v3Controls();
   }
+  /* 후처리: 부품이 보드에 닿는 곳·구멍·모서리에 생기는 주변 그늘(GTAO), 켜진 LED와 금속 반짝임의 빛 번짐(Bloom). 화면을 움직이는 동안은 그늘을 끔 */
+  function v3Effects() {
+    if (!v3FX) return;
+    const T = v3T, X = v3FX, { renderer, scene, camera } = v3;
+    try {
+      const composer = new X.EffectComposer(renderer, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 }));   // samples: 계단 현상 없앰 (antialias 대신)
+      composer.setPixelRatio(v3.sharp);
+      composer.addPass(new X.RenderPass(scene, camera));
+      const ao = new X.GTAOPass(scene, camera, 1, 1); ao.blendIntensity = .85;
+      ao.updateGtaoMaterial({ radius: 1.1, distanceExponent: 1.6, thickness: 1.2, scale: 1, samples: 16 });
+      ao.updatePdMaterial({ radius: 6, rings: 2 });
+      composer.addPass(ao);
+      const bloom = new X.UnrealBloomPass(new T.Vector2(1, 1), .8, .45, 3);   // 문턱이 높아 흰 보드는 번지지 않고 켜진 LED만 번짐 (켜진 LED가 있을 때만 씀)
+      Object.assign(bloom.blendMaterial, { blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor });   // 빛만 더하고 투명한 바탕은 그대로 (안 그러면 바탕이 검게 칠해짐)
+      composer.addPass(bloom);
+      composer.addPass(new X.OutputPass());              // 색 맞춤(톤 매핑·sRGB)
+      const grade = new X.ShaderPass({                   // 마무리 색감: 살짝 또렷한 대비·채도, 가장자리를 아주 조금 어둡게(비네트)
+        uniforms: { tDiffuse: { value: null } },
+        vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+          void main() {
+            vec4 c = texture2D(tDiffuse, vUv); vec3 x = c.rgb;
+            float l = dot(x, vec3(.2126, .7152, .0722));
+            x = mix(vec3(l), x, 1.07);                                   // 채도
+            x = x + (x - .5) * .06 * (1.0 - abs(x - .5) * 2.0);          // 중간 톤만 대비를 살짝
+            vec2 d = vUv - .5; x *= 1.0 - .16 * smoothstep(.25, .85, dot(d, d) * 2.2);   // 비네트
+            gl_FragColor = vec4(clamp(x, 0.0, 1.0), c.a);
+          }`
+      });
+      composer.addPass(grade);
+      v3.fx = { composer, ao, bloom };
+    } catch { v3.fx = null; }
+  }
   function v3Size() {
     if (!v3) return;
     const w = v3Stage.clientWidth, h = v3Stage.clientHeight; if (!w || !h) return;
-    v3.renderer.setSize(w, h, false); v3.camera.aspect = w / h; v3.camera.updateProjectionMatrix(); v3Draw();
+    v3.renderer.setSize(w, h, false); if (v3.fx) v3.fx.composer.setSize(w, h); v3.camera.aspect = w / h; v3.camera.updateProjectionMatrix(); v3Draw();
   }
 
   /* ---------- 장면 만들기 ---------- */
@@ -81,7 +120,7 @@ part(() => {
   function v3Merge(g) {                                     // 움직이지 않는 보드 부품 수백 개를 재질별로 한 덩어리로 합쳐 그리는 횟수를 줄임
     const T = v3T, buckets = new Map(); g.updateMatrixWorld(true);
     for (const o of g.children) {
-      if (!o.isMesh || Array.isArray(o.material) || o.material.map || o.material.bumpMap) continue;   // 그림이 붙은 것은 그대로
+      if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material) || o.material.map || o.material.bumpMap) continue;   // 그림이 붙은 것은 그대로
       const m = o.material, key = [m.type, m.color.getHexString(), m.roughness, m.metalness, m.transparent, m.opacity, m.clearcoat || 0, m.sheen || 0, m.transmission || 0, o.castShadow].join('|');
       let b = buckets.get(key); if (!b) buckets.set(key, b = { m, cast: o.castShadow, list: [] }); b.list.push(o);
     }
@@ -237,7 +276,7 @@ part(() => {
 
     if (k === 'J') {
       /* 점퍼선 (수-수 듀폰선): 2.54mm 각진 검은 머리(14mm)에 걸쇠 창, 위가 좁아지며 윤이 나는 피복선(지름 1.3mm)이 곧게 나와 부드럽게 휨 */
-      const j = M.J[i], plastic = v3CM({ color: 0x1a1b1d, roughness: .62, clearcoat: .2, clearcoatRoughness: .6 }, true), dark = v3CM({ color: 0x050505, roughness: .9 }), HOUS = 5.3, HW = .78;   // HW: 머리 너비
+      const j = M.J[i], plastic = v3CM({ color: 0x1a1b1d, roughness: .62, clearcoat: .2, clearcoatRoughness: .6 }, true), dark = v3CM({ color: 0x050505, roughness: .9 }), HOUS = 3.6, HW = .78;   // HW: 머리 너비
       const endPos = e => H && H.end === e ? H.endW.clone().setY(H.endW.y + H.lift) : v3EndPos(j[e], M);
       const plugHead = at => {                                  // 실제 듀폰 수 단자: 곧은 검은 네모 하우징(14mm), 한 면에 걸쇠 홈과 은백색 단자가 보이는 작은 네모 창, 아래로 은색 핀(6mm), 위로 선이 곧장 들어감
         const B = .25, bright = v3CM({ color: 0xf6f7f5, metalness: .8, roughness: .12 });
@@ -290,7 +329,7 @@ part(() => {
         add(new T.TubeGeometry(far ? new T.CatmullRomCurve3(pts, false, 'centripetal', .25) : new T.LineCurve3(pts[0], pts[1]), far ? 32 : 1, .058, 8, false), silver);
         add(new T.BoxGeometry(.16, .26, .16), silver, top.clone().setY(BASE - .55));   // 다리의 작은 받침 마디
       });
-      const lens = v3CM({ color: l.hue, roughness: .34, clearcoat: .45, clearcoatRoughness: .35, sheen: .6, sheenColor: '#ffffff', sheenRoughness: .5, transparent: true, opacity: on ? .95 : .74, depthWrite: false, emissive: l.hue, emissiveIntensity: on ? 2.4 : .1 }, true);
+      const lens = v3CM({ color: l.hue, roughness: .34, clearcoat: .45, clearcoatRoughness: .35, sheen: .6, sheenColor: '#ffffff', sheenRoughness: .5, transparent: true, opacity: on ? .95 : .74, depthWrite: false, emissive: l.hue, emissiveIntensity: on ? 9 : .1 }, true);
       const rim = add(v3Geo('ledrim', () => { const sh = new T.Shape(), R0 = 1.14, cut = Math.acos(1 / R0); sh.absarc(0, 0, R0, cut, Math.PI * 2 - cut, false); sh.closePath(); const ge = new T.ExtrudeGeometry(sh, { depth: .3, bevelEnabled: true, bevelThickness: .05, bevelSize: .05, bevelSegments: 2, curveSegments: 32 }); ge.rotateX(-Math.PI / 2); return ge; }), lens, mid.clone().setY(BASE + .05));
       rim.rotation.y = Math.atan2(-dir.z, dir.x); rim.scale.set(.85, 1, .85);   // 깎인 쪽(음극)이 다리 방향에 맞게
       add(v3Geo('ledbody', () => new T.CylinderGeometry(.98, .98, 2.0, 40, 1, true)), lens, mid.clone().setY(BASE + 1.4)).scale.set(.85, 1, .85);   // .85: 몸통 굵기
@@ -481,11 +520,16 @@ part(() => {
         c.fillStyle = '#6f726f'; c.fillRect(X(x - I * .55), Y(z + I * .25), I * 1.1 * PX, I * .45 * PX);   // 안쪽 금속 집게
         b.fillStyle = '#b0b0b0'; b.fillRect(...q(O)); b.fillStyle = '#5a5a5a'; b.fillRect(...q((O + I) / 2)); b.fillStyle = '#000'; b.fillRect(...q(I));
       }
-      const tex = new T.CanvasTexture(cvs); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
-      const bump = new T.CanvasTexture(bc); bump.anisotropy = 8;
+      const tex = new T.CanvasTexture(cvs); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = v3.renderer.capabilities.getMaxAnisotropy();
+      const bump = new T.CanvasTexture(bc); bump.anisotropy = tex.anisotropy;
       const top = new T.Mesh(new T.PlaneGeometry(W, D), new T.MeshPhysicalMaterial({ map: tex, bumpMap: bump, bumpScale: 2.5, roughness: .5, clearcoat: .15, clearcoatRoughness: .6 }));
       top.rotation.x = -Math.PI / 2; top.position.set(X0 + W / 2, .004, Z0 + D / 2); top.receiveShadow = true; v3.group.add(top);
     });
+    /* 구멍의 어두운 속을 그림이 아닌 작은 판으로도 그림: 멀리서·비스듬히 봐도 그림이 뭉개져 점이 사라지지 않음 */
+    const core = new T.PlaneGeometry(.36, .36); core.rotateX(-Math.PI / 2);
+    const holes = new T.InstancedMesh(core, new T.MeshStandardMaterial({ color: 0x141615, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), spots.length), m4 = new T.Matrix4();
+    spots.forEach(([x, z], n) => holes.setMatrixAt(n, m4.makeTranslation(x, .012, z)));
+    holes.receiveShadow = true; v3.group.add(holes);
   }
   function v3Halo() {                                       // 켜진 LED 둘레의 번지는 빛
     const cvs = document.createElement('canvas'); cvs.width = cvs.height = 128;
@@ -652,8 +696,9 @@ part(() => {
       }
       const now = performance.now(); if (moving || v3Hold) v3.lowUntil = now + 220;
       const low = now < v3.lowUntil;                       // 화면을 돌리거나 부품을 끄는 동안은 1배로 그려 빠르게, 멈추면 선명하게
-      if (low !== v3.low && v3.sharp > 1) { v3.low = low; v3.renderer.setPixelRatio(low ? 1 : v3.sharp); v3.renderer.setSize(v3Stage.clientWidth, v3Stage.clientHeight, false); }
-      v3Apply(); v3.renderer.render(v3.scene, v3.camera);
+      if (low !== v3.low && v3.sharp > 1) { v3.low = low; v3.renderer.setPixelRatio(low ? 1 : v3.sharp); v3.renderer.setSize(v3Stage.clientWidth, v3Stage.clientHeight, false); if (v3.fx) v3.fx.composer.setPixelRatio(low ? 1 : v3.sharp); }
+      if (v3.fx) v3.fx.ao.enabled = !low;
+      v3Apply(); if (v3.fx) { v3.fx.bloom.enabled = v3.glowN > 0; v3.fx.composer.render(); } else v3.renderer.render(v3.scene, v3.camera);
       if (moving && !v3Stage.hidden) v3Raf = requestAnimationFrame(step);
       else if (v3.low) { clearTimeout(v3.sharpT); v3.sharpT = setTimeout(v3Draw, v3.lowUntil - now + 16); }
     });
