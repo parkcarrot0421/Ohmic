@@ -493,7 +493,7 @@ part(() => {
   /* 브레드보드 830핀: 가운데 홈(실제로 파인 골)으로 나뉜 두 몸체, 둥근 모서리, 끝의 끼움 돌기.
      윗면 인쇄 = 액자 같은 테두리가 있는 네모 구멍, 전원줄의 빨강/파랑 줄과 + − 표시, a–j 줄 글자, 5칸마다 열 번호, 전원줄과 단자 사이 이음매 */
   function v3Breadboard(mat, add) {
-    const T = v3T, body = new T.MeshPhysicalMaterial({ color: 0xf0ebdd, roughness: .62, clearcoat: .08, clearcoatRoughness: .7, sheen: .25, sheenColor: 0xfff6e6, sheenRoughness: .8 }), BEV = .1;   // 아이보리 ABS: 반광보다 조금 무르고, 빛이 살짝 스며 든 듯한 따뜻한 테두리(sheen)
+    const T = v3T, body = new T.MeshPhysicalMaterial({ color: 0xf3f0e7, roughness: .62, clearcoat: .08, clearcoatRoughness: .7, sheen: .25, sheenColor: 0xfff8ee, sheenRoughness: .8 }), BEV = .1;   // 아이보리 ABS: 반광보다 조금 무르고, 빛이 살짝 스며 든 듯한 따뜻한 테두리(sheen)
     const rounded = (w, d, r) => { const sh = new T.Shape(), x = w / 2, y = d / 2;
       sh.moveTo(-x + r, -y); sh.lineTo(x - r, -y); sh.quadraticCurveTo(x, -y, x, -y + r); sh.lineTo(x, y - r); sh.quadraticCurveTo(x, y, x - r, y);
       sh.lineTo(-x + r, y); sh.quadraticCurveTo(-x, y, -x, y - r); sh.lineTo(-x, -y + r); sh.quadraticCurveTo(-x, -y, -x + r, -y); return sh; };
@@ -503,22 +503,22 @@ part(() => {
     };
     const HALF = [[.62, 11.3], [-11.3, -.62]];             // 두 몸체의 앞뒤 범위 (가운데 홈 너비 1.24칸)
     HALF.forEach(([z0, z1]) => slab(66, z1 - z0, 3.4, (z0 + z1) / 2));
-    add(new T.BoxGeometry(65.2, 2.2, 1.6), mat(0xd9d2c0, { roughness: .85 }), new T.Vector3(0, -2.3, 0));   // 홈 바닥
+    add(new T.BoxGeometry(65.2, 2.2, 1.6), mat(0xdedad0, { roughness: .85 }), new T.Vector3(0, -2.3, 0));   // 홈 바닥
     for (const z of [-3.6, 3.6]) add(new T.BoxGeometry(.55, 2.4, 1.5), body, new T.Vector3(33.2, -1.7, z));   // 오른쪽 끝 끼움 돌기
-    for (const z of [-3.6, 3.6]) add(new T.BoxGeometry(.06, 2.4, 1.5), mat(0xc4bdab), new T.Vector3(-33.02, -1.7, z), false);   // 왼쪽 끝 홈 자리
+    for (const z of [-3.6, 3.6]) add(new T.BoxGeometry(.06, 2.4, 1.5), mat(0xc8c3b6), new T.Vector3(-33.02, -1.7, z), false);   // 왼쪽 끝 홈 자리
 
     const spots = []; for (let y = 0; y < NROWS; y++) { const r = rowRange(y); for (let x = r.x0; x <= r.x1; x++) if (groupOf(x, y)) spots.push([x - 31, 9.4 - PHYS[y], y]); }
     const LET = 'abcdefghij';
     HALF.forEach(([z0, z1]) => {
       const PX = 40, X0 = -32.8, W = 65.6, D = z1 - z0 - .4, Z0 = z0 + .2, cvs = document.createElement('canvas'); cvs.width = Math.round(W * PX); cvs.height = Math.round(D * PX);
       const c = cvs.getContext('2d'), X = v => (v - X0) * PX, Y = v => (v - Z0) * PX, inside = z => z > Z0 && z < Z0 + D;
-      c.fillStyle = '#eee8d9'; c.fillRect(0, 0, cvs.width, cvs.height);
+      c.fillStyle = '#f2efe6'; c.fillRect(0, 0, cvs.width, cvs.height);
       { let sd = 7; const rn = () => ((sd = (sd * 16807) % 2147483647) / 2147483647); for (let n = 0; n < 9000; n++) { c.fillStyle = rn() < .5 ? 'rgba(0,0,0,.025)' : 'rgba(255,255,255,.05)'; c.fillRect(rn() * cvs.width, rn() * cvs.height, 2, 2); } }   // 사출 플라스틱의 잔 결
       const bc = document.createElement('canvas'); bc.width = cvs.width; bc.height = cvs.height; const b = bc.getContext('2d');   // 높낮이 그림: 흰 곳이 높고 구멍은 깊게
       b.fillStyle = '#fff'; b.fillRect(0, 0, bc.width, bc.height);
       const line = (z, color, w = .13, x0 = -29.6, x1 = 29.6) => { if (!inside(z)) return; c.fillStyle = color; c.fillRect(X(x0), Y(z) - w * PX / 2, (x1 - x0) * PX, w * PX); };
       const text = (t, x, z, size, color, weight = 600) => { if (!inside(z)) return; c.fillStyle = color; c.font = `${weight} ${size * PX}px system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, X(x), Y(z)); };
-      for (const s of [-1, 1]) line(s * 6.95, '#d8d1bf', .07, -32.6, 32.6);          // 전원줄 띠와 단자 사이 이음매
+      for (const s of [-1, 1]) line(s * 6.95, '#dcd8cc', .07, -32.6, 32.6);          // 전원줄 띠와 단자 사이 이음매
       for (const s of [-1, 1]) {                           // 전원줄: 위쪽 선은 빨강(+), 아래쪽 선은 파랑(−)
         const zr = s < 0 ? -10.25 : 7.55, zb = s < 0 ? -7.55 : 10.25;
         line(zr, '#c9463b'); line(zb, '#3566b8');
@@ -529,17 +529,17 @@ part(() => {
       for (const [x, z] of spots) if (inside(z)) {         // 구멍: 깔때기처럼 비스듬히 파인 테두리 → 어두운 네모 구멍, 안쪽 깊이 금속 집게가 살짝 비침
         const q = w => [X(x - w), Y(z - w), 2 * w * PX, 2 * w * PX], O = .34, I = .17;
         const face = (col, ...pts) => { c.fillStyle = col; c.beginPath(); pts.forEach(([u, v], n) => n ? c.lineTo(X(x + u), Y(z + v)) : c.moveTo(X(x + u), Y(z + v))); c.closePath(); c.fill(); };
-        face('#ddd6c5', [-O, -O], [O, -O], [I, -I], [-I, -I]);        // 깔때기 네 비탈: 빛 받는 쪽은 밝고 반대쪽은 그늘
-        face('#e6dfcf', [O, -O], [O, O], [I, I], [I, -I]);
-        face('#bdb5a2', [-O, -O], [-I, -I], [-I, I], [-O, O]);
-        face('#aea692', [-O, O], [-I, I], [I, I], [O, O]);
+        face('#e1ddd2', [-O, -O], [O, -O], [I, -I], [-I, -I]);        // 깔때기 네 비탈: 빛 받는 쪽은 밝고 반대쪽은 그늘
+        face('#eae6dc', [O, -O], [O, O], [I, I], [I, -I]);
+        face('#c1bcae', [-O, -O], [-I, -I], [-I, I], [-O, O]);
+        face('#b2ac9e', [-O, O], [-I, I], [I, I], [O, O]);
         c.fillStyle = '#1a1c1b'; c.fillRect(...q(I));
         c.fillStyle = '#6f726f'; c.fillRect(X(x - I * .55), Y(z + I * .25), I * 1.1 * PX, I * .45 * PX);   // 안쪽 금속 집게
         b.fillStyle = '#b0b0b0'; b.fillRect(...q(O)); b.fillStyle = '#5a5a5a'; b.fillRect(...q((O + I) / 2)); b.fillStyle = '#000'; b.fillRect(...q(I));
       }
       const tex = new T.CanvasTexture(cvs); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = v3.renderer.capabilities.getMaxAnisotropy();
       const bump = new T.CanvasTexture(bc); bump.anisotropy = tex.anisotropy;
-      const top = new T.Mesh(new T.PlaneGeometry(W, D), new T.MeshPhysicalMaterial({ map: tex, bumpMap: bump, bumpScale: 2.5, roughness: .62, clearcoat: .08, clearcoatRoughness: .7, sheen: .35, sheenColor: 0xfff3dc, sheenRoughness: .8 }));
+      const top = new T.Mesh(new T.PlaneGeometry(W, D), new T.MeshPhysicalMaterial({ map: tex, bumpMap: bump, bumpScale: 2.5, roughness: .62, clearcoat: .08, clearcoatRoughness: .7, sheen: .25, sheenColor: 0xfff8ee, sheenRoughness: .8 }));
       top.rotation.x = -Math.PI / 2; top.position.set(X0 + W / 2, .004, Z0 + D / 2); top.receiveShadow = true; v3.group.add(top);
     });
     /* 구멍의 어두운 속을 그림이 아닌 작은 판으로도 그림: 멀리서·비스듬히 봐도 그림이 뭉개져 점이 사라지지 않음 */
