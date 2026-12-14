@@ -1,5 +1,5 @@
   /* 캔버스의 3D 보기 (테스트): 도구 막대의 '3D'를 누르면 캔버스 자리를 덮음 */
-  .v3d-stage { position: absolute; inset: 0; z-index: 4; border-radius: inherit; overflow: hidden; background: color-mix(in srgb, var(--ink) 3%, var(--bg)); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .v3d-stage { position: absolute; inset: 0; z-index: 4; border-radius: inherit; overflow: hidden; background: radial-gradient(120% 90% at 42% 38%, color-mix(in srgb, var(--ink) 2%, var(--bg)) 0%, color-mix(in srgb, var(--ink) 5%, var(--bg)) 55%, color-mix(in srgb, var(--ink) 10%, var(--bg)) 100%); cursor: grab;   /* 사진 스튜디오 바닥처럼 가운데가 밝고 가장자리로 갈수록 살짝 어두움 → 그림자가 바탕과 자연스럽게 이어짐 */ touch-action: none; user-select: none; -webkit-user-select: none; }
   .v3d-stage[hidden], .work-area:not(.canvas) .v3d-stage { display: none; }
   .v3d-stage.drag { cursor: grabbing; }
   .v3d-stage canvas { display: block; width: 100%; height: 100%; }
