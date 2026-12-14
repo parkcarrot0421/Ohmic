@@ -2,7 +2,7 @@ part(() => {
     const SHEET_W = 560;
     const ic = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
     const MENU = [
-      { key: 'ask', label: 'AI에게 물어보기', soon: '업데이트 예정', icon: ic('<path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M19 15l.7 2.1 2.1.7-2.1.7-.7 2.1-.7-2.1-2.1-.7 2.1-.7z"/>') },
+      { key: 'ask', label: 'AI에게 물어보기', icon: ic('<path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M19 15l.7 2.1 2.1.7-2.1.7-.7 2.1-.7-2.1-2.1-.7 2.1-.7z"/>') },
       { key: 'reanalyze', label: '다시 분석', icon: ic('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>') },
       { key: 'wrong', label: '인식이 틀렸어요', icon: ic('<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>') },
       { key: 'note', label: '메모 달기', icon: ic('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5"/>') },

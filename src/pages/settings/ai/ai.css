@@ -1,0 +1,4 @@
+  /* 설정 > AI */
+  .set-in.ai-url { width: 220px; }
+  .set-in.ai-model { width: 240px; padding-right: 8px; cursor: pointer; }
+  @media (max-width: 560px) { .set-in.ai-url, .set-in.ai-model { width: 100%; } }

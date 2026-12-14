@@ -7,5 +7,6 @@ part(() => {
     };
     addReport = (id, text) => editRec(id, rec => { rec.reports = [...(rec.reports || []), { text, at: Date.now() }]; });
     dropReport = (id, at) => editRec(id, rec => { rec.reports = (rec.reports || []).filter(x => x.at !== at); });
+    photoRec = async id => (currentRec && currentRec.id === id ? currentRec : await dbDo('readonly', st => st.get(id))) || null;   // AI에게 물어보기가 사진·분석 기록을 읽음
     getReports = async id => { const rec = currentRec && currentRec.id === id ? currentRec : await dbDo('readonly', st => st.get(id)); return (rec && rec.reports) || []; };
 });
