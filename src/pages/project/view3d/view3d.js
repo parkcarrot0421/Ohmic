@@ -237,26 +237,26 @@ part(() => {
 
     if (k === 'J') {
       /* 점퍼선 (수-수 듀폰선): 2.54mm 각진 검은 머리(14mm)에 걸쇠 창, 위가 좁아지며 윤이 나는 피복선(지름 1.3mm)이 곧게 나와 부드럽게 휨 */
-      const j = M.J[i], plastic = v3CM({ color: 0x1a1b1d, roughness: .62, clearcoat: .2, clearcoatRoughness: .6 }, true), dark = v3CM({ color: 0x050505, roughness: .9 }), HOUS = 5.3;
+      const j = M.J[i], plastic = v3CM({ color: 0x1a1b1d, roughness: .62, clearcoat: .2, clearcoatRoughness: .6 }, true), dark = v3CM({ color: 0x050505, roughness: .9 }), HOUS = 5.3, HW = .78;   // HW: 머리 너비
       const endPos = e => H && H.end === e ? H.endW.clone().setY(H.endW.y + H.lift) : v3EndPos(j[e], M);
       const plugHead = at => {                                  // 실제 듀폰 수 단자: 곧은 검은 네모 하우징(14mm), 한 면에 걸쇠 홈과 은백색 단자가 보이는 작은 네모 창, 아래로 은색 핀(6mm), 위로 선이 곧장 들어감
         const B = .25, bright = v3CM({ color: 0xf6f7f5, metalness: .8, roughness: .12 });
-        add(v3Geo('jpin2', () => new T.BoxGeometry(.25, 2.4, .25)), silver, at.clone().add(V(0, B - 1.2, 0)));    // 핀 (구멍 안으로 들어감, 들면 보임)
-        add(v3Geo('jhous', () => v3RBox(.96, HOUS, .96, .1)), plastic, at.clone().add(V(0, B + HOUS / 2, 0)));
-        add(v3Geo('jface', () => new T.BoxGeometry(.5, .03, .5)), dark, at.clone().add(V(0, B - .005, 0)), false);   // 핀이 나오는 아래 입구
+        add(v3Geo('jpin2', () => new T.BoxGeometry(.2, 2.4, .2)), silver, at.clone().add(V(0, B - 1.2, 0)));    // 핀 (구멍 안으로 들어감, 들면 보임)
+        add(v3Geo('jhous', () => v3RBox(HW, HOUS, HW, .09)), plastic, at.clone().add(V(0, B + HOUS / 2, 0)));
+        add(v3Geo('jface', () => new T.BoxGeometry(HW * .52, .03, HW * .52)), dark, at.clone().add(V(0, B - .005, 0)), false);   // 핀이 나오는 아래 입구
         for (const sd of [1, -1]) {                              // 앞뒤 두 면
-          add(v3Geo('jgroove', () => new T.BoxGeometry(.5, HOUS * .55, .02)), v3CM({ color: 0x0c0c0d, roughness: .8 }), at.clone().add(V(0, B + HOUS * .58, sd * .482)), false);   // 걸쇠 홈
-          add(v3Geo('jwin', () => new T.BoxGeometry(.4, .4, .02)), dark, at.clone().add(V(0, B + HOUS * .17, sd * .484)), false);     // 단자 창
-          add(v3Geo('jterm', () => new T.BoxGeometry(.28, .28, .02)), bright, at.clone().add(V(0, B + HOUS * .17, sd * .487)), false); // 창 안의 은백색 단자
+          add(v3Geo('jgroove', () => new T.BoxGeometry(HW * .52, HOUS * .55, .02)), v3CM({ color: 0x0c0c0d, roughness: .8 }), at.clone().add(V(0, B + HOUS * .58, sd * (HW / 2 + .002))), false);   // 걸쇠 홈
+          add(v3Geo('jwin', () => new T.BoxGeometry(HW * .42, HW * .42, .02)), dark, at.clone().add(V(0, B + HOUS * .17, sd * (HW / 2 + .004))), false);     // 단자 창
+          add(v3Geo('jterm', () => new T.BoxGeometry(HW * .3, HW * .3, .02)), bright, at.clone().add(V(0, B + HOUS * .17, sd * (HW / 2 + .007))), false); // 창 안의 은백색 단자
         }
-        add(v3Geo('jtopin', () => new T.BoxGeometry(.66, .03, .66)), dark, at.clone().add(V(0, B + HOUS + .005, 0)), false);   // 선이 들어가는 위 입구
+        add(v3Geo('jtopin', () => new T.BoxGeometry(HW * .69, .03, HW * .69)), dark, at.clone().add(V(0, B + HOUS + .005, 0)), false);   // 선이 들어가는 위 입구
         return at.clone().add(V(0, B + HOUS - .1, 0));
       };
       tag = { k: 'J', i, end: 'a' }; const A = plugHead(endPos('a'));
       tag = { k: 'J', i, end: 'b' }; const B = plugHead(endPos('b'));
       tag = { k: 'J', i, end: null };
       const d = A.distanceTo(B), off = !j.a.h || !j.b.h, h = Math.max(A.y, B.y) + (off ? 2 + d * .14 : .9 + d * .3);
-      add(new T.TubeGeometry(new T.CubicBezierCurve3(A, A.clone().setY(h), B.clone().setY(h), B), Math.round(Math.min(96, 24 + d * 2)), .26, 12, false), v3CM({ color: j.color, roughness: .3, clearcoat: .7, clearcoatRoughness: .22 }, true));
+      add(new T.TubeGeometry(new T.CubicBezierCurve3(A, A.clone().setY(h), B.clone().setY(h), B), Math.round(Math.min(96, 24 + d * 2)), .19, 12, false), v3CM({ color: j.color, roughness: .3, clearcoat: .7, clearcoatRoughness: .22 }, true));
       tag = null;
       for (const e of ['a', 'b']) if (!j[e].h) v3Label(j[e].pin || '핀?', endPos(e).add(V(0, 8, 0)), j[e].pin ? v3WireColor(j[e].pin) : '#9aa19d', grp);
     } else if (k === 'R') {
@@ -268,9 +268,9 @@ part(() => {
       [a, b].forEach((p, n) => {                                      // 다리: 몸통 끝 → 둥글게 꺾여 → 구멍으로 곧게
         const sg = n ? 1 : -1, end = mid.clone().addScaledVector(dir, sg * L / 2), out = Math.max(.2, Math.abs(p.clone().sub(mid).setY(0).dot(dir)) - L / 2);
         const corner = p.clone().setY(Hh), pts = [end, end.clone().addScaledVector(dir, sg * out * .5), corner.clone().addScaledVector(dir, -sg * .22), corner.clone().setY(Hh - .25), p.clone().setY(Hh - .7), p.clone().setY(-.1)];
-        add(new T.TubeGeometry(new T.CatmullRomCurve3(pts, false, 'centripetal', .3), 32, .085, 8, false), silver);
+        add(new T.TubeGeometry(new T.CatmullRomCurve3(pts, false, 'centripetal', .3), 32, .065, 8, false), silver);
       });
-      const body = new T.Group(); body.position.copy(mid); body.quaternion.setFromUnitVectors(V(0, 1, 0), dir); body.scale.set(1, sc, 1);
+      const body = new T.Group(); body.position.copy(mid); body.quaternion.setFromUnitVectors(V(0, 1, 0), dir); body.scale.set(.8, sc, .8);   // .8: 몸통 굵기
       const part = (geo, m) => { const o = new T.Mesh(geo, m); o.castShadow = true; o.receiveShadow = true; o.userData.pick = tag; body.add(o); return o; };
       part(v3Geo('rbody', () => new T.LatheGeometry(V3_RP.map(([x, y]) => new T.Vector2(x, y)), 40)), v3CM({ color: 0xdcc59c, roughness: .5, clearcoat: .25, clearcoatRoughness: .5 }, true));
       [['#c8291f', -.88], ['#c8291f', -.56], ['#6b3a18', -.3], ['#c9a04a', .9]].forEach(([c, y], n) => {
@@ -287,14 +287,14 @@ part(() => {
       [a, b].forEach((p, n) => {
         const top = mid.clone().addScaledVector(dir, n ? .5 : -.5).setY(BASE), far = p.distanceTo(top.clone().setY(p.y)) > .05;
         const pts = far ? [p.clone().setY(-.1), p.clone().setY(.45), top.clone().setY(BASE - .75), top.clone().setY(BASE - .3), top] : [p.clone().setY(-.1), top];
-        add(new T.TubeGeometry(far ? new T.CatmullRomCurve3(pts, false, 'centripetal', .25) : new T.LineCurve3(pts[0], pts[1]), far ? 32 : 1, .075, 8, false), silver);
-        add(new T.BoxGeometry(.2, .26, .2), silver, top.clone().setY(BASE - .55));   // 다리의 작은 받침 마디
+        add(new T.TubeGeometry(far ? new T.CatmullRomCurve3(pts, false, 'centripetal', .25) : new T.LineCurve3(pts[0], pts[1]), far ? 32 : 1, .058, 8, false), silver);
+        add(new T.BoxGeometry(.16, .26, .16), silver, top.clone().setY(BASE - .55));   // 다리의 작은 받침 마디
       });
       const lens = v3CM({ color: l.hue, roughness: .34, clearcoat: .45, clearcoatRoughness: .35, sheen: .6, sheenColor: '#ffffff', sheenRoughness: .5, transparent: true, opacity: on ? .95 : .74, depthWrite: false, emissive: l.hue, emissiveIntensity: on ? 2.4 : .1 }, true);
       const rim = add(v3Geo('ledrim', () => { const sh = new T.Shape(), R0 = 1.14, cut = Math.acos(1 / R0); sh.absarc(0, 0, R0, cut, Math.PI * 2 - cut, false); sh.closePath(); const ge = new T.ExtrudeGeometry(sh, { depth: .3, bevelEnabled: true, bevelThickness: .05, bevelSize: .05, bevelSegments: 2, curveSegments: 32 }); ge.rotateX(-Math.PI / 2); return ge; }), lens, mid.clone().setY(BASE + .05));
-      rim.rotation.y = Math.atan2(-dir.z, dir.x);   // 깎인 쪽(음극)이 다리 방향에 맞게
-      add(v3Geo('ledbody', () => new T.CylinderGeometry(.98, .98, 2.0, 40, 1, true)), lens, mid.clone().setY(BASE + 1.4));
-      add(v3Geo('leddome', () => new T.SphereGeometry(.98, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2)), lens, mid.clone().setY(BASE + 2.4));
+      rim.rotation.y = Math.atan2(-dir.z, dir.x); rim.scale.set(.85, 1, .85);   // 깎인 쪽(음극)이 다리 방향에 맞게
+      add(v3Geo('ledbody', () => new T.CylinderGeometry(.98, .98, 2.0, 40, 1, true)), lens, mid.clone().setY(BASE + 1.4)).scale.set(.85, 1, .85);   // .85: 몸통 굵기
+      add(v3Geo('leddome', () => new T.SphereGeometry(.98, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2)), lens, mid.clone().setY(BASE + 2.4)).scale.set(.85, .85, .85);
       const inner = v3CM({ color: 0x6f7577, metalness: .9, roughness: .35 });
       const cath = mid.clone().addScaledVector(dir, -.26), anode = mid.clone().addScaledVector(dir, .3);
       add(v3Geo('ledanvil', () => new T.BoxGeometry(.5, 1.2, .1)), inner, cath.clone().setY(BASE + .75), false).rotation.y = Math.atan2(-dir.z, dir.x) + Math.PI / 2;   // 음극 받침(넓은 쪽)
