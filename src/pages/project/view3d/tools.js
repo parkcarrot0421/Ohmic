@@ -131,8 +131,8 @@ part(() => {
   /* ---------- 보기 ---------- */
   function v3TopView() {                                    // 위에서 똑바로: 보드 전체가 보이는 거리 (보관함에 가리지 않게)
     const t = Math.tan(16 * Math.PI / 180), binW = v3Bin.classList.contains('closed') ? 0 : v3Bin.offsetWidth || 0;
-    const W = Math.max(200, (v3Stage.clientWidth || 800) - binW), H = v3Stage.clientHeight || 600, r = Math.max(92 / (2 * t * W / H), 34 / (2 * t)) * 1.06;
-    const o = { tx: -7, ty: 0, tz: 0, th: 2 * Math.PI * Math.round(v3View.th / (2 * Math.PI)), ph: .02, r }, k = r / H * .573;
+    const W = Math.max(200, (v3Stage.clientWidth || 800) - binW), H = v3Stage.clientHeight || 600, r = Math.max(96 / (2 * t * W / H), 34 / (2 * t)) * 1.06;
+    const o = { tx: -14, ty: 0, tz: 0, th: 2 * Math.PI * Math.round(v3View.th / (2 * Math.PI)), ph: .02, r }, k = r / H * .573;
     o.tx += binW / 2 * Math.cos(o.th) * k; o.tz -= binW / 2 * Math.sin(o.th) * k; return o;
   }
   function v3HelpOpen(open) { v3Help.hidden = !open; $('v3dHelpBtn').setAttribute('aria-expanded', String(open)); }

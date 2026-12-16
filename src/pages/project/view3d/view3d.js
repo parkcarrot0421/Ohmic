@@ -69,7 +69,7 @@ part(() => {
         enabled: true, needsSwap: false, clear: false, renderToScreen: false, setSize() {}, dispose() {},
         render(r, write, read) { const al = r.autoClear; r.autoClear = false; r.setRenderTarget(read); camera.layers.set(1); r.render(scene, camera); camera.layers.set(0); r.autoClear = al; }
       });
-      const bloom = new X.UnrealBloomPass(new T.Vector2(1, 1), .8, .45, 3);   // 문턱이 높아 흰 보드는 번지지 않고 켜진 LED만 번짐 (켜진 LED가 있을 때만 씀)
+      const bloom = new X.UnrealBloomPass(new T.Vector2(1, 1), .8, .45, 7);   // 문턱 7: 아두이노 금속(USB 통)의 반사광이 크게 번지던 것을 막음. 흰 보드·금속은 안 번지고 아주 밝은 곳만 (켜진 LED가 있을 때만 씀)
       Object.assign(bloom.blendMaterial, { blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor });   // 빛만 더하고 투명한 바탕은 그대로 (안 그러면 바탕이 검게 칠해짐)
       composer.addPass(bloom);
       composer.addPass(new X.OutputPass());              // 색 맞춤(톤 매핑·sRGB)
@@ -964,6 +964,8 @@ part(() => {
       const top = v3Top(); Object.assign(v3View, top); Object.assign(v3Goal, top); v3Tw = null; v3Draw();
       requestAnimationFrame(() => {                       // 사진 자리에 위에서 본 3D가 겹쳐 나타남(흐림이 걷힘). 캔버스와 같은 구도 그대로 시작 — 기울여 보려면 끌거나 처음 각도(0)
         if (id !== v3Seq) return; v3Stage.classList.add('in');
+        const same = JSON.stringify(v3Goal);                 // 겹쳐 나타난 뒤 0.7초 동안 왼쪽 아두이노까지 보이게 물러남 (그사이 화면을 만졌으면 그대로 둠)
+        setTimeout(() => { if (id === v3Seq && !v3Hold && !v3Lay && !v3Tw && JSON.stringify(v3Goal) === same) v3Fly(v3TopView(), 700); }, 650);
       });
     });
   }
