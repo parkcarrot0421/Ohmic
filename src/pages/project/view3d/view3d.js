@@ -378,7 +378,7 @@ part(() => {
       if (on) {
         if (!v3HaloTex) { v3HaloTex = v3Halo(); v3HaloTex.keep = true; }
         const halo = new T.Sprite(v3CM.halo || (v3CM.halo = new T.SpriteMaterial({ map: v3HaloTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .8 })));
-        halo.material = halo.material.clone(); halo.material.color = hue; halo.position.copy(mid).setY(BASE + 2.2); halo.scale.set(4, 4, 1); halo.material.opacity = .4; grp.add(halo);
+        halo.material = halo.material.clone(); halo.material.color = hue; halo.position.copy(mid).setY(BASE + 2.2); halo.scale.set(4, 4, 1); halo.material.opacity = .4; halo.layers.set(1); grp.add(halo);   // 층 1: 그늘(AO) 계산에 끼면 LED를 가로지르는 검은 줄이 생김 → 그늘 뒤에 따로 그림
         const glow = v3.glows[v3.glowN++];                    // 미리 만든 빛을 이 LED 위로 (3개까지)
         if (glow) { glow.color.copy(hue); glow.intensity = 60; glow.userData.base = mid.clone().setY(BASE + 3.2); glow.position.copy(glow.userData.base); grp.userData.glow = glow; }
       }
