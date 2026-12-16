@@ -67,7 +67,7 @@ part(() => {
   }
 
   /* ---------- 선택 ---------- */
-  const v3PartName = (k, it) => k === 'X' ? { C: '커패시터', D: '다이오드', B: '부저', P: '조도 센서', S: it.on ? '버튼(눌림 · 한 번 더 누르면 뗌)' : '버튼(한 번 더 누르면 눌림)' }[it.t] : k === 'J' ? '점퍼선' : k === 'R' ? '저항 ' + unitRes() : 'LED ' + ((V3_HUES.find(h => h.hex.toLowerCase() === String(it.hue).toLowerCase()) || {}).name || '');
+  const v3PartName = (k, it) => k === 'X' ? { C: '커패시터', D: '다이오드', B: '부저', P: '조도 센서', V: '가변저항 10kΩ', S: it.on ? '버튼(눌림 · 한 번 더 누르면 뗌)' : '버튼(한 번 더 누르면 눌림)' }[it.t] : k === 'J' ? '점퍼선' : k === 'R' ? '저항 ' + unitRes() : 'LED ' + ((V3_HUES.find(h => h.hex.toLowerCase() === String(it.hue).toLowerCase()) || {}).name || '');
   function v3Select(s) {
     v3Sel = s && v3M && v3M[s.k] && v3M[s.k][s.i] ? { k: s.k, i: s.i } : null;
     v3SelBar.hidden = !v3Sel;
@@ -114,10 +114,10 @@ part(() => {
   }
   const v3Rotate = () => v3Edit(it => {                     // 첫 다리를 축으로 90°씩: 꽂을 수 있는 첫 방향으로
     const legs = v3Sel.k === 'J' ? [it.a.h, it.b.h] : it.legs; if (!legs.every(Boolean)) return false;
-    const [a, b] = legs, d = [b[0] - a[0], b[1] - a[1]];
-    const turns = [[-d[1], d[0]], [-d[0], -d[1]], [d[1], -d[0]]].map(([dx, dy]) => [a[0] + dx, a[1] + dy]).filter(v3Ok);
-    const nb = turns.find(q => v3Net(q) !== v3Net(a)) || turns[0];   // 두 다리가 같은 세로 5칸에 들어가면 부품이 쓸모없으니 다른 방향부터
-    if (nb) { if (v3Sel.k === 'J') it.b = { h: nb }; else it.legs = [a, nb]; return; }
+    const a = legs[0], turns = [([x, y]) => [-y, x], ([x, y]) => [-x, -y], ([x, y]) => [y, -x]]
+      .map(f => legs.map(q => { const [dx, dy] = f([q[0] - a[0], q[1] - a[1]]); return [a[0] + dx, a[1] + dy]; })).filter(l => l.every(v3Ok));
+    const to = turns.find(l => new Set(l.map(v3Net).map(String)).size === l.length) || turns[0];   // 다리가 같은 세로 5칸에 함께 들어가면 부품이 쓸모없으니 다른 방향부터
+    if (to) { if (v3Sel.k === 'J') it.b = { h: to[1] }; else it.legs = to; return; }
     v3Flash('돌릴 자리가 없어요'); return false;
   });
   function v3Remove() {
