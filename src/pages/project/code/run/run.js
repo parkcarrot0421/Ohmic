@@ -15,7 +15,7 @@ part(() => {
       if (sim.kind === 'uno') {
         unoOutputLevels = null; onUnoOutputs();
         showUnoState('stopped', '가상 Arduino Uno 정지');
-      }
+      } else if (sim.kind === 'js') { unoOutputLevels = null; onUnoOutputs(); }
       sim.on = false; sim.kind = null; simState = {}; setRunUI(false);
       if (!silent) { updateDots(); drawPrev(); }
     }
@@ -79,10 +79,11 @@ part(() => {
     }
     function startPlayback(d) {
       sim.ev = d.events; sim.i = 0; sim.end = d.end; sim.t0 = performance.now(); simState = {};
+      if (boardKey === 'arduino') { sim.kind = 'js'; unoOutputLevels = simState; onUnoOutputs(); }   // 컴파일 안 한 실행도 3D LED가 따라 켜짐
       const tick = now => {
         const vt = now - sim.t0;
         while (sim.i < sim.ev.length && sim.ev[sim.i][0] <= vt) applyEv(sim.ev[sim.i++]);
-        updateDots(); drawPrev();
+        updateDots(); drawPrev(); if (sim.kind === 'js') onUnoOutputs();
         if (vt >= sim.end && sim.i >= sim.ev.length) { stopSim(false); flash(d.reason === 'nodelay' && !d.events.length ? '동작 없음' : d.reason === 'nodelay' ? 'delay 없음' : d.reason === 'cap' ? '중단' : '끝'); return; }
         sim.raf = requestAnimationFrame(tick);
       };
