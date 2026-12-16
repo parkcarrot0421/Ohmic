@@ -38,7 +38,7 @@ part(() => {
     v3Tip.style.transform = `translate3d(${Math.round(x - r.left + 12)}px, ${Math.round(y - r.top + 14)}px, 0)`;
   }
   function v3HoverHole(e, now) {                            // 빈 곳에 마우스를 올리면 가장 가까운 구멍과 이어진 구멍
-    const at = e && v3HoleAt(e, 1.6);   // 1.6: 가운데 홈(3칸)·전원줄 사이 홈 위에서도 가까운 구멍을 계속 보여 줌
+    if (v3WireFrom && !e) return; const at = e && v3HoleAt(e, 1.6);   // 1.6: 가운데 홈(3칸)·전원줄 사이 홈 위에서도 가까운 구멍을 계속 보여 줌
     if (!at) {
       clearTimeout(v3TipOff);
       const off = () => { v3Tip.hidden = true; v3TipKey = ''; v3Mark(null); };
@@ -51,7 +51,7 @@ part(() => {
       v3TipKey = key;
       const n = (v3Nets.get(v3Net(at)) || []).length;
       v3Tip.textContent = `${v3HoleName(at)} · ${isRail(at[1]) ? '가로 줄 전체' : `세로 ${n}칸`}이 이어져 있어요`;
-      v3Mark([at]);
+      v3Mark(v3WireFrom ? [v3WireFrom.at, at] : [at]);
     }
     const was = v3Tip.hidden; v3Tip.hidden = false; if (was) v3TipAt(e.clientX, e.clientY);
   }
@@ -141,7 +141,7 @@ part(() => {
     home: () => v3Home(), layout: () => v3LayoutSet(!v3Layout), top: () => v3Fly(v3TopView(), 700), fit: () => v3Fly(v3Top(), 700),   // fit: 캔버스에서 보던 사진 자리·크기·방향 그대로 위에서
     zin: () => v3ZoomBy(1 / 1.25), zout: () => v3ZoomBy(1.25),
     help: () => v3HelpOpen(v3Help.hidden),
-    rotate: v3Rotate, remove: v3Remove, deselect: () => v3Select(null),
+    rotate: v3Rotate, remove: v3Remove, deselect: () => { v3WireStop(); v3Select(null); },
   };
   v3Stage.addEventListener('click', e => { const b = e.target.closest('[data-v3]'); if (b && !b.disabled && v3) { v3Tw = null; v3Actions[b.dataset.v3](); } });
   ['pointerdown', 'dblclick', 'wheel'].forEach(t => [v3SelBar, v3Help].forEach(el => el.addEventListener(t, e => e.stopPropagation(), { passive: true })));   // 단추를 눌러도 화면이 돌거나 부품이 잡히지 않게
@@ -154,7 +154,7 @@ part(() => {
     if (mod && k === 'z') act = e.shiftKey ? 'redo' : 'undo';
     else if (mod && k === 'y') act = 'redo';
     else if (mod || e.altKey) return;
-    else if (e.key === 'Escape') act = !v3Help.hidden ? 'help' : v3Layout ? 'layout' : v3Sel ? 'deselect' : null;
+    else if (e.key === 'Escape') act = !v3Help.hidden ? 'help' : v3Layout ? 'layout' : v3WireFrom ? 'deselect' : v3Sel ? 'deselect' : null;
     else if ((e.key === 'Delete' || e.key === 'Backspace') && v3Sel) act = 'remove';
     else if (k === 'r' && v3Sel) act = 'rotate';
     else if (e.key === '+' || e.key === '=') act = 'zin';

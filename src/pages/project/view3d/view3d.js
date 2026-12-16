@@ -158,6 +158,8 @@ part(() => {
      J 점퍼선 {a, b, color}  끝 = {h:[열,줄]} 브레드보드 구멍 | {pin:'5V'} 보드 소켓 | {loose:k} 핀을 아직 안 골라 보드 옆에 늘어뜨림
      L LED {legs:[[열,줄],[열,줄]], hue}    R 저항 {legs} */
   const V3_PAL = ['#f2c12e', '#1f9d55', '#f07a1a', '#ececec', '#7b4fd6', '#1e88e5', '#8d5a2b', '#9aa0a6'];
+  let v3WireFrom = null;                            // 점퍼선을 잇는 중이면 첫 구멍
+  const v3WireStop = () => { if (!v3WireFrom) return; v3WireFrom = null; v3Mark(null); };
   let v3M = null, v3MKey = '', v3Edited = false, v3Hold = null;   // v3Hold: 지금 끌고 있는 것
   const v3WireColor = r => r === '5V' ? ROLE_COLOR['5V'] : r === 'GND' ? '#1d1d1f' : r === '3V3' ? ROLE_COLOR['3V3'] : roleColor(r);
   const v3SrcKey = () => JSON.stringify([cells.length, wires.map(wv => [wv.kind, wv.plugs.map(t => t.x + ',' + t.y), wv.role || '']), manual,
@@ -822,8 +824,9 @@ part(() => {
       if (v3Lay && v3Lay.dropping) { v3Lay = null; v3LayoutSave(); v3Parts(); }   // 내려놓는 중에 또 누르면 바로 끝냄
       if (v3Layout && e.button === 0 && !e.shiftKey) { const which = v3BoardAt(e); if (which) { v3LayoutGrab(which, e); drag = null; v3Stage.setPointerCapture(e.pointerId); v3Stage.classList.add('drag'); return; } }   // 위치 조정: 보드를 잡음
       const pick = e.button === 0 && !e.shiftKey && !v3Layout && v3PickAt(e);
-      if (pick) { v3Grab(pick, e); v3Stage.setPointerCapture(e.pointerId); v3Stage.classList.add('drag'); return; }   // 부품을 잡음
+      if (pick) { v3WireStop(); v3Grab(pick, e); v3Stage.setPointerCapture(e.pointerId); v3Stage.classList.add('drag'); return; }   // 부품을 잡음
       drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, pan: e.button === 2 || e.shiftKey }; v3HoverHole(null); v3Stage.setPointerCapture(e.pointerId); v3Stage.classList.add('drag');
+      drag.board = e.target.tagName === 'CANVAS';   // 무대 자체를 누른 것 (선택 막대·안내 위가 아니라)
     });
     let hoverRaf = 0; const hoverEv = { clientX: 0, clientY: 0 };
     v3Stage.addEventListener('pointermove', e => {
@@ -843,7 +846,17 @@ part(() => {
       }
       v3Draw();
     });
-    const end = e => { if (v3Lay) v3LayoutDrop(); else if (v3Hold) v3Drop(e); else if (drag && !drag.pan && e.type === 'pointerup' && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 4) v3Select(null); drag = null; v3Stage.classList.remove('drag'); v3Bin.classList.remove('busy'); };
+    /* 구멍 두 개를 차례로 누르면 점퍼선. 고른 부품이 있을 때의 첫 누름은 지금처럼 고르기만 풂 */
+    function v3Click(e, onBoard) {
+      const had = v3Sel; v3Select(null);
+      const at = !had && onBoard && !v3Layout && !e.button && !e.shiftKey && v3HoleAt(e, .6);
+      if (!at) { v3WireStop(); return; }
+      if (!v3WireFrom) { v3WireFrom = { at, model: v3M }; v3Mark([at], '#ff9500'); v3Flash('다른 구멍을 누르면 점퍼선이 이어져요 · Esc 취소'); return; }
+      const from = v3WireFrom.at, same = v3WireFrom.model !== v3M || (from[0] === at[0] && from[1] === at[1]); v3WireStop();
+      if (same) return;
+      const before = JSON.stringify(v3M); v3M.J.push({ a: { h: from }, b: { h: at }, color: V3_PAL[v3M.pal++ % V3_PAL.length] }); v3Edited = true; v3Track(before); v3Parts(); v3Flash('점퍼선을 이었어요 · ⌘Z로 되돌리기');
+    }
+    const end = e => { if (v3Lay) v3LayoutDrop(); else if (v3Hold) v3Drop(e); else if (drag && !drag.pan && e.type === 'pointerup' && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 4) v3Click(e, drag.board); drag = null; v3Stage.classList.remove('drag'); v3Bin.classList.remove('busy'); };
     v3Stage.addEventListener('pointerup', end); v3Stage.addEventListener('pointercancel', end);
     v3Stage.addEventListener('contextmenu', e => e.preventDefault());
     v3Stage.addEventListener('pointerleave', () => { if (!v3Hold) v3HoverHole(null); });
@@ -1012,7 +1025,7 @@ part(() => {
     });
   }
   function v3Close(now) {
-    const id = ++v3Seq, hide = () => { if (id === v3Seq) { v3Stage.hidden = true; v3Say(''); } }; v3Select(null); v3HelpOpen(false); if (v3Layout) v3LayoutSet(false);
+    const id = ++v3Seq, hide = () => { if (id === v3Seq) { v3Stage.hidden = true; v3Say(''); } }; v3Select(null); v3WireStop(); v3HelpOpen(false); if (v3Layout) v3LayoutSet(false);
     v3Stage.classList.remove('in'); v3Bin.classList.remove('toggled');   // 다음에 열 때도 처음처럼 조금 늦게 스르륵
     if (now || reduceMotion || !v3 || v3Stage.hidden) { v3Tw = null; hide(); return; }
     v3Fly(v3Top(), 650, hide); setTimeout(hide, 900);      // 다른 탭으로 가 화면이 멈춰도 닫히게

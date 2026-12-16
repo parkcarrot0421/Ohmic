@@ -32,6 +32,7 @@ part(`
           <dl>
             <dt>부품 옮기기</dt><dd>부품을 끌기 · 초록 구멍에 꽂혀요</dd>
             <dt>부품 고르기</dt><dd>부품을 누르기</dd>
+            <dt>점퍼선 잇기</dt><dd>구멍 두 개를 차례로 누르기</dd>
             <dt>돌리기 · 빼기</dt><dd><kbd>R</kbd> · <kbd>Delete</kbd></dd>
             <dt>점퍼선 색</dt><dd><kbd>1</kbd>~<kbd>8</kbd></dd>
             <dt>되돌리기</dt><dd><kbd>⌘Z</kbd> · 다시 <kbd>⌘⇧Z</kbd></dd>
