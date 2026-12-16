@@ -215,7 +215,7 @@ part(() => {
     return n;
   }
 
-  const photoFirst = () => { self.DBG = {};   /* TEMP-DEBUG */ const lit = relight(imgData.data, cv.width, cv.height), A = analyzeImage(lit || imgData.data, cv.width, cv.height, null); return { A, R: hiRect(A), lit }; };   // 1차 분석 + 키워서 다시 볼 자리
+  const photoFirst = () => { const lit = relight(imgData.data, cv.width, cv.height), A = analyzeImage(lit || imgData.data, cv.width, cv.height, null); return { A, R: hiRect(A), lit }; };   // 1차 분석 + 키워서 다시 볼 자리
   function photoCore(first, hi) {                       // 어두운 사진이면 밝힌 복사본으로 인식하고, 끝나면 원래 사진으로 되돌림
     const t = performance.now(), F = first || photoFirst(), shown = imgData;
     if (F.lit) imgData = { data: F.lit }; relit = !!F.lit;
@@ -264,7 +264,7 @@ part(() => {
         }
       }
     }
-    return { pts: res.pts, pitch: res.pitch, digits: res.digits || 0, scale: A.scale, fit, resistor, wires, wireId, led, X: self.DBG || null };   // TEMP-DEBUG
+    return { pts: res.pts, pitch: res.pitch, digits: res.digits || 0, scale: A.scale, fit, resistor, wires, wireId, led };
   }
   /*ANALYSIS-END*/
 });

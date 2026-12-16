@@ -179,7 +179,6 @@ part(() => {
       const ci = compOf[hd.px[0]]; if (ci < 0) continue;
       const comp = comps[ci], hx = (hd.minx + hd.maxx) / 2, hy = (hd.miny + hd.maxy) / 2;
       const atEdge = hd.from != null || hd.clip || Math.min(hd.minx, hd.miny, w - 1 - hd.maxx, h - 1 - hd.maxy) <= 2;   // 사진 끝·보드 밖에 걸친 것은 저항 색 띠일 수 없음
-      (self.DBG = self.DBG || {}, self.DBG.hd = self.DBG.hd || []).push([Math.round(hd.minx), Math.round(hd.miny), Math.round(hd.maxx), Math.round(hd.maxy), atEdge, skip && skip.map(Math.round), hd.px.length]);   // TEMP-DEBUG
       if (skip && !atEdge && hx > skip[0] + p && hx < skip[1] - p && hy > skip[2] + p && hy < skip[3] - p) continue;     // 저항 몸통 위의 것(색 띠)은 제외. skip 은 몸통보다 한 칸씩 넓어 바로 옆 커넥터까지 빠지지 않게 줄여서 봄
       let wx = 0, wy = 0, wn = 0, bx = 0, by = 0, bn = 0;                                     // 커넥터 근처 선의 무게중심 = 선이 들어오는 쪽
       for (const q of comp.px) { if (!full[q] || headZone[q]) continue; const x = q % w, y = (q / w) | 0;
@@ -199,7 +198,6 @@ part(() => {
         const longEnd = e2 >= 0 && ext[e2] > .5 * p * p && ext[e2] > 1.5 * ext[e2 ^ 1];
         const outAt = [[hd.minx - p, hy], [hd.maxx + p, hy], [hx, hd.miny - p], [hx, hd.maxy + p]];
         const against = longEnd && ((ax === 0 ? wx - hx : wy - hy) * (e2 % 2 ? 1 : -1) < 0);   // 무게중심이 선이 뻗은 끝의 반대쪽: 커넥터 옆을 지나는 저항 다리 등이 선 덩어리에 붙어 끌어당긴 것
-        if (hd.miny < 20) self.DBG.dir = { ext, e2, longEnd, against, ed, k, inHead, W: [wx, wy], hx, hy };   // TEMP-DEBUG
         if (ed[k] <= Math.max(2, .25 * p)) [wx, wy] = outAt[k];
         else if (inHead && ed[k] < 2 * p || against) [wx, wy] = outAt[longEnd ? e2 : k];   // 무게중심이 커넥터 안이거나 반대쪽이면 선이 뻗은 끝, 그것도 모르면 가까운 사진 가장자리
         cut = ed[k] <= 2 || !!hd.clip;                                       // 보드 밖 검은 것에서 잘라 낸 조각도 잘린 커넥터
@@ -228,9 +226,7 @@ part(() => {
       const halfCut = !!hd.half;                                              // 보드 밖 검은 것에 반쯤만 잘린 조각: 방향을 믿기 어려워 조각에 가장 가까운 구멍(반 칸 안)을 꽂힌 자리로 봄
       const rd = c => Math.hypot(Math.max(hd.minx - c.px, 0, c.px - hd.maxx), Math.max(hd.miny - c.py, 0, c.py - hd.maxy));
       if (halfCut) { hidden = cells.filter(c => rd(c) <= .5 * p).sort((a, b) => rd(a) - rd(b)).slice(0, 1); if (!hidden.length) continue; byTip = true; }
-      if (hd.miny < 20) self.DBG.pre = { comp: [comp.minx, comp.miny, comp.maxx, comp.maxy, comp.px.length], box: [hd.minx, hd.miny, hd.maxx, hd.maxy], cut, under: under.map(c => [c.x, c.y, c.inferred ? 1 : 0, Math.round(c.px), Math.round(c.py)]), hidden: hidden.map(c => [c.x, c.y]), seen: seen.map(c => [c.x, c.y]), atTip: atTip.map(c => [c.x, c.y]), W: [Math.round(wx), Math.round(wy)], o: [Math.round(ox), Math.round(oy)] };   // TEMP-DEBUG
       else if (fullGrid && !hidden.length && (seen.length >= 2 || !under.some(c => c.inferred))) { if (!cut || !atTip.length) continue; hidden = atTip; byTip = true; }   // 격자가 830칸 다 채워졌을 때만 판단 (보충을 끄면 가려진 구멍이 아예 없어서 판단할 수 없음)   // 어두운 덩어리 밑 구멍이 다 또렷이 보이면 커넥터가 아님 (작게 찍혀 붙어 보이는 구멍 줄, 반사 그림자 등)
-      self.DBG.pk = self.DBG.pk || []; self.DBG.pk.push({ box: [hd.minx, hd.miny, hd.maxx, hd.maxy], cut, clip: !!hd.clip, from: hd.from, half: !!hd.half, under: under.map(c => [c.x, c.y, c.inferred ? 1 : 0]), hidden: hidden.map(c => [c.x, c.y]), seen: seen.map(c => [c.x, c.y]), atTip: atTip.map(c => [c.x, c.y]), W: [Math.round(wx), Math.round(wy)] });   // TEMP-DEBUG
       let cand = halfCut ? hidden : (hidden.length ? hidden : under).filter(c => perp(c) <= .75 * p);
       if (!cand.length) cand = cells.filter(c => c.inferred && perp(c) <= .6 * p && fwd(c) > -1.5 * p && fwd(c) < 1.5 * p);
       if (!cand.length) cand = hidden.length ? hidden : under;
