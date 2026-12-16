@@ -241,7 +241,8 @@ part(() => {
       else if (all.hot.has(all.find(k)) && !(all.gnd != null && all.find(k) === all.gnd)) color.set(sp[0] + ',' + sp[1], '#b266ff');
     }
     const shortPins = w.gnd == null ? [] : [...pins].filter(pin => v3IsSrc(pin) && w.find('P' + pin) === w.gnd);
-    return { on, buzz, over, color, short: shortPins.length > 0, shortPins };
+    const shortAt = shortPins.length ? M.J.flatMap(j => [j.a.h, j.b.h]).filter(h => h && w.find(v3Net(h)) === w.gnd) : [];   // 합선된 선이 꽂힌 구멍
+    return { on, buzz, over, shortAt, color, short: shortPins.length > 0, shortPins };
   }
 
   /* ---------- 부품 그리기. 크기는 실제 부품 치수(mm ÷ 2.54) ----------
@@ -297,6 +298,9 @@ part(() => {
     }
     M.J.forEach((_, i) => v3Item('J', i)); M.R.forEach((_, i) => v3Item('R', i)); M.L.forEach((_, i) => v3Item('L', i)); M.X.forEach((_, i) => v3Item('X', i));
     if (M.ghost) { const o = new T.Mesh(new T.SphereGeometry(.9, 20, 12), v3CM({ color: 0xff3b30, transparent: true, opacity: .55 })); o.position.copy(v3Pos(M.ghost[0], M.ghost[1], 1.4)); g.add(o); }
+    for (const h of [...S.shortAt, ...M.L.flatMap((l, i) => S.over[i] ? l.legs : [])]) {   // 문제 있는 곳: 구멍에 빨간 고리 (합선 · 저항 없이 직결된 LED)
+      const o = new T.Mesh(v3Geo('warnring', () => new T.TorusGeometry(.9, .17, 8, 32)), new T.MeshBasicMaterial({ color: 0xff2015, depthTest: false, transparent: true })); o.rotation.x = Math.PI / 2; o.position.copy(v3Pos(h[0], h[1], .5)); o.renderOrder = 9; o.layers.set(1); g.add(o);   // 층 1: 부품에 가리지 않게 맨 위에
+    }
     const lit = S.on.filter(Boolean).length, bits = [];
     if (M.J.length) bits.push(`점퍼선 ${M.J.length}`); if (M.R.length) bits.push(`저항 ${M.R.length}`);
     if (M.L.length) bits.push(M.L.length === 1 ? (lit ? 'LED 켜짐' : 'LED 꺼짐') : `LED ${M.L.length}개 중 ${lit}개 켜짐`);
