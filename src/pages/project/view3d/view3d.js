@@ -69,7 +69,7 @@ part(() => {
         enabled: true, needsSwap: false, clear: false, renderToScreen: false, setSize() {}, dispose() {},
         render(r, write, read) { const al = r.autoClear; r.autoClear = false; r.setRenderTarget(read); camera.layers.set(1); r.render(scene, camera); camera.layers.set(0); r.autoClear = al; }
       });
-      const bloom = new X.UnrealBloomPass(new T.Vector2(1, 1), .8, .45, 7);   // 문턱 7: 아두이노 금속(USB 통)의 반사광이 크게 번지던 것을 막음. 흰 보드·금속은 안 번지고 아주 밝은 곳만 (켜진 LED가 있을 때만 씀)
+      const bloom = new X.UnrealBloomPass(new T.Vector2(1, 1), .8, .45, 3);   // 문턱이 높아 흰 보드는 번지지 않고 켜진 LED만 번짐 (켜진 LED가 있을 때만 씀)
       Object.assign(bloom.blendMaterial, { blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor });   // 빛만 더하고 투명한 바탕은 그대로 (안 그러면 바탕이 검게 칠해짐)
       composer.addPass(bloom);
       composer.addPass(new X.OutputPass());              // 색 맞춤(톤 매핑·sRGB)
@@ -593,8 +593,8 @@ part(() => {
     const T = v3T, BX = -49, TOP = -2.75;
     const W = (u, v, y = TOP) => new T.Vector3(BX + 10.5 - v, y, -13.5 + u);
     const box = (u, v, du, dv, h, m, y = TOP, r = 0) => add(r ? v3RBox(dv, h, du, r) : new T.BoxGeometry(dv, h, du), m, W(u, v, y + h / 2));
-    const black = mat(0x191a1c, { roughness: .42 }), matte = mat(0x232426, { roughness: .88 }), steel = mat(0xcfd3d6, { metalness: 1, roughness: .17 });   // 소켓 플라스틱은 반광, 칩 에폭시는 무광, 금속은 주변이 비치게
-    const tin = mat(0xbfc3c5, { metalness: 1, roughness: .3 }), gold = mat(0xd9b35a, { metalness: 1, roughness: .24 }), white = mat(0xeeeeea, { roughness: .45 });
+    const black = mat(0x191a1c, { roughness: .42 }), matte = mat(0x232426, { roughness: .88 }), steel = mat(0xcfd3d6, { metalness: 1, roughness: .45 });   // 소켓 플라스틱은 반광, 칩 에폭시는 무광, 금속은 주변이 비치게
+    const tin = mat(0xbfc3c5, { metalness: 1, roughness: .5 }), gold = mat(0xd9b35a, { metalness: 1, roughness: .24 }), white = mat(0xeeeeea, { roughness: .45 });
 
     /* 기판: 실제 윤곽(한쪽 끝 모서리가 비스듬히 깎임), 1.6mm 두께, 윗면은 파란 솔더 마스크 + 흰 인쇄(그림 한 장) */
     const outline = [[0, 0], [26, 0], [27, 1], [27, 12.4], [26, 13.4], [26, 20], [25, 21], [0, 21]];
@@ -604,7 +604,7 @@ part(() => {
     add(pcb, [new T.MeshPhysicalMaterial({ map: silk, roughness: .55, clearcoat: 1, clearcoatRoughness: .1 }), mat(0x123f4a, { roughness: .75 })]);   // 솔더 마스크: 유광 코팅이 조명을 또렷하게 비춤 / 옆면은 무광 유리섬유
 
     /* USB-B: 눌러 만든 은색 금속 틀(앞면에 네모난 입구와 흰 혀), 보드 밖으로 6mm 나옴 */
-    box(.75, 3.9, 6.4, 4.7, 4.3, steel, TOP, .42);
+    box(.75, 3.9, 6.4, 4.7, 4.3, mat(0xb9bdc0, { metalness: 1, roughness: .5 }), TOP, .42);   // 넓은 윗면이 햇빛을 그대로 반사해 LED가 켜지면 크게 번지던 것 → 덜 반짝이게
     for (const k of [-1.2, 1.4]) { const d = add(new T.SphereGeometry(.42, 16, 8), tin, W(.75 + k, 3.9, TOP + 4.3)); d.scale.set(1, .18, 1); }   // 윗면의 눌린 자국
     for (const s of [-1, 1]) box(-2.4, 3.9 + s * 2.2, .24, .3, 4.0, steel, TOP + .15, .08);   // 앞 테두리
     box(5.2, 3.9, 1.2, 5.1, .5, tin, TOP, .05);                                               // 기판에 납땜된 다리
@@ -648,7 +648,7 @@ part(() => {
       add(new T.CylinderGeometry(1.15, 1.15, 1.9, 48), v3Mat(0x1d2431, { roughness: .32, metalness: 0 }), W(u, v, TOP + 1.25));   // 수축 슬리브(짙은 남색 비닐, 반광)
       const band = add(new T.CylinderGeometry(1.158, 1.158, 1.9, 48, 1, true, Math.PI * .55, Math.PI * .5), v3Mat(0x8f97a3, { roughness: .4 }), W(u, v, TOP + 1.25)); band.castShadow = false;   // 극성(−) 띠
       add(new T.CylinderGeometry(1.08, 1.15, .12, 48), v3Mat(0x2a2f38, { roughness: .4 }), W(u, v, TOP + 2.24));                // 슬리브가 위로 말린 테두리
-      add(new T.CylinderGeometry(.98, .98, .04, 48), mat(0xc9ced2, { metalness: 1, roughness: .24 }), W(u, v, TOP + 2.29));    // 알루미늄 윗면
+      add(new T.CylinderGeometry(.98, .98, .04, 48), mat(0xc9ced2, { metalness: 1, roughness: .5 }), W(u, v, TOP + 2.29));    // 알루미늄 윗면
       for (const r of [0, Math.PI / 2]) add(new T.BoxGeometry(1.5, .02, .07), mat(0x8c9296, { metalness: 1, roughness: .45 }), W(u, v, TOP + 2.305)).rotation.y = r;   // 압력 안전 홈(十)
     }
     /* ICSP 2×3 수 핀: 검은 받침 + 금색 네모 기둥 */
