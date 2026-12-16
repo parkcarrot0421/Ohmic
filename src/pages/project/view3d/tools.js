@@ -150,7 +150,7 @@ part(() => {
   document.addEventListener('keydown', e => {
     if (!v3 || v3Stage.hidden || !v3Stage.classList.contains('in') || document.querySelector('dialog[open]')) return;
     const a = e.target; if (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName || '')) return;
-    const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase(); let act = null;
+    const mod = e.metaKey || e.ctrlKey, k = e.key.charCodeAt(0) > 127 && /^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : e.key.toLowerCase(); let act = null;   // 한글 입력 상태면 자판 자리로 읽음
     if (mod && k === 'z') act = e.shiftKey ? 'redo' : 'undo';
     else if (mod && k === 'y') act = 'redo';
     else if (mod || e.altKey) return;

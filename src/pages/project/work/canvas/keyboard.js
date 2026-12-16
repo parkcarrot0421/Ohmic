@@ -3,7 +3,7 @@ part(() => {
     const typing = () => { const a = document.activeElement; return a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); };
     document.addEventListener('keydown', e => {
       if (!on || typing() || pjDialog.open || setDialog.open || $('setDlg').open) return;
-      const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
+      const mod = e.metaKey || e.ctrlKey, k = e.key.charCodeAt(0) > 127 && /^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : e.key.toLowerCase();   // 한글 입력 상태면 자판 자리로 읽음
       if (e.key === 'Escape') { e.preventDefault(); if (menu.classList.contains('on')) closeMenu(); else if (selList().length) setSel([]); else exit(); }   // 메뉴 닫기 → 선택 해제 → 캔버스 닫기
       else if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
       else if (mod && k === 'y') { e.preventDefault(); redo(); }
