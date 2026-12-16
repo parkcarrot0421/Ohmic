@@ -218,6 +218,7 @@ part(() => {
       if (parts) {   // 커패시터는 직류를 막으므로 안 이음
         const loads = [...M.L, ...M.X.filter(x => x.t === 'B')].filter(p => p !== skip && !(same && wired(p) === same));
         if (!noR) [...M.R, ...M.X.filter(x => x.t === 'P')].forEach(r => link(v3Net(r.legs[0]), v3Net(r.legs[1])));
+        M.X.forEach(x => { if (x.t === 'S' && x.on) link(v3Net(x.legs[0]), v3Net(x.legs[1])); });   // 버튼은 눌려 있을 때만 이어짐
         loads.forEach(p => link(v3Net(p.legs[0]), v3Net(p.legs[1])));
       }
       const src = new Set([...pins].filter(v3IsSrc).map(p => find('P' + p))), gnd = pins.has('GND') ? find('PGND') : null;
@@ -305,6 +306,7 @@ part(() => {
     if (M.J.length) bits.push(`점퍼선 ${M.J.length}`); if (M.R.length) bits.push(`저항 ${M.R.length}`);
     if (M.L.length) bits.push(M.L.length === 1 ? (lit ? 'LED 켜짐' : 'LED 꺼짐') : `LED ${M.L.length}개 중 ${lit}개 켜짐`);
     for (const [t, name] of [['C', '커패시터'], ['D', '다이오드'], ['P', '조도 센서']]) { const n = M.X.filter(x => x.t === t).length; if (n) bits.push(`${name} ${n}`); }
+    for (const x of M.X) if (x.t === 'S') bits.push(x.on ? '버튼 눌림' : '버튼 안 눌림');
     const buzzers = M.X.filter(x => x.t === 'B').length, ringing = S.buzz.filter(Boolean).length;
     if (buzzers) bits.push(buzzers === 1 ? (ringing ? '부저 울림' : '부저 조용') : `부저 ${buzzers}개 중 ${ringing}개 울림`);
     if (S.short) bits.push(`⚠ ${S.shortPins.join(', ')}와 GND가 바로 이어졌어요`);
@@ -373,6 +375,10 @@ part(() => {
         cyl('bbody', 1.45, 1.3, v3CM({ color: 0x17181a, roughness: .5 }, true), BASE + .65);
         cyl('bhole', .28, .05, v3CM({ color: 0x050505, roughness: .9 }), BASE + 1.31);
         add(new T.BoxGeometry(.34, .04, .09), silver, mid.clone().setY(BASE + 1.32).addScaledVector(dir, -.85)); add(new T.BoxGeometry(.09, .04, .34), silver, mid.clone().setY(BASE + 1.32).addScaledVector(dir, -.85));
+      } else if (x.t === 'S') {
+        add(v3Geo('sbase', () => new T.BoxGeometry(1.9, .7, 1.9)), v3CM({ color: 0x17181a, roughness: .5 }, true), mid.clone().setY(BASE + .35));
+        cyl('sring', .72, .08, v3CM({ color: 0xc7cbd0, metalness: 1, roughness: .45 }), BASE + .74);
+        cyl('scap', .55, .5, v3CM({ color: 0xc8291f, roughness: .4, clearcoat: .5 }, true), BASE + (x.on ? .8 : 1.02));
       } else {
         cyl('pbody', .78, .3, v3CM({ color: 0xd9c7a0, roughness: .6 }, true), BASE + .15);
         const face = v3CM({ color: 0xb4532a, roughness: .45 });
@@ -475,7 +481,7 @@ part(() => {
   const v3Ok = ([x, y]) => y >= 0 && y < NROWS && !!groupOf(x, y);
   const v3InBin = e => { const r = v3Bin.getBoundingClientRect(); return v3Stage.classList.contains('in') && r.width > 0 && e.clientX >= r.left - 8 && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
   function v3NewPart(kind, hue, at) {                     // X(그 밖의 부품)는 hue 자리에 종류 글자(C·D·B·P)                       // 보관함에서 꺼낸 부품: 잡은 구멍에 첫 다리, 옆 구멍에 둘째 다리
-    const M = v3M, span = kind === 'L' ? 1 : kind === 'X' ? { C: 1, D: 4, B: 3, P: 2 }[hue] : 4, pick = [[at[0] + span, at[1]], [at[0] - span, at[1]]].find(v3Ok); if (!pick) return null;
+    const M = v3M, span = kind === 'L' ? 1 : kind === 'X' ? { C: 1, D: 4, B: 3, P: 2, S: 2 }[hue] : 4, pick = [[at[0] + span, at[1]], [at[0] - span, at[1]]].find(v3Ok); if (!pick) return null;
     if (kind === 'J') M.J.push({ a: { h: at }, b: { h: pick }, color: V3_PAL[M.pal++ % V3_PAL.length] });
     else if (kind === 'R') M.R.push({ legs: [at, pick] });
     else if (kind === 'X') M.X.push({ t: hue, legs: [at, pick] });
@@ -506,7 +512,11 @@ part(() => {
   }
   function v3Drop(e) {
     const h = v3Hold; v3Bin.classList.remove('drop'); v3Mark(null); if (!h || h.settling) return;
-    if (h.i >= 0 && h.px && !h.far) v3Select({ k: h.k, i: h.i });   // 누르기만 했으면 선택 (제자리에 그대로 꽂힘)
+    if (h.i >= 0 && h.px && !h.far) {   // 누르기만 했으면 선택 (제자리에 그대로 꽂힘). 고른 버튼을 한 번 더 누르면 눌림 ↔ 뗌
+      const again = v3Sel && v3Sel.k === h.k && v3Sel.i === h.i, it = h.k === 'X' && v3M.X[h.i];
+      if (again && it && it.t === 'S') { const before = JSON.stringify(v3M); it.on = !it.on; v3Edited = true; v3Track(before); v3Hold = null; v3Parts(); v3Select({ k: h.k, i: h.i }); return; }
+      v3Select({ k: h.k, i: h.i });
+    }
     const done = () => { if (v3Hold !== h) return; v3Hold = null; if (h.end) v3Item('J', h.i); v3Held(); };
     if (h.i < 0) { done(); return; }
     if (v3InBin(e)) { v3M[h.k].splice(h.i, 1); v3Hold = null; v3Edited = true; v3Select(null); v3Track(h.before); v3Parts(); return; }

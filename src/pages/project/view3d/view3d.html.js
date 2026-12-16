@@ -17,6 +17,7 @@ part(`
             <button class="v3d-item" type="button" data-part="X" data-hue="D" title="끌어다 브레드보드에 꽂기"><svg viewBox="0 0 40 28" aria-hidden="true"><path class="leg" d="M3 14h7M30 14h7"/><rect x="10" y="9" width="20" height="10" rx="2"/><path class="leg" d="M25 9v10"/></svg><span>다이오드</span></button>
             <button class="v3d-item" type="button" data-part="X" data-hue="B" title="끌어다 브레드보드에 꽂기"><svg viewBox="0 0 40 28" aria-hidden="true"><path class="leg" d="M15 21v6M25 21v6"/><rect x="9" y="7" width="22" height="14" rx="3"/><path class="leg" d="M20 11v5M17.5 13.5h5"/></svg><span>부저</span></button>
             <button class="v3d-item" type="button" data-part="X" data-hue="P" title="끌어다 브레드보드에 꽂기"><svg viewBox="0 0 40 28" aria-hidden="true"><path class="leg" d="M17 20v7M23 20v7"/><circle cx="20" cy="11" r="9"/><path class="leg" d="M15 8h10M15 12h10M16 16h8"/></svg><span>조도 센서</span></button>
+            <button class="v3d-item" type="button" data-part="X" data-hue="S" title="끌어다 브레드보드에 꽂기"><svg viewBox="0 0 40 28" aria-hidden="true"><path class="leg" d="M14 21v6M26 21v6"/><rect x="11" y="9" width="18" height="12" rx="2"/><path class="leg" d="M16 7h8v2h-8z"/></svg><span>버튼</span></button>
           </div>
           <p class="v3d-bin-tip">끌어다 꽂기 · 여기로 다시 끌면 빼기</p>
         </aside>
