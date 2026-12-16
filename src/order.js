@@ -155,6 +155,7 @@ window.ohmicOrder = {
     'shared/state',
     'shared/theme',
     'shared/recog',
+    'shared/units',
     'shared/boards',
     'shared/hooks',
     'pages/project/work/upload/source-popup',

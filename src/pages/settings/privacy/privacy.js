@@ -39,12 +39,12 @@ part(() => {
 
     /* 설정 기본값으로: 이 브라우저의 보기·인식·촬영 버튼·AI 설정만 처음 값으로. 바뀐 값은 화면에도 바로 반영 */
     $('pvReset').addEventListener('click', async () => {
-      if (!await ask({ title: '설정을 기본값으로 돌릴까요?', desc: '테마는 시스템, 사진 보기는 격자선·원본 사진 켜짐, 인식은 매번 확인·밝히기 켜짐, 촬영 버튼은 파이, AI 서버 주소와 모델은 자동으로 돌아가요.', ok: '기본값으로' })) return;
+      if (!await ask({ title: '설정을 기본값으로 돌릴까요?', desc: '테마는 시스템, 표시 단위는 a1·220Ω, 사진 보기는 격자선·원본 사진 켜짐, 인식은 매번 확인·밝히기 켜짐, 촬영 버튼은 파이, AI 서버 주소와 모델은 자동으로 돌아가요.', ok: '기본값으로' })) return;
       const pick = (name, v) => { const r = document.querySelector(`input[name=${name}][value="${v}"]`); if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event('change')); } };
-      pick('setTheme', 'system'); pick('recogCorners', 'ask'); pick('camMode', 'pi');
+      pick('setTheme', 'system'); pick('unitHole', 'az'); pick('unitRes', 'ohm'); pick('recogCorners', 'ask'); pick('camMode', 'pi');
       [['gridLines', true], ['showImg', true], ['showHoles', false], ['recogRelight', true]].forEach(([id, v]) => { const el = $(id); if (el && el.checked !== v) { el.checked = v; el.dispatchEvent(new Event('change')); } });
       document.querySelectorAll('[data-view]').forEach(c => { c.checked = $(c.dataset.view).checked; });
-      try { ['ohmic.theme', 'ohmic.view', 'ohmic.recog', 'ohmic.pi.mode', AI_URL, AI_MODEL].forEach(k => localStorage.removeItem(k)); } catch {}
+      try { ['ohmic.theme', 'ohmic.view', 'ohmic.recog', 'ohmic.units', 'ohmic.pi.mode', AI_URL, AI_MODEL].forEach(k => localStorage.removeItem(k)); } catch {}
       $('aiUrl').value = '';
       toast('설정을 기본값으로 돌렸어요');
     });

@@ -18,7 +18,7 @@ part(() => {
     v3SelBox = new T.Box3Helper(new T.Box3(), new T.Color('#d42a25')); v3SelBox.visible = false; v3.scene.add(v3SelBox);
     v3Nets = new Map(); for (const sp of v3.spots) { const k = v3Net(sp); if (!v3Nets.has(k)) v3Nets.set(k, []); v3Nets.get(k).push(sp); }
   }
-  const v3HoleName = ([x, y]) => isRail(y) ? `${y <= 1 ? '아래' : '위'} 전원 ${y === 0 || y === 13 ? '바깥' : '안쪽'} ${x + 1}` : V3_ROWS[y - 2] + (x + 1);
+  const v3HoleName = ([x, y]) => isRail(y) ? `${y <= 1 ? '아래' : '위'} 전원 ${y === 0 || y === 13 ? '바깥' : '안쪽'} ${x + 1}` : unitHole(V3_ROWS[y - 2], x + 1);
   /* 구멍 강조: holes 와 이어진 구멍을 모두 칠함. color 를 안 주면 지움 */
   function v3Mark(holes, color = '#2bb36a') {
     if (!v3Hl) return;
@@ -67,7 +67,7 @@ part(() => {
   }
 
   /* ---------- 선택 ---------- */
-  const v3PartName = (k, it) => k === 'X' ? { C: '커패시터', D: '다이오드', B: '부저', P: '조도 센서' }[it.t] : k === 'J' ? '점퍼선' : k === 'R' ? '저항 220Ω' : 'LED ' + ((V3_HUES.find(h => h.hex.toLowerCase() === String(it.hue).toLowerCase()) || {}).name || '');
+  const v3PartName = (k, it) => k === 'X' ? { C: '커패시터', D: '다이오드', B: '부저', P: '조도 센서' }[it.t] : k === 'J' ? '점퍼선' : k === 'R' ? '저항 ' + unitRes() : 'LED ' + ((V3_HUES.find(h => h.hex.toLowerCase() === String(it.hue).toLowerCase()) || {}).name || '');
   function v3Select(s) {
     v3Sel = s && v3M && v3M[s.k] && v3M[s.k][s.i] ? { k: s.k, i: s.i } : null;
     v3SelBar.hidden = !v3Sel;
