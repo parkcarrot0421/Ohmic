@@ -1,4 +1,4 @@
-  .cp-btn { display: flex; align-items: center; flex: none; gap: 6px; height: 36px; padding: 0 12px 0 10px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font: inherit; font-size: 13px; font-weight: 500; overflow: hidden; cursor: pointer; transition: background .16s ease; }
+  .cp-btn { color: var(--ink); display: flex; align-items: center; flex: none; gap: 6px; height: 36px; padding: 0 12px 0 10px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font: inherit; font-size: 13px; font-weight: 500; overflow: hidden; cursor: pointer; transition: background .16s ease; }
   .cp-btn:hover { background: color-mix(in srgb, var(--ink) 13%, transparent); }
   .cp-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .cp-btn:disabled { opacity: .4; cursor: not-allowed; }
