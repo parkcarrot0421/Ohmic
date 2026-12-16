@@ -5,7 +5,7 @@ part(() => {
       CODE_TPL = BC.tpl; BLANK = CODE_TPL.find(t => t.id === 'empty'); PART_TPL = BC.parts; TPL_ALL = CODE_TPL.concat(PART_TPL); SNIP = BC.snip; FN_DOC = BC.doc;
       $('codeFile').textContent = B.file; $('codeDl').textContent = '.' + EXT;
       $('codeRun').disabled = LANG === 'py'; $('codeRun').title = LANG === 'py' ? 'Python은 실행 미지원' : '브라우저 시뮬레이션';
-      compilerButton.hidden = key !== 'arduino';
+      compilerButton.disabled = key !== 'arduino'; compilerButton.title = key === 'arduino' ? '' : 'Arduino에서만 컴파일할 수 있어요';   // 숨기지 않고 꺼 둠: 보드를 바꿔도 버튼 자리가 그대로
       clearCompiler();
       $('cxFill').textContent = LANG === 'py' ? 'setup 줄 채우기' : 'setup 채우기';
     }

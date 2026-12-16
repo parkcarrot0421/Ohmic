@@ -136,7 +136,7 @@ part(() => {
           compilerMessage('unavailable', '컴파일러에 연결하지 못했어요.', '로컬 컴파일러가 실행 중인지 확인해 주세요.');
         }
       } finally {
-        compilerButton.disabled = false;
+        compilerButton.disabled = boardKey !== 'arduino';
       }
     });
 
