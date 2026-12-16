@@ -20,6 +20,7 @@ part(`
             <button class="v3d-item" type="button" data-part="X" data-hue="S" title="끌어다 브레드보드에 꽂기"><svg viewBox="0 0 40 28" aria-hidden="true"><path class="leg" d="M14 21v6M26 21v6"/><rect x="11" y="9" width="18" height="12" rx="2"/><path class="leg" d="M16 7h8v2h-8z"/></svg><span>버튼</span></button>
             <button class="v3d-item" type="button" data-part="X" data-hue="V" title="끌어다 브레드보드에 꽂기"><svg viewBox="0 0 40 28" aria-hidden="true"><path class="leg" d="M13 20v7M20 20v7M27 20v7"/><rect x="9" y="5" width="22" height="16" rx="3"/><circle cx="20" cy="13" r="5" style="fill:#e9e9e2;stroke:none"/></svg><span>가변저항</span></button>
             <button class="v3d-item" type="button" data-part="X" data-hue="G" title="끌어다 브레드보드에 꽂기"><svg viewBox="0 0 40 28" aria-hidden="true"><path class="leg" d="M15 18v8M18.5 18v10M21.5 18v8M25 18v8"/><path d="M13 18v-7a7 7 0 0 1 14 0v7z" style="fill:#e9ecf5;stroke:#8a8f99;stroke-width:1.2"/><circle cx="17" cy="12" r="2" style="fill:#ff3b30;stroke:none"/><circle cx="23" cy="12" r="2" style="fill:#3b82f6;stroke:none"/><circle cx="20" cy="8.5" r="2" style="fill:#2bd46a;stroke:none"/></svg><span>RGB LED</span></button>
+            <button class="v3d-item" type="button" data-part="X" data-hue="N" title="끌어다 브레드보드에 꽂기"><svg viewBox="0 0 40 28" aria-hidden="true"><path class="leg" d="M15 17v10M20 17v10M25 17v10"/><path d="M11 17v-4a9 9 0 0 1 18 0v4z" style="fill:#1d1e1f;stroke:none"/></svg><span>트랜지스터</span></button>
           </div>
           <p class="v3d-bin-tip">끌어다 꽂기 · 여기로 다시 끌면 빼기</p>
         </aside>
