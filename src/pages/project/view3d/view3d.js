@@ -791,7 +791,7 @@ part(() => {
     const c = cv2.getContext('2d'), X = v => (21 - v) * S, Y = u => u * S; c.scale(K, K);
     const gr = c.createLinearGradient(0, 0, 21 * S, 27 * S); gr.addColorStop(0, '#0d5566'); gr.addColorStop(.5, '#0b4c5c'); gr.addColorStop(1, '#0a4352');   // 짙은 청록 솔더 마스크
     c.fillStyle = gr; c.fillRect(0, 0, 21 * S, 27 * S);
-    let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    let seed = 11; const rnd = () => { const x = seed * 16807, hi = Math.floor(x / 2147483648); seed = x - hi * 2147483648 + hi; if (seed >= 2147483647) seed -= 2147483647; return seed / 2147483647; };   // x % (2^31-1)과 같은 값, 픽셀 700만 번이라 나눗셈 없이
     { const img = c.getImageData(0, 0, cv2.width, cv2.height), dd = img.data; for (let i = 0; i < dd.length; i += 4) { const n = (rnd() - .5) * 5; dd[i] += n; dd[i + 1] += n; dd[i + 2] += n; } c.putImageData(img, 0, 0); }   // 마스크의 미세한 얼룩
     c.lineCap = 'round'; c.lineJoin = 'round';
     // 배선: 소켓 핀·칩 다리에서 나와 가로·세로로 가다 45°로 한 번 꺾이는 묶음. 마스크 아래 구리라 아주 옅게 (선 위는 마스크가 살짝 부풀어 밝음)
