@@ -90,6 +90,10 @@ part(() => {
       v3.fx = { composer, ao, bloom };
     } catch { v3.fx = null; }
   }
+  function v3Prewarm() {                                    // 3D 버튼에 마우스를 올렸을 때: 그늘·빛 번짐 셰이더를 작은 크기로 한 번 그려 미리 만듦 → 처음 열 때 멈칫 줄임
+    if (!v3 || !v3.fx || !v3Stage.hidden) return;
+    const { composer, ao, bloom } = v3.fx; composer.setSize(16, 16); ao.enabled = bloom.enabled = true; v3Apply(); composer.render();   // 크기는 열 때 v3Size가 다시 맞춤
+  }
   function v3Size() {
     if (!v3) return;
     const w = v3Stage.clientWidth, h = v3Stage.clientHeight; if (!w || !h) return;

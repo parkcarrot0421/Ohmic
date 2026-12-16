@@ -170,7 +170,7 @@ part(() => {
   }, true);
 
   /* ---------- 미리 불러오기: 3D 단추에 마우스를 올리거나 포커스가 가면 Three.js 를 받아 두고, 한가할 때 장면도 미리 만듦 ---------- */
-  const v3Warm = () => { if (v3) return; v3Three().then(() => (window.requestIdleCallback || setTimeout)(() => { if (!v3 && v3T) v3Setup(); })).catch(() => {}); };
+  const v3Warm = () => { if (v3) return; v3Three().then(() => (window.requestIdleCallback || setTimeout)(() => { if (!v3 && v3T) { v3Setup(); v3Prewarm(); } })).catch(() => {}); };
   document.querySelectorAll('[data-tool="view3d"]').forEach(b => { b.addEventListener('pointerenter', v3Warm, { once: true }); b.addEventListener('focus', v3Warm, { once: true }); });
   v3UndoSync();
 });
