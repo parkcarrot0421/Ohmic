@@ -77,6 +77,11 @@ part(() => {
     const inPhoto = cells.filter(c => c.px >= 0 && c.py >= 0 && c.px < w && c.py < h).length;   // 사진 안에 들어온 구멍 수 (보드 일부만 찍힌 사진은 830보다 훨씬 적음)
     const loc = cells.filter(c => !isRail(c.y) && Math.abs(c.x - body.g[0]) < 6), locSeen = loc.filter(c => !c.inferred).length / (loc.length || 1);   // LED 둘레 구멍이 잘 보이면 격자를 믿음 (손 등이 보드 먼 쪽만 가린 사진)
     if (inPhoto >= 780 ? use.length < 780 && locSeen < .75 : use.length < Math.max(24, .3 * inPhoto)) { led.weak = true; return led; }      // 보드 일부만 찍힌 사진은 흐린 구멍이 많아도 격자는 줄 간격으로 맞춤
+    {   // 옆으로 누운 LED(렌즈가 한 방향으로 길쭉함)는 다리가 길쭉한 방향으로 나옴: 렌즈 옆줄을 크게 벗어난 구멍은 다른 부품(저항 다리 등)의 흔적
+      const bw = body.maxx - body.minx + 1, bh = body.maxy - body.miny + 1, m = .8 * p;
+      const keep = bw > 1.3 * bh ? t => t.c.py > body.miny - m && t.c.py < body.maxy + m : bh > 1.3 * bw ? t => t.c.px > body.minx - m && t.c.px < body.maxx + m : null;
+      if (keep && cand.some(t => t.score >= 15 && keep(t))) cand = cand.filter(keep);
+    }
     const first = cand.filter(t => t.score >= 55).sort((a, b) => b.dist - a.dist)[0];
     if (!first) {                         // 뚜렷한 다리 흔적이 없음(다리가 렌즈에 가려졌거나 흐림): 다리가 나오는 렌즈 바닥 쪽 바로 옆, 같은 줄 나란한 두 구멍 중 흔적이 큰 쌍
       // 누운 LED(렌즈가 길쭉함)인데 바닥 쪽을 못 찾을 때 쓰는 마지막 추측: 은색 다리가 밝아 흔적 점수가 낮은 사진. 렌즈 축 방향, 렌즈 바로 옆에서 흔적이 가장 뚜렷한 구멍 = 첫 다리, 그 옆(렌즈 쪽) 구멍 = 렌즈에 가려진 둘째 다리
