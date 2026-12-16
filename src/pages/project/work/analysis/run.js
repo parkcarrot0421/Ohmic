@@ -78,6 +78,7 @@ part(() => {
     render();
     window.OhmicAnalysis = { ...analysis, total: cells.length, outsideWires: wires.filter(wv => wv.kind === 'external').length, insideWires: wires.filter(wv => wv.kind === 'internal').length,
       parts: { wires: wires.filter(wv => wv.kind === 'external').map(wv => [wv.plug.x, wv.plug.y]), led: led ? led.legs.map(c => c && [c.x, c.y]) : null, resistor: resistor ? resistor.legs.map(c => c && [c.x, c.y]) : null }, at: Date.now() };   // 인식 성능 측정(tests/bench.html)용 요약
+    if (location.search === '?bench') window.OhmicAnalysis.dbg = { w: cv.width, h: cv.height, pitch, cells: cells.map(c => [c.x, c.y, Math.round(c.px), Math.round(c.py), c.inferred ? 1 : 0]), wires: wires.map(wv => ({ kind: wv.kind, plugs: wv.plugs.map(c => c && [c.x, c.y, Math.round(c.px), Math.round(c.py)]), outline: Array.from(wv.outline || []) })), led: led && { legs: led.legs.map(c => c && [c.x, c.y, Math.round(c.px), Math.round(c.py)]), bbox: led.bbox.map(Math.round) }, resistor: resistor && { legs: resistor.legs.map(c => c && [c.x, c.y, Math.round(c.px), Math.round(c.py)]), bbox: resistor.bbox && resistor.bbox.map(Math.round) }, X: P.X || null };   // TEMP-DEBUG
   }
 
   let shownHand = [];
