@@ -14,8 +14,16 @@ part(() => {
     let resumeCanvas = null;                               // 캔버스를 보다가 다른 탭에 다녀오면 다시 캔버스로 (같은 프로젝트일 때)
     const goTab = name => {
       if (name !== 'work' && workArea.classList.contains('canvas')) resumeCanvas = currentId;
+      const sc = document.querySelector('.workspace'), s0 = sc.scrollTop;
+      ['code', 'history', 'info'].forEach(k => { $('panel-' + k).style.minHeight = ''; });
       setTab(name);
       if (name === 'work') { const back = resumeCanvas === currentId; resumeCanvas = null; if (back) canvasResume(); }
+      else if (s0 > 0 && sc.scrollTop < s0) {              // 짧은 탭으로 바꿔도 스크롤을 그대로 → 위에 붙은 탭 줄이 누른 자리에서 움직이지 않음
+        const p = $('panel-' + name), h = p.offsetHeight;
+        p.style.minHeight = h + s0 + sc.clientHeight + 'px';  // 넉넉히 늘린 뒤 남는 만큼 줄임 (내용이 창보다 짧을 때도 맞게)
+        p.style.minHeight = Math.ceil(h + s0 + sc.clientHeight - Math.max(0, sc.scrollHeight - sc.clientHeight - s0)) + 'px';
+        sc.scrollTop = s0;
+      }
     };
     tabs.forEach(t => t.addEventListener('click', () => goTab(t.dataset.tab)));
     $('pjTabs').addEventListener('keydown', e => {
