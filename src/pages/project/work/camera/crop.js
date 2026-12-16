@@ -85,8 +85,16 @@ part(() => {
     }
 
     async function adjustCameraCorners(file) {
+      const how = recogGet('corners');                     // 설정 › 인식 › 파이 사진 모퉁이
+      if (how === 'original') return file;
       let image;
       try { image = await decodeImage(file); } catch { return file; }
+      if (how === 'auto') {                                // 찾은 모퉁이로 바로 보정. 못 찾거나 실패하면 아래 확인 창으로
+        try {
+          const guess = guessCameraCorners(await preAnalyze(image));
+          if (guess) { const out = await rectifyCameraPhoto(image, guess, file); image.close?.(); return out; }
+        } catch {}
+      }
       if (!cropDialog.showModal) { image.close?.(); return file; }
       const imageUrl = image.src ? null : URL.createObjectURL(file);
       cropImage.src = image.src || imageUrl;
