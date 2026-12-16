@@ -1,5 +1,6 @@
 part(() => {
-    /* 내 데이터: 백업 내보내기 · 가져오기 · 계정 삭제. 백업 파일 = { app:'ohmic', v:1, projects, photos } (사진 속 Blob 은 data: 주소로) */
+    /* 내 데이터: 백업 내보내기 · 가져오기 · 계정 삭제. 백업 파일 = { app:'ohmic', v:2, projects, photos, settings } (사진 속 Blob 은 data: 주소로). v1(settings 없음)도 가져옴 */
+    const SETKEYS = ['ohmic.theme', 'ohmic.view', 'ohmic.recog', 'ohmic.units', 'ohmic.pi.mode', AI_URL, AI_MODEL];   // 백업에 담고 '기본값으로'에서 지우는 설정. 없는 키 = 기본값
     const toData = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
     const fromData = s => { const [h, d] = s.split(','), bin = atob(d), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: (h.match(/data:([^;]*)/) || [])[1] || '' }); };
     async function pack(o) { const r = {}; for (const [k, v] of Object.entries(o)) r[k] = v instanceof Blob ? { __blob: await toData(v) } : v; return r; }
@@ -13,7 +14,7 @@ part(() => {
         flushAll();
         const ids = new Set(projects.map(p => p.id)), photos = [];
         for (const r of await allPhotos()) if (ids.has(r.projectId)) photos.push(await pack(r));
-        const file = new Blob([JSON.stringify({ app: 'ohmic', v: 1, at: Date.now(), projects, photos })], { type: 'application/json' });
+        const file = new Blob([JSON.stringify({ app: 'ohmic', v: 2, at: Date.now(), projects, photos, settings: Object.fromEntries(SETKEYS.map(k => [k, localStorage.getItem(k)]).filter(([, v]) => v != null)) })], { type: 'application/json' });
         const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = `ohmic-백업-${day()}.json`; document.body.append(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         toast(`프로젝트 ${projects.length}개 · 사진 ${photos.length}장을 내보냈어요`);
@@ -34,6 +35,13 @@ part(() => {
         if (recs.length) await dbDo('readwrite', st => { recs.forEach(r => st.put(r)); });
         projects.push(...add); save(); renderProjects(); drawStore(); if (pageFromHash() === 'recent') renderRecent();
         toast(`프로젝트 ${add.length}개 · 사진 ${recs.length}장을 가져왔어요`);
+        const s = data.settings;               // v2: 백업의 설정이 지금과 다르면 덮어쓸지 물어봄
+        const val = k => typeof s[k] === 'string' ? s[k] : null;
+        if (s && typeof s === 'object' && SETKEYS.some(k => val(k) !== localStorage.getItem(k))
+            && await ask({ title: '설정도 백업대로 바꿀까요?', desc: '테마·표시 단위·사진 보기·인식·촬영 버튼·AI 서버 주소와 모델을 백업한 때의 값으로 바꾸고 화면을 새로 열어요. 가져온 프로젝트는 어느 쪽이든 남아요.', ok: '설정 바꾸기' })) {
+          SETKEYS.forEach(k => { const v = val(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); });
+          location.reload();
+        }
       } catch { toast('가져오지 못했어요'); }
     });
 
@@ -44,7 +52,7 @@ part(() => {
       pick('setTheme', 'system'); pick('unitHole', 'az'); pick('unitRes', 'ohm'); pick('recogCorners', 'ask'); pick('camMode', 'pi');
       [['gridLines', true], ['showImg', true], ['showHoles', false], ['recogRelight', true]].forEach(([id, v]) => { const el = $(id); if (el && el.checked !== v) { el.checked = v; el.dispatchEvent(new Event('change')); } });
       document.querySelectorAll('[data-view]').forEach(c => { c.checked = $(c.dataset.view).checked; });
-      try { ['ohmic.theme', 'ohmic.view', 'ohmic.recog', 'ohmic.units', 'ohmic.pi.mode', AI_URL, AI_MODEL].forEach(k => localStorage.removeItem(k)); } catch {}
+      try { SETKEYS.forEach(k => localStorage.removeItem(k)); } catch {}
       $('aiUrl').value = '';
       toast('설정을 기본값으로 돌렸어요');
     });
