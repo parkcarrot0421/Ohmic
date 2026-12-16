@@ -2,7 +2,7 @@ part(() => {
   /* ---------- 그리기 ---------- */
   /* ---------- 인식 업그레이드: 보드만 잘라 고해상도로 다시 분석 + 보충한 자리 재확인 ---------- */
   const HI_PITCH = 22, HI_MAX = 3200;          // 2차 분석 목표 구멍 간격(px), 잘라낸 영상의 최대 크기
-  function labelVote(fit, data, w, h) {          // 격자에 맞춰 숫자 줄(전원줄↔단자 사이 두 틈)을 펴서 읽음: 위 틈은 바로, 아래 틈은 뒤집어 인쇄됨
+  function labelVote(fit, data, w, h, out) {          // 격자에 맞춰 숫자 줄(전원줄↔단자 사이 두 틈)을 펴서 읽음: 위 틈은 바로, 아래 틈은 뒤집어 인쇄됨
     const use = fit ? fit.cells.filter(c => !c.inferred) : []; if (use.length < 30) return 0;   // → 바로 찍은 사진이면 +, 180° 돌려 찍었으면 -
     const sc = Math.max(w, h) / 2, H = fitHomography(use.map(c => [(c.x - 31) / 31, (PHYS[c.y] - 9.5) / 10]), use.map(c => [(c.px - w / 2) / sc, (c.py - h / 2) / sc])); if (!H) return 0;
     const at = (gx, gy) => { const a = (gx - 31) / 31, b = (gy - 9.5) / 10, k = H[6] * a + H[7] * b + 1; return [(H[0] * a + H[1] * b + H[2]) / k * sc + w / 2, (H[3] * a + H[4] * b + H[5]) / k * sc + h / 2]; };
@@ -38,6 +38,7 @@ part(() => {
           if (ds.best < DIGIT_MATCH - .1 || (ds.rot !== 0 && ds.rot !== 2)) continue;
           // 뒤집으면 모양이 바뀌는 숫자만: 2·3·4·5·7 은 선 방향 그대로, 6↔9 는 보드에 9가 없으므로 9로 읽히면 뒤집힌 6
           const sgn = '23457'.includes(ds.ch) ? 1 : ds.ch === '6' ? 1 : ds.ch === '9' ? -1 : 0;
+          if (out) { const cx = (c.minx + (x0 + x1) / 2) / U; out.push([ds.ch, ds.rot, upper, flip ? gx1 - cx : gx0 + cx]); }
           if (sgn) vote += sgn * (ds.rot === 0 ? 1 : -1) * (upper ? 1 : -1) * Math.min(.3, ds.margin);   // 사진 위쪽 줄 숫자가 바로 서 있으면 바로 찍은 사진
         }
       }
@@ -121,6 +122,31 @@ part(() => {
       return;
     }
   }
+  function labelShift(data, w, h, fit) {       // 보드에 인쇄된 열 숫자(5, 10, 15 …)로 열 번호가 통째로 밀렸는지 확인해 바로잡음
+    // 숫자 '위치'는 늘 열 번호를 5로 나눈 나머지 ≈0.6 자리에 찍힘 → 나머지가 어긋나면 그만큼 옮김.
+    // 5칸 단위 밀림은 위쪽 숫자 줄의 글자(십의 자리 · 0/5)가 가장 많이 맞는 쪽으로 정함 (숫자 하나하나는 잘못 읽을 때가 많아 다수결)
+    const L = []; labelVote(fit, data, w, h, L); if (L.length < 10) return;
+    let sc = 0, ss = 0; for (const d of L) { const a = 2 * Math.PI * d[3] / 5; sc += Math.cos(a); ss += Math.sin(a); }
+    if (Math.hypot(sc, ss) / L.length < .9) return;            // 위치가 고르지 않으면(글자가 아닌 것이 섞임) 건드리지 않음
+    const ph = ((Math.atan2(ss, sc) * 5 / 2 / Math.PI) % 5 + 5) % 5, d0 = ((Math.round(.62 - ph) + 2) % 5 + 5) % 5 - 2;
+    if (!d0) return;
+    const hit = d => { let n = 0; for (const [ch, rot, upper, pos] of L) { if (!upper || rot !== 0) continue;
+      const p = pos + d, sl = Math.round((p - .6) / 5), v = 5 * sl, left = p - .6 - 5 * sl < 0; if (v < 5 || v > 60) continue;
+      if (ch === (v < 10 ? '5' : left ? String(v / 10 | 0) : String(v % 10))) n++; } return n; };
+    const cand = [-3, -2, -1, 0, 1, 2, 3].map(j => d0 + 5 * j).map(d => [d, hit(d)]).sort((a, b) => b[1] - a[1]);
+    if (!(cand[0][1] >= 3 && cand[0][1] > cand[1][1])) return;   // 글자로 확인되지 않으면 옮기지 않음 (나머지만으로는 잘못 옮길 수 있음)
+    const sh = cand[0][0], det = fit.cells.filter(c => !c.inferred);
+    if (Math.abs(sh) < 5) return;                               // 1~2칸 어긋남은 전원줄 무늬 보정이 맡음. 여기서는 보드 일부만 찍혀 크게 밀린 경우만
+    const W = Math.max(w, h) / 2, nx = v => (v - 31) / 31, ny = v => (v - 9.5) / 10;
+    const Hi = fitHomography(det.map(c => [nx(c.x + sh), ny(PHYS[c.y])]), det.map(c => [(c.px - w / 2) / W, (c.py - h / 2) / W])); if (!Hi) return;
+    const pred = (x, y) => { const a = nx(x), b = ny(PHYS[y]), d = Hi[6] * a + Hi[7] * b + 1; return [((Hi[0] * a + Hi[1] * b + Hi[2]) / d) * W + w / 2, ((Hi[3] * a + Hi[4] * b + Hi[5]) / d) * W + h / 2]; };
+    const cells = []; for (const c of fit.cells) { const x = c.x + sh, g = groupOf(x, c.y); if (g) cells.push({ ...c, x, group: g }); }
+    const have = new Set(cells.map(c => c.x + ',' + c.y));     // 옮겨서 빈 보드 끝자리는 원근 모델로 다시 채움 (edgeShift 와 같은 방식)
+    for (let y = 0; y < NROWS; y++) { const r = rowRange(y); for (let x = r.x0; x <= r.x1; x++) { const g = groupOf(x, y);
+      if (!g || have.has(x + ',' + y)) continue; const [px, py] = pred(x, y); cells.push({ x, y, px, py, err: 0, group: g, inferred: true }); } }
+    fit.cells = cells; fit.detected = cells.filter(c => !c.inferred).length; fit.inferred = cells.length - fit.detected;
+    GROUP_NAMES.forEach(g => fit.groups[g] = 0); cells.forEach(c => fit.groups[c.group]++);
+  }
   function analyzeImage(data, w, h, prefer) {  // 한 장 분석: 구멍 후보 → 격자 맞춤 → 보충 자리 재확인
     let res = detect(data, w, h, SENS, SHAPE, DIGIT_OFF);
     for (const k of [.65, .45]) {               // 구멍이 적게 잡히면(흐리거나 작은 사진: 구멍 대비가 약함) 기준을 낮춰 다시 찾고, 확실히 많이 찾을 때만 씀
@@ -149,6 +175,7 @@ part(() => {
       fit.cells.forEach(c => { c.x = 62 - c.x; c.y = NROWS - 1 - c.y; c.group = groupOf(c.x, c.y); });
       GROUP_NAMES.forEach(g => fit.groups[g] = 0); fit.cells.forEach(c => fit.groups[c.group]++);
     }
+    if (fit) labelShift(data, w, h, fit);
     if (fit && res.tpl) { edgeShift(data, w, h, fit, res.pitch, res.tpl); recheck(data, w, h, fit, res.pitch, res.tpl); }
     return { res, fit, up, scale: 1 };
   }
