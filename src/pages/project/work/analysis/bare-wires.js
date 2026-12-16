@@ -128,7 +128,7 @@ part(() => {
       t.vague = t.branch > 1.5 * U || t.ends.some(e => !e.out && !e.cell);
       list.push(t);
     }
-    for (const a of list) for (const b of list) if (a !== b && a.ends.some(e => b.path.some(q => hyp(q, e.tip) < U))) a.vague = b.vague = true;   // 서로 닿은 선은 한 선인지 불확실
+    for (const a of list) for (const b of list) if (a !== b && a.ends.some(e => b.path.some(q => hyp(q, e.tip) < .6 * U))) a.vague = b.vague = true;   // 서로 닿은 선은 한 선인지 불확실 (나란히 한 칸 떨어진 선은 닿은 게 아님)
     // ⑥ 사진 좌표로 되돌려 화면 표시에 필요한 정보 만들기
     // 사진 밖으로 나가지 않는데 '밖에서 오는 점퍼'로 잡힌 선: 양 끝이 보드 안이라고 확인되면 보드 안 점퍼로 바로잡음
     const leaves = wv => wv.px.some(q => {          // 사진 가장자리에 닿거나 보드 밖으로 나간 선은 건드리지 않음
