@@ -359,6 +359,7 @@ part(() => {
     } else {
       /* LED (5mm 확산형): 은색 다리 → 한쪽이 깎인 테두리(5.8mm) → 젖빛 색 몸통과 둥근 머리(총 8.6mm), 안쪽 금속 받침. 켜지면 빛나며 주변을 물들임 */
       const l = M.L[i], on = v3.solve.on[i], hue = new T.Color(l.hue); tag = { k: 'L', i };
+      const dim = Math.min(1, .25 / (.2126 * hue.r + .7152 * hue.g + .0722 * hue.b));   // 밝은 색(흰·노랑·초록)은 빛을 줄여 번짐이 빨강만큼 — 안 줄이면 둘레가 하얗게 날아감
       const a = v3Pos(l.legs[0][0], l.legs[0][1]), b = v3Pos(l.legs[1][0], l.legs[1][1]), mid = a.clone().add(b).multiplyScalar(.5);
       const dir = b.clone().sub(a).setY(0); if (dir.lengthSq() < 1e-6) dir.set(1, 0, 0); dir.normalize();
       const BASE = 1.6;
@@ -368,7 +369,7 @@ part(() => {
         add(new T.TubeGeometry(far ? new T.CatmullRomCurve3(pts, false, 'centripetal', .25) : new T.LineCurve3(pts[0], pts[1]), far ? 32 : 1, .058, 8, false), silver);
         add(new T.BoxGeometry(.16, .26, .16), silver, top.clone().setY(BASE - .55));   // 다리의 작은 받침 마디
       });
-      const lens = v3CM({ color: l.hue, roughness: .2, transmission: on ? .25 : .62, thickness: 1.6, ior: 1.5, attenuationColor: l.hue, attenuationDistance: 1.1, clearcoat: 1, clearcoatRoughness: .06, emissive: l.hue, emissiveIntensity: on ? 7 : .05 }, true);   // 에폭시 렌즈: 빛이 통과하며 색이 짙어지고(속의 금속 받침이 비침), 둥근 머리에 또렷한 반사
+      const lens = v3CM({ color: l.hue, roughness: .2, transmission: on ? .25 : .62, thickness: 1.6, ior: 1.5, attenuationColor: l.hue, attenuationDistance: 1.1, clearcoat: 1, clearcoatRoughness: .06, emissive: l.hue, emissiveIntensity: on ? 7 * dim : .05 }, true);   // 에폭시 렌즈: 빛이 통과하며 색이 짙어지고(속의 금속 받침이 비침), 둥근 머리에 또렷한 반사
       const rim = add(v3Geo('ledrim', () => { const sh = new T.Shape(), R0 = 1.14, cut = Math.acos(1 / R0); sh.absarc(0, 0, R0, cut, Math.PI * 2 - cut, false); sh.closePath(); const ge = new T.ExtrudeGeometry(sh, { depth: .3, bevelEnabled: true, bevelThickness: .05, bevelSize: .05, bevelSegments: 2, curveSegments: 32 }); ge.rotateX(-Math.PI / 2); return ge; }), lens, mid.clone().setY(BASE + .05));
       rim.rotation.y = Math.atan2(-dir.z, dir.x); rim.scale.set(.85, 1, .85);   // 깎인 쪽(음극)이 다리 방향에 맞게
       add(v3Geo('ledbody', () => new T.CylinderGeometry(.98, .98, 2.0, 40, 1, true)), lens, mid.clone().setY(BASE + 1.4)).scale.set(.85, 1, .85);   // .85: 몸통 굵기
@@ -382,9 +383,9 @@ part(() => {
       if (on) {
         if (!v3HaloTex) { v3HaloTex = v3Halo(); v3HaloTex.keep = true; }
         const halo = new T.Sprite(v3CM.halo || (v3CM.halo = new T.SpriteMaterial({ map: v3HaloTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .8 })));
-        halo.material = halo.material.clone(); halo.material.color = hue; halo.position.copy(mid).setY(BASE + 2.2); halo.scale.set(4, 4, 1); halo.material.opacity = .4; halo.layers.set(1); grp.add(halo);   // 층 1: 그늘(AO) 계산에 끼면 LED를 가로지르는 검은 줄이 생김 → 그늘 뒤에 따로 그림
+        halo.material = halo.material.clone(); halo.material.color = hue; halo.position.copy(mid).setY(BASE + 2.2); halo.scale.set(4, 4, 1); halo.material.opacity = .4 * dim; halo.layers.set(1); grp.add(halo);   // 층 1: 그늘(AO) 계산에 끼면 LED를 가로지르는 검은 줄이 생김 → 그늘 뒤에 따로 그림
         const glow = v3.glows[v3.glowN++];                    // 미리 만든 빛을 이 LED 위로 (3개까지)
-        if (glow) { glow.color.copy(hue); glow.intensity = 60; glow.userData.base = mid.clone().setY(BASE + 3.2); glow.position.copy(glow.userData.base); grp.userData.glow = glow; }
+        if (glow) { glow.color.copy(hue); glow.intensity = 60 * dim ** 3; glow.userData.base = mid.clone().setY(BASE + 3.2); glow.position.copy(glow.userData.base); grp.userData.glow = glow; }
       }
     }
     return grp;
