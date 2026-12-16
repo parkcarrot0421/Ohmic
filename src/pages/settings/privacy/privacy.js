@@ -37,6 +37,18 @@ part(() => {
       } catch { toast('가져오지 못했어요'); }
     });
 
+    /* 설정 기본값으로: 이 브라우저의 보기·인식·촬영 버튼·AI 설정만 처음 값으로. 바뀐 값은 화면에도 바로 반영 */
+    $('pvReset').addEventListener('click', async () => {
+      if (!await ask({ title: '설정을 기본값으로 돌릴까요?', desc: '테마는 시스템, 사진 보기는 격자선·원본 사진 켜짐, 인식은 매번 확인·밝히기 켜짐, 촬영 버튼은 파이, AI 서버 주소와 모델은 자동으로 돌아가요.', ok: '기본값으로' })) return;
+      const pick = (name, v) => { const r = document.querySelector(`input[name=${name}][value="${v}"]`); if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event('change')); } };
+      pick('setTheme', 'system'); pick('recogCorners', 'ask'); pick('camMode', 'pi');
+      [['gridLines', true], ['showImg', true], ['showHoles', false], ['recogRelight', true]].forEach(([id, v]) => { const el = $(id); if (el && el.checked !== v) { el.checked = v; el.dispatchEvent(new Event('change')); } });
+      document.querySelectorAll('[data-view]').forEach(c => { c.checked = $(c.dataset.view).checked; });
+      try { ['ohmic.theme', 'ohmic.view', 'ohmic.recog', 'ohmic.pi.mode', AI_URL, AI_MODEL].forEach(k => localStorage.removeItem(k)); } catch {}
+      $('aiUrl').value = '';
+      toast('설정을 기본값으로 돌렸어요');
+    });
+
     $('pvDelete').addEventListener('click', async () => {
       if (!account) return;
       const pw = await ask({ title: '계정 삭제', desc: `${account.id} 계정과 프로젝트 ${projects.length}개를 모두 지워요. 비밀번호를 넣어 주세요.`, value: '', ok: '다음', type: 'password', max: 128, label: '비밀번호' }); if (!pw) return;
