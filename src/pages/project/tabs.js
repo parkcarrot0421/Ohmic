@@ -14,15 +14,20 @@ part(() => {
     let resumeCanvas = null;                               // 캔버스를 보다가 다른 탭에 다녀오면 다시 캔버스로 (같은 프로젝트일 때)
     const goTab = name => {
       if (name !== 'work' && workArea.classList.contains('canvas')) resumeCanvas = currentId;
-      const sc = document.querySelector('.workspace'), s0 = sc.scrollTop;
+      const sc = document.querySelector('.workspace'), s0 = sc.scrollTop, bar = $('pjTabs'), y0 = bar.getBoundingClientRect().top - sc.getBoundingClientRect().top;   // 바꾸기 전 탭 줄의 화면 위치
       ['code', 'history', 'info'].forEach(k => { $('panel-' + k).style.minHeight = ''; });
       setTab(name);
       if (name === 'work') { const back = resumeCanvas === currentId; resumeCanvas = null; if (back) canvasResume(); }
-      else if (s0 > 0 && sc.scrollTop < s0) {              // 짧은 탭으로 바꿔도 스크롤을 그대로 → 위에 붙은 탭 줄이 누른 자리에서 움직이지 않음
-        const p = $('panel-' + name), h = p.offsetHeight;
-        p.style.minHeight = h + s0 + sc.clientHeight + 'px';  // 넉넉히 늘린 뒤 남는 만큼 줄임 (내용이 창보다 짧을 때도 맞게)
-        p.style.minHeight = Math.ceil(h + s0 + sc.clientHeight - Math.max(0, sc.scrollHeight - sc.clientHeight - s0)) + 'px';
-        sc.scrollTop = s0;
+      else if (s0 > 0) {                                   // 탭 줄이 위에 붙은 채였으면 그 자리 그대로, 새 탭은 맨 위부터 (탭 줄이 누른 자리에서 움직이지 않음)
+        const p = $('panel-' + name);
+        bar.style.position = 'static'; const natural = sc.scrollTop + bar.getBoundingClientRect().top - sc.getBoundingClientRect().top; bar.style.position = '';
+        const want = Math.max(0, Math.min(s0, Math.round(natural - y0)));   // 탭 줄이 같은 화면 위치에 오는 스크롤 = 붙기 시작하는 지점 (더 내려가 있었으면 여기까지만)
+        if (sc.scrollTop !== want) {
+          const h = p.offsetHeight;
+          p.style.minHeight = h + want + sc.clientHeight + 'px';   // 넉넉히 늘린 뒤 남는 만큼 줄임 (내용이 창보다 짧을 때도 맞게)
+          p.style.minHeight = Math.ceil(h + want + sc.clientHeight - Math.max(0, sc.scrollHeight - sc.clientHeight - want)) + 'px';
+          sc.scrollTop = want;
+        }
       }
     };
     tabs.forEach(t => t.addEventListener('click', () => goTab(t.dataset.tab)));
