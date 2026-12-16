@@ -15,6 +15,11 @@ part(() => {
     for (let i = 0; i < d.length; i += 4) { d[i] = lut[d[i]]; d[i + 1] = lut[d[i + 1]]; d[i + 2] = lut[d[i + 2]]; }
   }
   // 인식은 원래 사진으로 끝낸 뒤, 보여 줄 사진만 밝힘 (워커를 못 써 화면 쪽에서 인식해야 하면 원래대로 둠)
+  const coreHere = () => {                      // 워커를 못 쓸 때 화면 쪽에서 분석. 설정 › 인식 › 어두운 사진 밝히기를 끄면 그동안만 밝히지 않음
+    if (recogGet('relight') !== 'off') return photoCore();
+    const keep = relight; relight = () => null;
+    try { return photoCore(); } finally { relight = keep; }
+  };
   const preAnalyze = async src => { const m = shrink(src), pre = await analyzeAsync(src, m.w, m.h, m.id); if (pre) brightenPhoto(m.id.data); return { ...m, pre }; };
 
   let quiet = false;                           // true면 화면 글자·회로 카드는 건드리지 않고 분석만
@@ -41,7 +46,7 @@ part(() => {
 
   function run(pre) {                          // pre: 뒤에서(워커) 미리 계산한 결과. 없으면 여기서 바로 계산
     if (!imgData) return;
-    const P = pre || photoCore(), t = performance.now() - P.ms;
+    const P = pre || coreHere(), t = performance.now() - P.ms;
     const res = P;
     holes = P.pts; pitch = P.pitch;
     cells = []; let extra = '';

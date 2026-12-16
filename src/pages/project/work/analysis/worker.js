@@ -11,10 +11,10 @@ part(() => {
       const pre = `'use strict'; const SENS = ${SENS}, SHAPE = ${SHAPE}, DIGIT_OFF = ${DIGIT_OFF}, FILL_MISSING = ${FILL_MISSING};
 let cv = { width: 0, height: 0 }, imgData = null, srcImg = null, wireId = null; const document = { createElement: () => new OffscreenCanvas(1, 1) };\n`;
       // 확대 그림만 화면 쪽에서 잘라 줌 (워커와 화면의 확대 방식이 미묘하게 달라 결과가 달라지지 않게): 1차 분석 → 자를 자리 → 확대 그림 → 나머지 분석
-      const post = `\nlet st = null;
+      const post = `\nlet st = null; const litOn = relight, litOff = () => null;   // 설정 › 인식 › 어두운 사진 밝히기 (요청마다 lit 로 받음)
 onmessage = e => { const m = e.data; try {
   if (m.split) { const out = wlSplit(m.split), bufs = []; out.wires.forEach(v => { if (v.ok) bufs.push(v.patch.buffer); }); if (out.led.ok) { bufs.push(out.led.patch.buffer, out.led.sprite.pix.buffer);  } postMessage({ id: m.id, out }, bufs); return; }
-  if (m.data) { cv = { width: m.w, height: m.h }; imgData = { data: m.data }; srcImg = { width: m.sw }; const t = performance.now(), F = photoFirst(); st = { id: m.id, F, cv, imgData, ms: performance.now() - t }; if (F.R) { postMessage({ id: m.id, rect: F.R }); return; } }
+  if (m.data) { relight = m.lit === false ? litOff : litOn; cv = { width: m.w, height: m.h }; imgData = { data: m.data }; srcImg = { width: m.sw }; const t = performance.now(), F = photoFirst(); st = { id: m.id, F, cv, imgData, ms: performance.now() - t }; if (F.R) { postMessage({ id: m.id, rect: F.R }); return; } }
   if (!st || st.id !== m.id) { postMessage({ id: m.id, err: 'stale' }); return; }
   const out = photoCore(st.F, m.hi); out.ms += st.ms; st = null; postMessage({ id: m.id, out });
 } catch (err) { st = null; postMessage({ id: m.id, err: String(err) }); } };`;
@@ -35,7 +35,7 @@ onmessage = e => { const m = e.data; try {
   async function analyzeAsync(src, w, h, id) {
     if (!getWorker()) return null;
     return new Promise(done => {
-      const go = () => { if (!worker) { done(null); return; } running = true; const n = ++jobId; jobs.set(n, { done, src }); worker.postMessage({ id: n, w, h, sw: src.naturalWidth || src.width, data: id.data }); };
+      const go = () => { if (!worker) { done(null); return; } running = true; const n = ++jobId; jobs.set(n, { done, src }); worker.postMessage({ id: n, w, h, sw: src.naturalWidth || src.width, data: id.data, lit: recogGet('relight') !== 'off' }); };
       if (running) waiting.push(go); else go();
     });
   }

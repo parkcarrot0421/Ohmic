@@ -3,6 +3,8 @@ part(() => {
     const recogRadios = [['corners', 'recogCorners']];
     const recogDraw = () => recogRadios.forEach(([k, name]) => document.querySelectorAll(`input[name=${name}]`).forEach(r => { r.checked = r.value === recogGet(k); }));
     recogRadios.forEach(([k, name]) => document.querySelectorAll(`input[name=${name}]`).forEach(r => r.addEventListener('change', () => { if (r.checked) recogSet(k, r.value); })));
-    recogDraw();
-    addEventListener('storage', e => { if (e.key === RECOG_KEY || e.key === null) recogDraw(); });
+    const lit = $('recogRelight'), litDraw = () => { lit.checked = recogGet('relight') !== 'off'; };
+    lit.addEventListener('change', () => recogSet('relight', lit.checked ? 'on' : 'off'));
+    recogDraw(); litDraw();
+    addEventListener('storage', e => { if (e.key === RECOG_KEY || e.key === null) { recogDraw(); litDraw(); } });
 });
