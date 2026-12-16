@@ -15,5 +15,13 @@ part(`
         </div>
               <div class="msg" id="dropMsg" role="status"></div>
             </section>
+  <dialog class="pj-dialog an-ask" id="anAsk" aria-labelledby="anAskT">
+    <form method="dialog">
+      <h3 id="anAskT">이 사진을 분석할까요?</h3>
+      <img id="anAskImg" alt="올린 사진 미리보기">
+      <p id="anAskName"></p>
+      <div class="pm-actions"><button class="pm-back" value="">취소</button><button class="pm-create" value="go" autofocus>분석</button></div>
+    </form>
+  </dialog>
   <input type="file" id="file" accept="image/jpeg,image/jpg,image/png,image/webp,.jpg,.jpeg,.png,.webp,image/*">
 `);

@@ -2,6 +2,7 @@ part(() => {
   function handle(file, opts = {}) {
     if (!file || !(file.type.startsWith('image/') || /\.(jpe?g|jfif|png|webp|gif|bmp)$/i.test(file.name))) { notify('이미지 파일을 올려주세요.'); return; }
     if (!opts.photoId) workEmpty.classList.remove('restoring');
+    if (!opts.photoId && !opts.state && !opts.go && recogGet('auto') === 'off') { askAnalyze(file, opts); return; }   // 설정 › 인식 › 사진 올리면 바로 분석 끔
     const fail = () => {
       setBusy(''); workEmpty.classList.remove('restoring'); notify(badImage(file));
     };
@@ -28,6 +29,14 @@ part(() => {
       showWork();
     };
     if (opts.src) start(opts.src); else decodeImage(file).then(start, fail);
+  }
+  function askAnalyze(file, opts) {            // 새로 올린 사진은 '분석'을 눌러야 분석. 취소하면 아무것도 바뀌지 않음
+    const dlg = $('anAsk'), img = $('anAskImg'), reader = new FileReader(), pid = canvasProject();
+    img.removeAttribute('src'); reader.onload = () => { img.src = reader.result; }; reader.readAsDataURL(file); $('anAskName').textContent = file.name;
+    dlg.returnValue = '';
+    dlg.onclose = () => { dlg.onclose = null; if (dlg.returnValue !== 'go') { resetDropZone(); return; }   // 취소: '업로드 완료' 표시를 처음으로
+      if (canvasProject() === pid) handle(file, { ...opts, m: opts.m || null, go: true }); };
+    dlg.showModal();
   }
   function badImage(file) {
     return /heic|heif/i.test(file.type + file.name) ? 'HEIC 사진은 열 수 없어요. JPEG나 PNG로 저장해서 올려주세요.'

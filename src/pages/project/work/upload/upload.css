@@ -19,3 +19,5 @@
   .zone .t span { line-height: 24px; font-size: 16px; font-weight: 700; letter-spacing: -.015em; }
   .zone .s { top: 157px; height: 20px; }
   .zone .s span { line-height: 20px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .an-ask img { display: block; width: 100%; max-height: 46vh; object-fit: contain; border-radius: 10px; }
+  .an-ask p { overflow-wrap: anywhere; color: var(--muted); font-size: 13px; }

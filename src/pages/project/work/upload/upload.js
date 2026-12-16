@@ -62,7 +62,7 @@ part(() => {
       const me = ++run; pending = f; job = null;
       handleToken++; workEmpty.classList.remove('restoring');   // 마지막 사진을 불러오던 중이면 새 사진이 우선
       begin(f.name, f.size);
-      decodeImage(f).then(src => { if (me === run) job = { src, m: preAnalyze(src) }; }, () => {   // 열 수 있는 사진인지 확인한 뒤에만 '완료'. 분석도 바로 시작해 기다리는 시간을 줄임
+      decodeImage(f).then(src => { if (me === run) job = { src, m: recogGet('auto') === 'off' ? null : preAnalyze(src) }; }, () => {   // 열 수 있는 사진인지 확인한 뒤에만 '완료'. 분석도 바로 시작해 기다리는 시간을 줄임
         if (me === run) { run++; pending = null; reset(); notify(badImage(f)); }
       });
     }

@@ -5,6 +5,8 @@ part(() => {
     recogRadios.forEach(([k, name]) => document.querySelectorAll(`input[name=${name}]`).forEach(r => r.addEventListener('change', () => { if (r.checked) recogSet(k, r.value); })));
     const lit = $('recogRelight'), litDraw = () => { lit.checked = recogGet('relight') !== 'off'; };
     lit.addEventListener('change', () => recogSet('relight', lit.checked ? 'on' : 'off'));
-    recogDraw(); litDraw();
-    addEventListener('storage', e => { if (e.key === RECOG_KEY || e.key === null) { recogDraw(); litDraw(); } });
+    const au = $('recogAuto'), auDraw = () => { au.checked = recogGet('auto') !== 'off'; };
+    au.addEventListener('change', () => recogSet('auto', au.checked ? 'on' : 'off'));
+    recogDraw(); litDraw(); auDraw();
+    addEventListener('storage', e => { if (e.key === RECOG_KEY || e.key === null) { recogDraw(); litDraw(); auDraw(); } });
 });
