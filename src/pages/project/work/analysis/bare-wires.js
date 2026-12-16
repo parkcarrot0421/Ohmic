@@ -45,9 +45,10 @@ part(() => {
       if (nm) (masks[nm] || (masks[nm] = new Uint8Array(n)))[q] = 1;
     }
     const disc = []; for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) if (dx * dx + dy * dy <= 27) disc.push(dy * w + dx);
-    const open = m => {
-      const res = new Uint8Array(n);
-      for (let q = 5 * w; q < n - 5 * w; q++) { if (!m[q]) continue; let ok = true; for (const k of disc) if (!m[q + k]) { ok = false; break; } if (ok) for (const k of disc) res[q + k] = 1; }
+    const disc2 = disc.filter(k => { const dy = Math.round(k / w), dx = k - dy * w; return dx * dx + dy * dy <= 5; });   // 얇은 단선용 작은 원
+    const open = (m, thin) => {
+      const res = new Uint8Array(n), dk = thin ? disc2 : disc;
+      for (let q = 5 * w; q < n - 5 * w; q++) { if (!m[q]) continue; let ok = true; for (const k of dk) if (!m[q + k]) { ok = false; break; } if (ok) for (const k of dk) res[q + k] = 1; }
       return res;
     };
     // ③ 덩어리 안에서 가장 먼 두 점과 그 사이 길
@@ -67,7 +68,18 @@ part(() => {
       return { path, len: r.dist[r.last] * 2 / 5, branch: Math.sqrt(branch) };
     };
     let parts = [];
-    for (const color of Object.keys(masks)) for (const c of labelComps(open(masks[color]), w, h, .35 * U * U)) {
+    const comps = [];
+    for (const color of Object.keys(masks)) {
+      const thick = open(masks[color]), cs = labelComps(thick, w, h, .35 * U * U);
+      if (color === 'black') { for (const c of cs) comps.push([color, c]); continue; }
+      // 얇은 단선(아두이노 등 보드 밖에서 오는 선, 커넥터 없음)은 큰 원 열기에 지워짐: 작은 원으로 다시 열어 보드 가장자리까지 닿는 것만 씀
+      // (전원줄 인쇄 줄처럼 가로로 길고 납작한 것은 뺌). 얇은 결과에 대부분 덮이는 굵은 조각은 얇은 쪽으로 대신함
+      const thin = labelComps(open(masks[color], true), w, h, .35 * U * U).filter(c => !(c.maxy - c.miny < .7 * U && c.maxx - c.minx > 4 * U)).filter(c => c.px.some(q => { const x = q % w, y = (q / w) | 0; return !inside([x, y]) || x < x0 + .6 * U || x > x1 - .6 * U || y < y0 + .6 * U || y > y1 - .6 * U; }) && c.px.filter(q => thick[q]).length < .5 * c.px.length);
+      const lab = new Int32Array(n).fill(-1); thin.forEach((c, k) => { for (const q of c.px) lab[q] = k; });
+      for (const c of cs) if (c.px.filter(q => lab[q] >= 0).length < .5 * c.px.length) comps.push([color, c]);
+      for (const c of thin) comps.push([color, c]);
+    }
+    for (const [color, c] of comps) {
       if (Math.max(c.maxx - c.minx, c.maxy - c.miny) < .9 * U) continue;
       let on = 0, near = false;
       for (const q of c.px) { const x = q % w, y = (q / w) | 0; if (x > x0 + 6 && x < x1 - 6 && y > y0 + 6 && y < y1 - 6) on++; if (x > x0 - 12 && x < x1 + 12 && y > y0 - 12 && y < y1 + 12) near = true; }
