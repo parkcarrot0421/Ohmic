@@ -67,7 +67,7 @@ part(() => {
   }
 
   /* ---------- 선택 ---------- */
-  const v3PartName = (k, it) => k === 'X' ? { C: '커패시터', D: '다이오드', B: '부저', P: '조도 센서', V: '가변저항 10kΩ', S: it.on ? '버튼(눌림 · 한 번 더 누르면 뗌)' : '버튼(한 번 더 누르면 눌림)' }[it.t] : k === 'J' ? '점퍼선' : k === 'R' ? '저항 ' + unitRes() : 'LED ' + ((V3_HUES.find(h => h.hex.toLowerCase() === String(it.hue).toLowerCase()) || {}).name || '');
+  const v3PartName = (k, it) => k === 'X' ? { C: '커패시터', D: '다이오드', B: '부저', P: '조도 센서', V: '가변저항 10kΩ', G: 'RGB LED', S: it.on ? '버튼(눌림 · 한 번 더 누르면 뗌)' : '버튼(한 번 더 누르면 눌림)' }[it.t] : k === 'J' ? '점퍼선' : k === 'R' ? '저항 ' + unitRes() : 'LED ' + ((V3_HUES.find(h => h.hex.toLowerCase() === String(it.hue).toLowerCase()) || {}).name || '');
   function v3Select(s) {
     v3Sel = s && v3M && v3M[s.k] && v3M[s.k][s.i] ? { k: s.k, i: s.i } : null;
     v3SelBar.hidden = !v3Sel;
