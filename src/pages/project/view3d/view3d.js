@@ -214,14 +214,17 @@ part(() => {
       M.J.forEach(j => link(endKey(j.a), endKey(j.b)));
       const same = skip && wired(skip);
       if (parts) {   // 커패시터는 직류를 막으므로 안 이음
-        const loads = [...M.L, ...M.X.filter(x => x.t === 'B' || x.t === 'D')].filter(p => p !== skip && !(same && wired(p) === same));
+        const loads = [...M.L, ...M.X.filter(x => x.t === 'B')].filter(p => p !== skip && !(same && wired(p) === same));
         if (!noR) [...M.R, ...M.X.filter(x => x.t === 'P')].forEach(r => link(v3Net(r.legs[0]), v3Net(r.legs[1])));
         loads.forEach(p => link(v3Net(p.legs[0]), v3Net(p.legs[1])));
       }
       const src = new Set([...pins].filter(v3IsSrc).map(p => find('P' + p))), gnd = pins.has('GND') ? find('PGND') : null;
-      return { find, src, gnd };
+      // 다이오드는 한 방향(첫 다리 → 띠 있는 둘째 다리)으로만. hot: 전원에서 갈 수 있는 곳, sink: GND까지 갈 수 있는 곳
+      const ways = parts ? M.X.filter(x => x.t === 'D').map(x => x.legs.map(t => find(v3Net(t)))) : [];
+      const spread = (start, i) => { const set = new Set(start); for (let more = true; more;) { more = false; for (const w of ways) if (set.has(w[i]) && !set.has(w[1 - i])) { set.add(w[1 - i]); more = true; } } return set; };
+      return { find, src, gnd, hot: spread(src, 0), sink: spread(gnd == null ? [] : [gnd], 1) };
     };
-    const powered = (f, p) => { const a = f.find(v3Net(p.legs[0])), b = f.find(v3Net(p.legs[1])); return a !== b && f.gnd != null && ((f.src.has(a) && b === f.gnd) || (f.src.has(b) && a === f.gnd)); };
+    const powered = (f, p) => { const a = f.find(v3Net(p.legs[0])), b = f.find(v3Net(p.legs[1])); return a !== b && ((f.hot.has(a) && f.sink.has(b)) || (f.hot.has(b) && f.sink.has(a))); };
     const on = M.L.map(l => powered(join(l, true), l));
     const buzz = M.X.map(x => x.t === 'B' && powered(join(x, true), x));
     const over = on.map((lit, i) => {                       // 저항을 모두 빼도 켜지면 저항 없이 전원에 바로 이어진 것 (실제로는 LED가 상함)
@@ -233,7 +236,7 @@ part(() => {
     for (const sp of v3.spots) {
       const k = v3Net(sp), r = w.find(k), p = pinOf.get(r);
       if (p) color.set(sp[0] + ',' + sp[1], p === 'GND' ? ROLE_COLOR.GND : p === '5V' ? ROLE_COLOR['5V'] : roleColor(p));
-      else if (all.src.has(all.find(k)) && !(all.gnd != null && all.find(k) === all.gnd)) color.set(sp[0] + ',' + sp[1], '#b266ff');
+      else if (all.hot.has(all.find(k)) && !(all.gnd != null && all.find(k) === all.gnd)) color.set(sp[0] + ',' + sp[1], '#b266ff');
     }
     const shortPins = w.gnd == null ? [] : [...pins].filter(pin => v3IsSrc(pin) && w.find('P' + pin) === w.gnd);
     return { on, buzz, over, color, short: shortPins.length > 0, shortPins };
