@@ -279,7 +279,8 @@ part(() => {
   }
   function v3Build() {
     if (!v3) return;
-    const key = v3SrcKey(); if (!v3M || key !== v3MKey) { v3M = v3MakeModel(); v3MKey = key; v3Edited = false; v3Hold = null; }
+    const src = v3SrcKey(), key = (canvasProject() || '') + '|' + src;
+    if (!v3M || key !== v3MKey) { v3LayoutLoad(); const kept = v3Stored().parts; v3Edited = !!(kept && kept.src === src); v3M = v3Edited ? kept.M : v3MakeModel(); v3MKey = key; v3Hold = null; }   // 3D에서 꽂은 부품은 같은 사진이면 다시 꺼냄
     v3Parts();
   }
   function v3Dirty() {                                      // 무엇이 움직였을 때만 그림자를 다시 계산. 끄는 동안은 0.12초에 한 번만 (놓으면 바로)
@@ -340,6 +341,7 @@ part(() => {
     else if (S.over.some(Boolean) || S.rgbOver.some(o => o.length)) bits.push('⚠ 저항 없이 연결된 LED (손상 위험)');
     v3Note.textContent = bits.length ? bits.join(' · ') : cells.length ? '오른쪽 보관함에서 부품 끌어 꽂기' : '사진 인식 후 점퍼선·부품 표시';
     v3Reset.hidden = !v3Edited; v3SelCheck();
+    if (v3Edited && (!v3Hold || v3Hold.settling)) v3LayoutSave();
     v3Held();
   }
   /* 부품 하나를 (다시) 만듦: k = 'J' 점퍼선 | 'R' 저항 | 'L' LED */
@@ -655,7 +657,7 @@ part(() => {
     grip.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); v3Bin.classList.add('toggled'); setClosed(!v3Bin.classList.contains('closed')); } });
     setClosed(false);
   }
-  v3Reset.addEventListener('click', () => { const before = JSON.stringify(v3M); v3M = v3MakeModel(); v3Edited = false; v3Select(null); v3Track(before); v3Parts(); });
+  v3Reset.addEventListener('click', () => { const before = JSON.stringify(v3M); v3M = v3MakeModel(); v3Edited = false; v3Select(null); v3Track(before); v3LayoutSave(true); v3Parts(); });
   v3Bin.addEventListener('pointerdown', e => {              // 보관함의 부품을 잡음 → 무대에서 이어서 끌기
     const b = e.target.closest('.v3d-item'); if (!b || !v3 || !v3M || e.button !== 0) return;
     e.preventDefault(); v3Tw = null; v3Touch = performance.now();
@@ -995,14 +997,16 @@ part(() => {
   let v3Layout = false, v3Lay = null, v3LayRaf = 0;
   const V3_FOOT = { bb: { x: 0, z: 0, w: 65.6, d: 23.2 }, uno: { x: -49, z: 0, w: 21.4, d: 27.4 } };   // 바닥에 닿는 넓이 (옮기기 전 가운데)
   const v3LayoutKey = () => 'ohmic.v3.layout.' + (canvasProject() || '');
+  function v3Stored() { try { return JSON.parse(localStorage.getItem(v3LayoutKey()) || 'null') || {}; } catch { return {}; } }   // { bb, uno, parts?: { src: 사진 상태, M: 3D 부품 } }
   function v3LayoutLoad() {
-    let d = null; try { d = JSON.parse(localStorage.getItem(v3LayoutKey()) || 'null'); } catch {}
+    const d = v3Stored();
     for (const k of ['bb', 'uno']) { const a = d && Array.isArray(d[k]) ? d[k] : [0, 0]; v3.off[k].set(+a[0] || 0, 0, +a[1] || 0); }
     v3LayoutApply();
   }
-  function v3LayoutSave() {
+  function v3LayoutSave(dropParts) {
+    const parts = v3Edited && v3M ? { src: v3SrcKey(), M: v3M } : dropParts ? undefined : v3Stored().parts;
     const o = v3.off, r = v => Math.round(v * 100) / 100, zero = ['bb', 'uno'].every(k => !o[k].x && !o[k].z);
-    try { if (zero) localStorage.removeItem(v3LayoutKey()); else localStorage.setItem(v3LayoutKey(), JSON.stringify({ bb: [r(o.bb.x), r(o.bb.z)], uno: [r(o.uno.x), r(o.uno.z)] })); } catch {}
+    try { if (zero && !parts) localStorage.removeItem(v3LayoutKey()); else localStorage.setItem(v3LayoutKey(), JSON.stringify({ bb: [r(o.bb.x), r(o.bb.z)], uno: [r(o.uno.x), r(o.uno.z)], parts })); } catch {}
   }
   function v3LayoutApply() {                                // 보드 묶음 위치 · 핀 위치를 옮긴 만큼
     v3.bb.position.copy(v3.off.bb); v3.uno.position.copy(v3.off.uno);

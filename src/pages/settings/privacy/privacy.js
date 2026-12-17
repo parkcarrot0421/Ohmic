@@ -14,7 +14,8 @@ part(() => {
         flushAll();
         const ids = new Set(projects.map(p => p.id)), photos = [];
         for (const r of await allPhotos()) if (ids.has(r.projectId)) photos.push(await pack(r));
-        const file = new Blob([JSON.stringify({ app: 'ohmic', v: 2, at: Date.now(), projects, photos, settings: Object.fromEntries(SETKEYS.map(k => [k, localStorage.getItem(k)]).filter(([, v]) => v != null)) })], { type: 'application/json' });
+        const layouts = Object.fromEntries([...ids].map(id => [id, localStorage.getItem('ohmic.v3.layout.' + id)]).filter(([, v]) => v != null));   // 3D에 꽂은 부품·보드 자리
+        const file = new Blob([JSON.stringify({ app: 'ohmic', v: 2, at: Date.now(), projects, photos, layouts, settings: Object.fromEntries(SETKEYS.map(k => [k, localStorage.getItem(k)]).filter(([, v]) => v != null)) })], { type: 'application/json' });
         const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = `ohmic-백업-${day()}.json`; document.body.append(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         toast(`프로젝트 ${projects.length}개 · 사진 ${photos.length}장 내보냄`);
@@ -33,6 +34,7 @@ part(() => {
         const old = new Set((await allPhotos()).map(r => r.id));
         const recs = (data.photos || []).filter(r => r && r.id && map.has(r.projectId)).map(r => { const x = unpack(r); x.projectId = map.get(r.projectId); if (old.has(x.id)) x.id = fresh(); return x; });
         if (recs.length) await dbDo('readwrite', st => { recs.forEach(r => st.put(r)); });
+        for (const [from, to] of map) { const v = data.layouts?.[from]; if (typeof v === 'string') try { localStorage.setItem('ohmic.v3.layout.' + to, v); } catch {} }
         projects.push(...add); save(); renderProjects(); drawStore(); if (pageFromHash() === 'recent') renderRecent();
         toast(`프로젝트 ${add.length}개 · 사진 ${recs.length}장 가져옴`);
         const s = data.settings;               // v2: 백업의 설정이 지금과 다르면 덮어쓸지 물어봄
@@ -67,6 +69,7 @@ part(() => {
       const mine = [...projects.map(p => p.id), ...stored().filter(p => p.owner === account.uid).map(p => p.id)];
       await Promise.all([...new Set(mine)].map(id => deleteProjectPhotos(id).catch(() => {})));
       try {
+        mine.forEach(id => localStorage.removeItem('ohmic.v3.layout.' + id));
         localStorage.setItem('ohmic.projects', JSON.stringify(stored().filter(p => p.owner !== account.uid)));
         setUsers(getUsers().filter(x => x.uid !== account.uid)); localStorage.removeItem(SESSION_KEY);
       } catch {}
