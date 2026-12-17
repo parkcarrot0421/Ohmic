@@ -14,16 +14,16 @@ export function loadIntelHex(hex) {
   const flash = new Uint8Array(FLASH_BYTES).fill(0xff);
   let offset = 0, hasData = false, ended = false;
   for (const line of hex.trim().split(/\r?\n/)) {
-    if (ended || !/^:(?:[\da-f]{2}){5,}$/i.test(line)) throw Error('펌웨어의 HEX 형식이 올바르지 않아요.');
+    if (ended || !/^:(?:[\da-f]{2}){5,}$/i.test(line)) throw Error('펌웨어 HEX 형식 오류');
     const bytes = line.slice(1).match(/../g).map(byte => parseInt(byte, 16));
     const [length, hi, lo, type] = bytes, address = hi * 256 + lo;
     if (length + 5 !== bytes.length || (bytes.reduce((sum, byte) => sum + byte, 0) & 255)) {
-      throw Error('펌웨어의 HEX 데이터가 손상됐어요.');
+      throw Error('펌웨어 HEX 데이터 손상');
     }
     const data = bytes.slice(4, -1);
     if (type === 0) {
       const start = offset + address;
-      if (start + length > flash.length) throw Error('펌웨어가 Arduino Uno의 플래시 범위를 넘었어요.');
+      if (start + length > flash.length) throw Error('펌웨어가 Arduino Uno 플래시 범위 초과');
       flash.set(data, start);
       hasData ||= length > 0;
     } else if (type === 1 && length === 0 && address === 0) {
@@ -31,10 +31,10 @@ export function loadIntelHex(hex) {
     } else if ((type === 2 || type === 4) && length === 2 && address === 0) {
       offset = (data[0] * 256 + data[1]) * (type === 2 ? 16 : 65536);
     } else if ((type !== 3 && type !== 5) || length !== 4 || address !== 0) {
-      throw Error('펌웨어에 지원하지 않는 HEX 레코드가 있어요.');
+      throw Error('지원하지 않는 HEX 레코드');
     }
   }
-  if (!hasData || !ended) throw Error('펌웨어가 비었거나 끝까지 읽히지 않았어요.');
+  if (!hasData || !ended) throw Error('펌웨어가 비었거나 끝까지 읽히지 않음');
   return new Uint16Array(flash.buffer);
 }
 
@@ -85,8 +85,8 @@ export class UnoRuntime {
     const cpu = this.cpu;
     while (cpu.cycles < cycles) {
       const pc = cpu.pc, instruction = cpu.progMem[pc];
-      if (instruction === 0x9598) throw Error('펌웨어가 BREAK 명령에 도달했어요.');
-      if (instruction === undefined || instruction === 0xffff) throw Error('명령어가 없는 플래시 주소로 이동했어요.');
+      if (instruction === 0x9598) throw Error('펌웨어 BREAK 명령 도달');
+      if (instruction === undefined || instruction === 0xffff) throw Error('명령어 없는 플래시 주소로 이동');
       avrInstruction(cpu);
       cpu.tick();
     }
