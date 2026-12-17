@@ -37,7 +37,7 @@ part(`
         <div class="v3d-help" id="v3dHelp" role="dialog" aria-label="3D 조작 방법" hidden>
           <b>조작 방법</b>
           <dl>
-            <dt>부품 옮기기</dt><dd>부품을 끌기 · 초록 구멍에 꽂혀요</dd>
+            <dt>부품 옮기기</dt><dd>부품을 끌기 · 초록 구멍에 꽂힘</dd>
             <dt>부품 고르기</dt><dd>부품을 누르기</dd>
             <dt>점퍼선 잇기</dt><dd>구멍 두 개를 차례로 누르기</dd>
             <dt>돌리기 · 빼기</dt><dd><kbd>R</kbd> · <kbd>Delete</kbd></dd>

@@ -50,7 +50,7 @@ part(() => {
     if (key !== v3TipKey) {                                 // 구멍이 바뀔 때만 글자와 강조를 바꿈
       v3TipKey = key;
       const n = (v3Nets.get(v3Net(at)) || []).length;
-      v3Tip.textContent = `${v3HoleName(at)} · ${isRail(at[1]) ? '가로 줄 전체' : `세로 ${n}칸`}이 이어져 있어요`;
+      v3Tip.textContent = `${v3HoleName(at)} · ${isRail(at[1]) ? '가로 줄 전체' : `세로 ${n}칸`} 연결`;
       v3Mark(v3WireFrom ? [v3WireFrom.at, at] : [at]);
     }
     const was = v3Tip.hidden; v3Tip.hidden = false; if (was) v3TipAt(e.clientX, e.clientY);
@@ -105,7 +105,7 @@ part(() => {
   function v3Step(back) {
     const from = back ? v3UndoList : v3RedoList, to = back ? v3RedoList : v3UndoList; if (!from.length || !v3M || v3Hold) return;
     to.push(JSON.stringify(v3M)); v3M = JSON.parse(from.pop()); v3Edited = true; v3Select(null); v3Parts(); v3UndoSync();
-    v3Say(''); v3Flash(back ? '되돌렸어요' : '다시 했어요');
+    v3Say(''); v3Flash(back ? '되돌림' : '다시 실행');
   }
   function v3Edit(fn) {                                     // 선택한 부품을 바꾸고 다시 그림
     if (!v3Sel || !v3M || v3Hold) return; const before = JSON.stringify(v3M), keep = { ...v3Sel };
@@ -113,17 +113,17 @@ part(() => {
     v3Edited = true; v3Track(before); v3Parts(); v3Select(v3M[keep.k][keep.i] ? keep : null);
   }
   const v3Rotate = () => v3Edit(it => {                     // 첫 다리를 축으로 90°씩: 꽂을 수 있는 첫 방향으로
-    if (it.t === '7') { v3Flash('7세그먼트는 가운데 홈에 걸친 방향만 돼요'); return false; }
+    if (it.t === '7') { v3Flash('7세그먼트: 가운데 홈에 걸친 방향만 가능'); return false; }
     const legs = v3Sel.k === 'J' ? [it.a.h, it.b.h] : it.legs; if (!legs.every(Boolean)) return false;
     const a = legs[0], turns = [([x, y]) => [-y, x], ([x, y]) => [-x, -y], ([x, y]) => [y, -x]]
       .map(f => legs.map(q => { const [dx, dy] = f([q[0] - a[0], q[1] - a[1]]); return [a[0] + dx, a[1] + dy]; })).filter(l => l.every(v3Ok));
     const to = turns.find(l => new Set(l.map(v3Net).map(String)).size === l.length) || turns[0];   // 다리가 같은 세로 5칸에 함께 들어가면 부품이 쓸모없으니 다른 방향부터
     if (to) { if (v3Sel.k === 'J') it.b = { h: to[1] }; else it.legs = to; return; }
-    v3Flash('돌릴 자리가 없어요'); return false;
+    v3Flash('돌릴 자리 없음'); return false;
   });
   function v3Remove() {
     if (!v3Sel || !v3M || v3Hold) return; const before = JSON.stringify(v3M);
-    v3M[v3Sel.k].splice(v3Sel.i, 1); v3Edited = true; v3Select(null); v3Track(before); v3Parts(); v3Flash('뺐어요 · ⌘Z로 되돌리기');
+    v3M[v3Sel.k].splice(v3Sel.i, 1); v3Edited = true; v3Select(null); v3Track(before); v3Parts(); v3Flash('뺌 · ⌘Z로 되돌리기');
   }
   const v3Recolor = hex => v3Edit(it => { if (v3Sel.k === 'J') it.color = hex; else if (v3Sel.k === 'L') it.hue = hex; else return false; });
   let v3FlashT = 0;

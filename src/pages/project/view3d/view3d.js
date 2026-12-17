@@ -334,9 +334,9 @@ part(() => {
     M.X.forEach((x, i) => { if (x.t === 'N') bits.push(S.tr[i] ? '트랜지스터 켜짐' : '트랜지스터 꺼짐'); });
     const buzzers = M.X.filter(x => x.t === 'B').length, ringing = S.buzz.filter(Boolean).length;
     if (buzzers) bits.push(buzzers === 1 ? (ringing ? '부저 울림' : '부저 조용') : `부저 ${buzzers}개 중 ${ringing}개 울림`);
-    if (S.short) bits.push(`⚠ ${S.shortPins.join(', ')}와 GND가 바로 이어졌어요`);
-    else if (S.over.some(Boolean) || S.rgbOver.some(o => o.length)) bits.push('⚠ 저항 없이 이어진 LED가 있어요 (실제로는 LED가 상할 수 있어요)');
-    v3Note.textContent = bits.length ? bits.join(' · ') : cells.length ? '오른쪽 보관함에서 부품을 끌어다 꽂아 보세요' : '사진을 인식하면 점퍼선과 부품이 나타나요';
+    if (S.short) bits.push(`⚠ ${S.shortPins.join(', ')}·GND 합선`);
+    else if (S.over.some(Boolean) || S.rgbOver.some(o => o.length)) bits.push('⚠ 저항 없이 연결된 LED (손상 위험)');
+    v3Note.textContent = bits.length ? bits.join(' · ') : cells.length ? '오른쪽 보관함에서 부품 끌어 꽂기' : '사진 인식 후 점퍼선·부품 표시';
     v3Reset.hidden = !v3Edited; v3SelCheck();
     v3Held();
   }
@@ -954,10 +954,10 @@ part(() => {
       const had = v3Sel; v3Select(null);
       const at = !had && onBoard && !v3Layout && !e.button && !e.shiftKey && v3HoleAt(e, .6);
       if (!at) { v3WireStop(); return; }
-      if (!v3WireFrom) { v3WireFrom = { at, model: v3M }; v3Mark([at], '#ff9500'); v3Flash('다른 구멍을 누르면 점퍼선이 이어져요 · Esc 취소'); return; }
+      if (!v3WireFrom) { v3WireFrom = { at, model: v3M }; v3Mark([at], '#ff9500'); v3Flash('다른 구멍 클릭: 점퍼선 연결 · Esc 취소'); return; }
       const from = v3WireFrom.at, same = v3WireFrom.model !== v3M || (from[0] === at[0] && from[1] === at[1]); v3WireStop();
       if (same) return;
-      const before = JSON.stringify(v3M); v3M.J.push({ a: { h: from }, b: { h: at }, color: V3_PAL[v3M.pal++ % V3_PAL.length] }); v3Edited = true; v3Track(before); v3Parts(); v3Flash('점퍼선을 이었어요 · ⌘Z로 되돌리기');
+      const before = JSON.stringify(v3M); v3M.J.push({ a: { h: from }, b: { h: at }, color: V3_PAL[v3M.pal++ % V3_PAL.length] }); v3Edited = true; v3Track(before); v3Parts(); v3Flash('점퍼선 연결 · ⌘Z로 되돌리기');
     }
     const end = e => { if (v3Lay) v3LayoutDrop(); else if (v3Hold) v3Drop(e); else if (drag && !drag.pan && e.type === 'pointerup' && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 4) v3Click(e, drag.board); drag = null; v3Stage.classList.remove('drag'); v3Bin.classList.remove('busy'); };
     v3Stage.addEventListener('pointerup', end); v3Stage.addEventListener('pointercancel', end);
@@ -1016,7 +1016,7 @@ part(() => {
   function v3LayoutSet(on) {
     v3Layout = on; v3Stage.classList.toggle('layout', on); v3Stage.classList.remove('over');
     document.querySelectorAll('[data-tool="v3layout"]').forEach(b => b.setAttribute('aria-pressed', String(on)));
-    if (on) { v3Select(null); v3HoverHole(null); v3Flash('브레드보드나 보드를 끌어 옮겨요'); } else if (v3Lay) v3LayoutDrop();
+    if (on) { v3Select(null); v3HoverHole(null); v3Flash('브레드보드·보드 끌어 옮기기'); } else if (v3Lay) v3LayoutDrop();
   }
   function v3LayoutGrab(k, e) {
     const at = v3Cast(e); if (!at) return;
@@ -1115,8 +1115,8 @@ part(() => {
   };   // 덜 도는 쪽으로
   async function v3Ready() {                                // Three.js 를 불러오고 장면을 만듦. 못 불러오면 false
     if (!v3T) {
-      v3Stage.classList.add('in'); v3Say('3D 도구를 불러오는 중이에요…');
-      try { await v3Three(); } catch { v3Say('3D 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'); return false; }
+      v3Stage.classList.add('in'); v3Say('3D 불러오는 중…');
+      try { await v3Three(); } catch { v3Say('3D 불러오기 실패 · 인터넷 확인 후 다시 누르기'); return false; }
       v3Say(''); v3Stage.classList.remove('in');
     }
     if (!v3) v3Setup();
