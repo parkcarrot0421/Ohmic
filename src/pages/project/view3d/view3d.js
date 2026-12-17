@@ -209,12 +209,13 @@ part(() => {
   function v3Solve(M) {
     const endKey = e => e.h ? v3Net(e.h) : e.pin ? 'P' + e.pin : null, pins = new Set();
     M.J.forEach(j => [j.a, j.b].forEach(e => { if (e.pin) pins.add(e.pin); }));
-    const chans = M.X.map(x => x.t === 'G' ? [0, 2, 3].map(i => ({ legs: [x.legs[i], x.legs[1]] })) : []);   // RGB LED(공통 음극): 둘째 다리가 공통, 나머지가 빨강·초록·파랑
+    const chans = M.X.map(x => x.t === 'G' ? [0, 2, 3].map(i => ({ legs: [x.legs[i], x.legs[1]] })) : x.t === '7' ? SEG7.map(i => ({ legs: [x.legs[i], x.legs[2]] })) : []);   // RGB LED(공통 음극): 둘째 다리가 공통, 나머지가 빨강·초록·파랑
     /* 선(점퍼선·눌린 버튼)은 한 점으로 묶고, 저항·부품은 길로 봄. 전원에서 그 부품을 지나 GND까지 가는 길이 있으면 켜짐 (나란히 꾸민 가지끼리 서로 끄지 않음) */
     const P = new Map(), find = k => { while (P.has(k)) k = P.get(k); return k; };
     const link = (a, b) => { if (!a || !b) return; a = find(a); b = find(b); if (a !== b) P.set(a, b); };
     M.J.forEach(j => link(endKey(j.a), endKey(j.b)));
     M.X.forEach(x => { if (x.t === 'S' && x.on) link(v3Net(x.legs[0]), v3Net(x.legs[1])); });   // 버튼은 눌려 있을 때만 이어짐
+    M.X.forEach(x => { if (x.t === '7') link(v3Net(x.legs[2]), v3Net(x.legs[7])); });   // 7세그먼트 공통 다리 둘은 안에서 이어져 있음
     const node = q => find(v3Net(q)), edge = (p, q) => [node(p), node(q)];
     const src = new Set([...pins].filter(v3IsSrc).map(p => find('P' + p))), gnd = pins.has('GND') ? find('PGND') : null;
     const res = [...M.R, ...M.X.filter(x => x.t === 'P')].map(r => edge(r.legs[0], r.legs[1]))
@@ -326,6 +327,8 @@ part(() => {
     for (const [t, name] of [['C', '커패시터'], ['D', '다이오드'], ['P', '조도 센서'], ['V', '가변저항']]) { const n = M.X.filter(x => x.t === t).length; if (n) bits.push(`${name} ${n}`); }
     for (const x of M.X) if (x.t === 'S') bits.push(x.on ? '버튼 눌림' : '버튼 안 눌림');
     M.X.forEach((x, i) => { if (x.t !== 'G') return; const lit = ['빨강', '초록', '파랑'].filter((_, k) => S.rgb[i][k]); bits.push(lit.length ? `RGB LED 켜짐(${lit.join('+')})` : 'RGB LED 꺼짐'); });
+    M.X.forEach((x, i) => { if (x.t !== '7') return; const lit = S.rgb[i].map((on, k) => on ? 'abcdefg.'[k] : '').join(''), num = SEG7_NUM.indexOf(lit.replace('.', ''));
+      bits.push(lit ? `7세그먼트 ${num >= 0 ? num : lit} 켜짐` : '7세그먼트 꺼짐'); });
     M.X.forEach((x, i) => { if (x.t === 'E' || x.t === 'U') bits.push((x.t === 'E' ? '서보 ' : '초음파 센서 ') + ({ 1: '전원 연결됨', 0: '전원 없음' }[S.mod[i]] || '⚠ 전원 거꾸로')); });
     M.X.forEach((x, i) => { if (x.t === 'N') bits.push(S.tr[i] ? '트랜지스터 켜짐' : '트랜지스터 꺼짐'); });
     const buzzers = M.X.filter(x => x.t === 'B').length, ringing = S.buzz.filter(Boolean).length;
@@ -376,6 +379,15 @@ part(() => {
       add(new T.TubeGeometry(new T.CubicBezierCurve3(A, ctl(A, lieA), ctl(B, lieB), B), Math.round(Math.min(96, 24 + d * 2)), .19, 12, false), v3CM({ color: '#' + wc.getHexString(), roughness: .42, clearcoat: .35, clearcoatRoughness: .4, sheen: .3, sheenRoughness: .6, sheenColor: '#ffffff' }, true));
       tag = null;
       for (const e of ['a', 'b']) if (!j[e].h) v3Label(j[e].pin || '핀 선택', endPos(e).add(V(0, j[e].pin ? 5.6 : 2.6, 0)), j[e].pin ? v3WireColor(j[e].pin) : '#c28a1e', grp);
+    } else if (k === 'X' && M.X[i].t === '7') {
+      /* 7세그먼트: 검은 몸통 윗면에 막대 7개 + 점, 켜진 것만 빨갛게 */
+      const x = M.X[i], lit = v3.solve.rgb[i] || []; tag = { k: 'X', i };
+      const mid = v3Pos(x.legs[0][0], x.legs[0][1]).add(v3Pos(x.legs[9][0], x.legs[9][1])).multiplyScalar(.5);
+      add(new T.BoxGeometry(5, 2.4, 7.4), v3CM({ color: 0x1b1c1e, roughness: .6 }), mid.clone().setY(1.7));
+      const off = v3CM({ color: 0x4a2a2a, roughness: .5 }), red = v3CM({ color: 0xff2a1a, emissive: 0xff2a1a, emissiveIntensity: 2 }, true);
+      [[0, -2.4, 1], [1.25, -1.2, 0], [1.25, 1.2, 0], [0, 2.4, 1], [-1.25, 1.2, 0], [-1.25, -1.2, 0], [0, 0, 1]].forEach(([dx, dz, flat], n) =>
+        add(new T.BoxGeometry(flat ? 2 : .42, .08, flat ? .42 : 2), lit[n] ? red : off, mid.clone().add(new T.Vector3(dx - .3, 0, dz)).setY(2.93)));
+      add(new T.CylinderGeometry(.27, .27, .08, 20), lit[7] ? red : off, mid.clone().add(new T.Vector3(1.85, 0, 2.5)).setY(2.93));
     } else if (k === 'X' && (M.X[i].t === 'E' || M.X[i].t === 'U')) {
       /* 모듈: 다리(핀 헤더) 위에 서보(파란 몸통+흰 팔) 또는 초음파 센서(파란 기판+은색 원통 둘) */
       const x = M.X[i], servo = x.t === 'E'; tag = { k: 'X', i };
@@ -544,7 +556,15 @@ part(() => {
   }
   const v3Ok = ([x, y]) => y >= 0 && y < NROWS && !!groupOf(x, y);
   const v3InBin = e => { const r = v3Bin.getBoundingClientRect(); return v3Stage.classList.contains('in') && r.width > 0 && e.clientX >= r.left - 8 && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
+  /* 7세그먼트(공통 음극, 10핀): 다리 순서 아랫줄 E·D·공통·C·DP, 윗줄 G·F·공통·A·B. 가운데 홈에 걸치고 두 줄은 4칸 차이 */
+  const SEG7 = [8, 9, 3, 1, 0, 6, 5, 4], SEG7_NUM = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg'];   // SEG7: a b c d e f g dp 의 다리 번호
+  const v3Fits = (it, legs) => legs.every(v3Ok) && (!it || it.t !== '7' || (legs[0][1] >= 3 && legs[0][1] <= 6 && legs[5][1] === legs[0][1] + 4));
   function v3NewPart(kind, hue, at) {                     // X(그 밖의 부품)는 hue 자리에 종류 글자(C·D·B·P)                       // 보관함에서 꺼낸 부품: 잡은 구멍에 첫 다리, 옆 구멍에 둘째 다리
+    if (hue === '7') {
+      const x = Math.max(0, Math.min(58, at[0])), y = Math.max(3, Math.min(6, at[1] <= 6 ? at[1] : at[1] - 4));
+      v3M.X.push({ t: '7', legs: [y, y + 4].flatMap(r => Array.from({ length: 5 }, (_, i) => [x + i, r])) });
+      return { k: 'X', i: v3M.X.length - 1 };
+    }
     const M = v3M, span = kind === 'L' ? 1 : kind === 'X' ? { C: 1, D: 4, B: 3, P: 2, S: 2, V: 1, G: 1, N: 1, E: 1, U: 1 }[hue] : 4, n = kind === 'X' ? { V: 3, G: 4, N: 3, E: 3, U: 4 }[hue] || 2 : 2;
     const legs = [1, -1].map(d => Array.from({ length: n }, (_, i) => [at[0] + d * span * i, at[1]])).find(l => l.slice(1).every(v3Ok)); if (!legs) return null;
     const pick = legs[1];
@@ -597,7 +617,7 @@ part(() => {
     }
     const legs = h.k === 'J' ? [it.a.h, it.b.h] : it.legs;   // 부품 전체: 첫 다리가 가장 가까운 구멍으로, 나머지도 같은 칸만큼
     const at = v3HoleNear(v3Pos(legs[0][0], legs[0][1]).add(h.off));
-    const to = at ? legs.map(q => [q[0] + at[0] - legs[0][0], q[1] + at[1] - legs[0][1]]) : legs, ok = to.every(v3Ok) && String(to) !== String(legs);
+    const to = at ? legs.map(q => [q[0] + at[0] - legs[0][0], q[1] + at[1] - legs[0][1]]) : legs, ok = v3Fits(it, to) && String(to) !== String(legs);
     if (ok) {
       const shift = v3Pos(to[0][0], to[0][1]).sub(v3Pos(legs[0][0], legs[0][1]));
       if (h.k === 'J') { it.a = { h: to[0] }; it.b = { h: to[1] }; } else it.legs = to;

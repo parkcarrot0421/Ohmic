@@ -23,6 +23,7 @@ part(`
             <button class="v3d-item" type="button" data-part="X" data-hue="N" title="끌어다 브레드보드에 꽂기"><svg viewBox="0 0 40 28" aria-hidden="true"><path class="leg" d="M15 17v10M20 17v10M25 17v10"/><path d="M11 17v-4a9 9 0 0 1 18 0v4z" style="fill:#1d1e1f;stroke:none"/></svg><span>트랜지스터</span></button>
             <button class="v3d-item" type="button" data-part="X" data-hue="E" title="끌어다 브레드보드에 꽂기 (다리 GND·VCC·신호)"><svg viewBox="0 0 40 28" aria-hidden="true"><path class="leg" d="M15 19v8M20 19v8M25 19v8"/><path d="M8 9h24v11H8z" style="fill:#1f5fbf;stroke:none"/><path d="M24 4h12v4H24z" style="fill:#f1f1ee;stroke:#888"/></svg><span>서보 모터</span></button>
             <button class="v3d-item" type="button" data-part="X" data-hue="U" title="끌어다 브레드보드에 꽂기 (다리 VCC·Trig·Echo·GND)"><svg viewBox="0 0 40 28" aria-hidden="true"><path class="leg" d="M14 20v7M18 20v7M22 20v7M26 20v7"/><path d="M4 6h32v15H4z" style="fill:#1d5fa8;stroke:none"/><circle cx="12" cy="13" r="5.5" style="fill:#c9ccd1;stroke:none"/><circle cx="28" cy="13" r="5.5" style="fill:#c9ccd1;stroke:none"/></svg><span>초음파 센서</span></button>
+            <button class="v3d-item" type="button" data-part="X" data-hue="7" title="끌어다 브레드보드 가운데 홈에 걸쳐 꽂기"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M11 2h18v24H11z" style="fill:#1b1c1e;stroke:none"/><path d="M16 6h7M16 14h7M16 22h7M24 7v6M24 15v6M15 7v6M15 15v6" style="fill:none;stroke:#ff4a3a;stroke-width:1.8"/></svg><span>7세그먼트</span></button>
           </div>
           <p class="v3d-bin-tip">끌어다 꽂기 · 여기로 다시 끌면 빼기</p>
         </aside>

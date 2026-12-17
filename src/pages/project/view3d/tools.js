@@ -67,7 +67,7 @@ part(() => {
   }
 
   /* ---------- 선택 ---------- */
-  const v3PartName = (k, it) => k === 'X' ? { C: '커패시터', D: '다이오드', B: '부저', P: '조도 센서', V: `가변저항 10kΩ ${Math.round((it.pos ?? 1) * 100)}% (다시 누르거나 휠)`, G: 'RGB LED', N: 'NPN 트랜지스터(C·B·E)', E: '서보 모터(GND·VCC·신호)', U: '초음파 센서(VCC·Trig·Echo·GND)', S: it.on ? '버튼(눌림 · 한 번 더 누르면 뗌)' : '버튼(한 번 더 누르면 눌림)' }[it.t] : k === 'J' ? '점퍼선' : k === 'R' ? '저항 ' + unitRes() : 'LED ' + ((V3_HUES.find(h => h.hex.toLowerCase() === String(it.hue).toLowerCase()) || {}).name || '');
+  const v3PartName = (k, it) => k === 'X' ? { C: '커패시터', D: '다이오드', B: '부저', P: '조도 센서', V: `가변저항 10kΩ ${Math.round((it.pos ?? 1) * 100)}% (다시 누르거나 휠)`, G: 'RGB LED', N: 'NPN 트랜지스터(C·B·E)', E: '서보 모터(GND·VCC·신호)', 7: '7세그먼트(공통 음극)', U: '초음파 센서(VCC·Trig·Echo·GND)', S: it.on ? '버튼(눌림 · 한 번 더 누르면 뗌)' : '버튼(한 번 더 누르면 눌림)' }[it.t] : k === 'J' ? '점퍼선' : k === 'R' ? '저항 ' + unitRes() : 'LED ' + ((V3_HUES.find(h => h.hex.toLowerCase() === String(it.hue).toLowerCase()) || {}).name || '');
   function v3Select(s) {
     v3Sel = s && v3M && v3M[s.k] && v3M[s.k][s.i] ? { k: s.k, i: s.i } : null;
     v3SelBar.hidden = !v3Sel;
@@ -113,6 +113,7 @@ part(() => {
     v3Edited = true; v3Track(before); v3Parts(); v3Select(v3M[keep.k][keep.i] ? keep : null);
   }
   const v3Rotate = () => v3Edit(it => {                     // 첫 다리를 축으로 90°씩: 꽂을 수 있는 첫 방향으로
+    if (it.t === '7') { v3Flash('7세그먼트는 가운데 홈에 걸친 방향만 돼요'); return false; }
     const legs = v3Sel.k === 'J' ? [it.a.h, it.b.h] : it.legs; if (!legs.every(Boolean)) return false;
     const a = legs[0], turns = [([x, y]) => [-y, x], ([x, y]) => [-x, -y], ([x, y]) => [y, -x]]
       .map(f => legs.map(q => { const [dx, dy] = f([q[0] - a[0], q[1] - a[1]]); return [a[0] + dx, a[1] + dy]; })).filter(l => l.every(v3Ok));
