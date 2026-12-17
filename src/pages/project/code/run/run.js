@@ -41,7 +41,7 @@ part(() => {
       try {
         worker = new Worker('src/pages/project/code/compiler/uno-worker.mjs', { type: 'module' });
       } catch {
-        showUnoError({ phase: 'load', error: '이 브라우저에서 가상 보드를 시작하지 못했어요.' });
+        showUnoError({ phase: 'load', error: '이 브라우저에서 가상 보드 시작 실패.' });
         return;
       }
       sim.worker = worker; sim.kind = 'uno'; sim.on = true; setRunUI(true);
@@ -50,8 +50,8 @@ part(() => {
         if (sim.worker !== worker) return;
         stopSim(false); showUnoError(details);
       };
-      sim.dog = setTimeout(() => failure({ phase: 'load', error: '가상 보드에서 응답을 받지 못했어요.' }), 5000);
-      worker.onerror = () => failure({ phase: 'load', error: '가상 보드 프로그램을 불러오지 못했어요.' });
+      sim.dog = setTimeout(() => failure({ phase: 'load', error: '가상 보드 응답 없음.' }), 5000);
+      worker.onerror = () => failure({ phase: 'load', error: '가상 보드 프로그램 불러오기 실패.' });
       worker.onmessage = ({ data }) => {
         if (sim.worker !== worker) return;
         if (data.error) { failure(data); return; }

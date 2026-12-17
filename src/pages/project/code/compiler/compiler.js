@@ -32,10 +32,10 @@ part(() => {
       const labels = {
         ok: '컴파일 성공',
         failed: '컴파일 실패',
-        unavailable: '컴파일 환경을 확인해 주세요',
-        timeout: '컴파일 시간이 초과됐어요',
+        unavailable: '컴파일 환경 확인',
+        timeout: '컴파일 시간 초과',
       };
-      const headline = labels[result.status] || '컴파일 결과를 확인할 수 없어요';
+      const headline = labels[result.status] || '컴파일 결과 확인 불가';
       compilerMessage(result.status, result.target ? `${headline} · ${result.target}` : headline, result.message);
       for (const issue of result.diagnostics || []) {
         const row = document.createElement('li'), button = document.createElement('button');
@@ -64,7 +64,7 @@ part(() => {
       firmwareLines = result.sourceLines || {};
       firmwareButton.hidden = !compiledFirmware;
       if (compiledFirmware) startUnoSimulation(compiledFirmware);
-      else if (result.status === 'ok') showUnoError({ phase: 'load', error: '빌드 결과에 HEX 파일이 없어요.' });
+      else if (result.status === 'ok') showUnoError({ phase: 'load', error: '빌드 결과에 HEX 파일 없음.' });
     }
 
     function showUnoState(state, message) {
@@ -79,7 +79,7 @@ part(() => {
         const pins = pinList().map(pin => pin.id);
         const missing = pins.length ? [...an.uses.keys()].filter(id => id !== 'D13' && !pins.includes(id)) : [];
         const warnings = issues.slice(0, 2).map(issue => issue.text);
-        if (missing.length) warnings.push(`사진에서 ${missing.join(', ')} 연결을 확인해 주세요.`);
+        if (missing.length) warnings.push(`사진에서 ${missing.join(', ')} 연결 확인.`);
         unoWiring.textContent = warnings.length ? '사진 배선 점검 · ' + warnings.join(' · ') : '';
         unoWiring.hidden = !warnings.length;
       }
@@ -108,13 +108,13 @@ part(() => {
       if (boardKey !== 'arduino') return;
       clearCompiler();
       if (!compilerHosted) {
-        compilerMessage('unavailable', '로컬 컴파일러에서 코드를 열어 주세요.',
-          '터미널에서 python3 compiler_server.py를 실행하세요. 파일에서 만든 프로젝트는 백업을 가져오거나 코드를 복사할 수 있어요.');
+        compilerMessage('unavailable', '로컬 컴파일러에서 코드 열기.',
+          '터미널에서 python3 compiler_server.py 실행. 파일에서 만든 프로젝트는 백업을 가져오거나 코드 복사 가능.');
         compilerOpen.hidden = false;
         return;
       }
       if (!ed.value.trim()) {
-        compilerMessage('failed', '컴파일할 코드를 입력해 주세요.');
+        compilerMessage('failed', '컴파일할 코드 입력.');
         return;
       }
       stopSim(false);
@@ -130,10 +130,10 @@ part(() => {
         const result = await response.json();
         if (revision !== compilerRevision) return;
         if (response.ok) showCompilerResult(result);
-        else compilerMessage('failed', result.message || '컴파일 요청에 실패했어요.');
+        else compilerMessage('failed', result.message || '컴파일 요청 실패.');
       } catch {
         if (revision === compilerRevision) {
-          compilerMessage('unavailable', '컴파일러에 연결하지 못했어요.', '로컬 컴파일러가 실행 중인지 확인해 주세요.');
+          compilerMessage('unavailable', '컴파일러 연결 실패.', '로컬 컴파일러 실행 확인.');
         }
       } finally {
         compilerButton.disabled = boardKey !== 'arduino';

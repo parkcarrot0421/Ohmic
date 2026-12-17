@@ -36,7 +36,7 @@ part(() => {
   let openHelp = () => {};                                 // layout/help 에서 채움
   const runCommand = command => {
     if (command === 'upload' && parseHash().page !== 'project' && listProjects().length) {   // 프로젝트 밖: 어디에 올릴지 먼저 고름
-      pickProject = true; projectSearch.value = ''; projectSearch.placeholder = '어느 프로젝트에 올릴까요?'; drawCommands(); projectSearch.focus(); return;
+      pickProject = true; projectSearch.value = ''; projectSearch.placeholder = '올릴 프로젝트 선택'; drawCommands(); projectSearch.focus(); return;
     }
     setCommandPalette(false);
     if (command === 'new-project') openNewProject(commandTrigger);

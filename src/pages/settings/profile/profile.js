@@ -16,7 +16,7 @@ part(() => {
     };
     const store = (k, v) => { if (v) account[k] = v; else delete account[k]; editUser(account.uid, u => { if (v) u[k] = v; else delete u[k]; }); drawMe(); };
     nameIn.addEventListener('input', () => { $('pfNameOk').disabled = nameIn.value.trim() === (account.name || ''); });
-    $('pfNameForm').addEventListener('submit', e => { e.preventDefault(); if (!account) return; store('name', nameIn.value.normalize('NFC').trim().slice(0, 20)); toast('이름을 바꿨어요'); });
+    $('pfNameForm').addEventListener('submit', e => { e.preventDefault(); if (!account) return; store('name', nameIn.value.normalize('NFC').trim().slice(0, 20)); toast('이름 변경됨'); });
     box.addEventListener('change', e => { if (account) store('color', e.target.value); });
     $('setPage').addEventListener('click', e => { const j = e.target.closest('[data-set-jump]'); if (j) { showSet(j.dataset.setJump); setPage.querySelector('.set-main').scrollTop = 0; } });
     drawMe();

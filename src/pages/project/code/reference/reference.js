@@ -16,7 +16,7 @@ part(() => {
           const b = document.createElement('button'); b.type = 'button'; b.className = 'cx-pt'; b.dataset.id = id; b.style.setProperty('--i', i);
           b.textContent = id + (B.pwm.has(id) ? '~' : '');
           b.title = notes[id] || ''; b.setAttribute('aria-label', id + (notes[id] ? ' ' + notes[id] : ''));
-          b.addEventListener('click', () => { if (!edTouched && ed.selectionStart === ed.selectionEnd) { flash('코드에서 넣을 곳을 먼저 눌러 주세요'); return; } ed.focus(); insertText(pinText(id)); });
+          b.addEventListener('click', () => { if (!edTouched && ed.selectionStart === ed.selectionEnd) { flash('코드에서 넣을 곳 먼저 누르기'); return; } ed.focus(); insertText(pinText(id)); });
           cxPT.append(b);
         });
         cxSn.textContent = '';

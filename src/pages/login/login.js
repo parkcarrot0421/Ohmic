@@ -14,13 +14,13 @@ part(() => {
       mode = m; const [a, b, c] = TEXT[m]; go.textContent = a; $('lgPwL').textContent = b; swap.textContent = c;
       $('lgCodeF').hidden = m !== 'reset'; lost.hidden = m !== 'in'; swap.hidden = m === 'up' && !getUsers().length;   // 계정이 하나도 없으면 로그인으로 갈 곳이 없음
       pw.autocomplete = m === 'in' ? 'current-password' : 'new-password'; pw.value = ''; code.value = ''; show(false);
-      logo.classList.remove('bad'); tell(m === 'up' ? '이 브라우저에만 저장돼요.' : '');
+      logo.classList.remove('bad'); tell(m === 'up' ? '이 브라우저에만 저장.' : '');
     }
     const show = on => { pw.type = on ? 'text' : 'password'; see.textContent = on ? '숨기기' : '보기'; see.setAttribute('aria-pressed', String(on)); see.setAttribute('aria-label', on ? '비밀번호 숨기기' : '비밀번호 보기'); };
     see.addEventListener('click', () => { show(pw.type === 'password'); pw.focus(); });
     swap.addEventListener('click', () => { setMode(mode === 'in' ? 'up' : 'in'); (id.value ? pw : id).focus(); });
     lost.addEventListener('click', () => { setMode('reset'); (id.value ? code : id).focus(); });
-    [id, pw, code].forEach(i => i.addEventListener('input', () => { if (i.hasAttribute('aria-invalid')) tell(mode === 'up' ? '이 브라우저에만 저장돼요.' : ''); logo.classList.remove('bad'); }));
+    [id, pw, code].forEach(i => i.addEventListener('input', () => { if (i.hasAttribute('aria-invalid')) tell(mode === 'up' ? '이 브라우저에만 저장.' : ''); logo.classList.remove('bad'); }));
     function enter() {                                      // i 의 점이 초록으로 다 바뀐 뒤 들어감
       logo.classList.remove('bad'); logo.classList.add('on');
       setTimeout(() => { el.classList.add('out'); setTimeout(() => location.reload(), reduceMotion ? 0 : 260); }, reduceMotion ? 0 : 620);
@@ -28,28 +28,28 @@ part(() => {
     function showCode(c) { form.hidden = true; $('lgAlt').hidden = true; $('lgNew').textContent = c; $('lgDone').hidden = false; $('lgCopy').focus(); }
     $('lgCopy').addEventListener('click', async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText($('lgNew').textContent); b.textContent = '복사됨'; } catch { b.textContent = '복사 안 됨'; } setTimeout(() => { b.textContent = '복사'; }, 1600); });
     $('lgStart').addEventListener('click', e => { e.currentTarget.disabled = true; enter(); });
-    const late = n => tell(`${n}초 뒤에 다시 해 주세요`, mode === 'reset' ? code : pw);
+    const late = n => tell(`${n}초 뒤 다시 시도`, mode === 'reset' ? code : pw);
     form.addEventListener('submit', async e => {
       e.preventDefault(); if (busy) return;
       const name = cleanId(id.value), pass = pw.value, key = cleanCode(code.value);
-      if (!canHash()) { tell('이 주소에서는 로그인할 수 없어요. Ohmic.html을 열어 주세요', id); return; }
-      if (!name) { tell('아이디를 적어 주세요', id); return; }
+      if (!canHash()) { tell('이 주소에서는 로그인 불가. Ohmic.html 열기', id); return; }
+      if (!name) { tell('아이디 입력', id); return; }
       if (mode === 'up' && !/^[\p{L}\p{N}._-]{2,20}$/u.test(name)) { tell('아이디는 2~20자, 글자와 숫자로', id); return; }
-      if (mode === 'reset' && !key) { tell('복구 코드를 적어 주세요', code); return; }
-      if (!pass) { tell('비밀번호를 적어 주세요', pw); return; }
+      if (mode === 'reset' && !key) { tell('복구 코드 입력', code); return; }
+      if (!pass) { tell('비밀번호 입력', pw); return; }
       if (mode !== 'in' && [...pass].length < 8) { tell('비밀번호는 8자 이상', pw); return; }
-      if (mode === 'up' && getUsers().some(u => sameId(u.id, name))) { tell('이미 있는 아이디예요', id); return; }
+      if (mode === 'up' && getUsers().some(u => sameId(u.id, name))) { tell('이미 있는 아이디', id); return; }
       busy = go.disabled = true; let ok = false;
       try {
-        if (mode === 'up') { const c = await addUser(name, pass); if (c) { ok = true; showCode(c); } else tell('이미 있는 아이디예요', id); }
+        if (mode === 'up') { const c = await addUser(name, pass); if (c) { ok = true; showCode(c); } else tell('이미 있는 아이디', id); }
         else {
           const u = await tryUser(name, mode === 'in' ? 'hash' : 'code', mode === 'in' ? pass : key);
           if (typeof u === 'number') late(u);
-          else if (!u) tell(mode === 'in' ? '아이디나 비밀번호가 달라요' : '아이디나 복구 코드가 달라요', mode === 'in' ? pw : code);
+          else if (!u) tell(mode === 'in' ? '아이디·비밀번호 불일치' : '아이디·복구 코드 불일치', mode === 'in' ? pw : code);
           else if (mode === 'in') { ok = true; startSession(u.uid); enter(); }
           else { const c = await setPassword(u.uid, pass, true); ok = true; startSession(u.uid); showCode(c); }
         }
-      } catch { tell('저장하지 못했어요. 저장 공간을 확인해 주세요', id); }
+      } catch { tell('저장 실패 · 저장 공간 확인', id); }
       busy = false; go.disabled = ok;
     });
     setMode(getUsers().length ? 'in' : 'up'); id.focus({ preventScroll: true });

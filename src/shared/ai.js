@@ -15,10 +15,10 @@ part(() => {
   async function aiFetch(path, init = {}) {
     await aiLocate(init.signal); let r;
     try { r = await fetch(aiBase() + path, { cache: 'no-store', ...init }); }
-    catch (e) { if (e.name === 'AbortError') throw e; aiFound = ''; throw aiFail('LM Studio에 닿지 못했어요. 서버를 켜고 Enable CORS를 켰는지 확인해 주세요', 'net'); }
+    catch (e) { if (e.name === 'AbortError') throw e; aiFound = ''; throw aiFail('LM Studio 연결 실패 · 서버와 Enable CORS 켰는지 확인', 'net'); }
     if (!r.ok) {
       let m = ''; try { const j = await r.json(); m = (j.error && (j.error.message || j.error)) || ''; } catch {}
-      throw aiFail(m ? 'LM Studio: ' + m : `LM Studio가 요청을 받지 않았어요 (${r.status})`, 'http');
+      throw aiFail(m ? 'LM Studio: ' + m : `LM Studio가 요청 거부 (${r.status})`, 'http');
     }
     return r;
   }
@@ -29,7 +29,7 @@ part(() => {
   }
   async function aiModel(signal) {
     const m = aiGet(AI_MODEL); if (m) return m;
-    const list = await aiModels(signal); if (!list.length) throw aiFail('LM Studio에 쓸 수 있는 모델이 없어요. Qwen3.5처럼 사진을 볼 수 있는 모델을 받아 주세요', 'model');
+    const list = await aiModels(signal); if (!list.length) throw aiFail('LM Studio에 쓸 수 있는 모델 없음 · Qwen3.5처럼 사진을 볼 수 있는 모델 받기', 'model');
     return list[0];
   }
   const aiShown = t => t.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trim();   // 생각하는 모델의 속생각은 보여주지 않음

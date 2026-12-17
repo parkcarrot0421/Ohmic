@@ -1,6 +1,6 @@
 part(() => {
     async function removePhoto(rec) {
-      const ok = await ask({ title: '이 사진을 삭제할까요?', desc: '이 사진의 분석 결과와 선택 내용도 함께 삭제되고 되돌릴 수 없어요.', ok: '길게 눌러 삭제', danger: true, hold: true });
+      const ok = await ask({ title: '사진 삭제', desc: '이 사진의 분석 결과·선택 내용도 함께 삭제 · 되돌릴 수 없음.', ok: '길게 눌러 삭제', danger: true, hold: true });
       if (!ok) return;
       if (currentRec && currentRec.id === rec.id) { clearTimeout(stateTimer); stateTimer = 0; clearTimeout(snapT); }   // 아직 저장 대기 중인 내용이 지운 기록을 되살리지 않게
       try { await dropRecs([rec.id]); } catch { return; }

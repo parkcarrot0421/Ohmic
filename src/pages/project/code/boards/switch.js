@@ -5,7 +5,7 @@ part(() => {
       CODE_TPL = BC.tpl; BLANK = CODE_TPL.find(t => t.id === 'empty'); PART_TPL = BC.parts; TPL_ALL = CODE_TPL.concat(PART_TPL); SNIP = BC.snip; FN_DOC = BC.doc;
       $('codeFile').textContent = B.file; $('codeDl').textContent = '.' + EXT;
       $('codeRun').disabled = LANG === 'py'; $('codeRun').title = LANG === 'py' ? 'Python은 실행 미지원' : '브라우저 시뮬레이션';
-      compilerButton.disabled = key !== 'arduino'; compilerButton.title = key === 'arduino' ? '' : 'Arduino에서만 컴파일할 수 있어요';   // 숨기지 않고 꺼 둠: 보드를 바꿔도 버튼 자리가 그대로
+      compilerButton.disabled = key !== 'arduino'; compilerButton.title = key === 'arduino' ? '' : '컴파일은 Arduino만 가능';   // 숨기지 않고 꺼 둠: 보드를 바꿔도 버튼 자리가 그대로
       clearCompiler();
       $('cxFill').textContent = LANG === 'py' ? 'setup 줄 채우기' : 'setup 채우기';
     }
@@ -34,7 +34,7 @@ part(() => {
       const pj = getProject(currentId); if (!pj || key === boardKey) return;
       const cur = ed.value;
       if (cur.trim() && cur !== lastTpl && !TPL_ALL.some(x => x.code === cur) &&
-          !(await ask({ title: BOARDS[key].label + '로 바꿀까요?', desc: '지금 코드는 기록에 남고, 고른 핀은 초기화돼요.', ok: '바꾸기' }))) { bdSync(true); return; }
+          !(await ask({ title: BOARDS[key].label + '로 변경', desc: '지금 코드는 기록에 남고, 고른 핀은 초기화.', ok: '바꾸기' }))) { bdSync(true); return; }
       snapshot('보드');
       pj.board = key; pj.pinModes = {}; pinModes = {}; save();
       roles.clear(); wires.forEach(w => { w.role = null; });

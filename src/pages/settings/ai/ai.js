@@ -23,7 +23,7 @@ part(() => {
     $('aiUrlForm').addEventListener('submit', e => {
       e.preventDefault();
       const u = aiClean(aiUrl.value);
-      if (u) { try { new URL(u); } catch { toast('주소를 확인해 주세요'); return; } }
+      if (u) { try { new URL(u); } catch { toast('주소 확인'); return; } }
       aiSet(AI_URL, u); aiUrl.value = u; aiFound = ''; aiCheck();
     });
     $('aiAgain').addEventListener('click', aiCheck);

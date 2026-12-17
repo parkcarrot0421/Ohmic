@@ -48,7 +48,7 @@ part(() => {
       pop.addEventListener('click', e => {
         const b = e.target.closest('[data-set-go], [data-acct]'); if (!b) return;
         close(true);
-        if ('setGo' in b.dataset) openSettings(b.dataset.setGo); else (ACCT_ACTIONS[b.dataset.acct] || (() => toast('준비 중이에요')))();
+        if ('setGo' in b.dataset) openSettings(b.dataset.setGo); else (ACCT_ACTIONS[b.dataset.acct] || (() => toast('준비 중')))();
       });
       document.addEventListener('pointerdown', e => { if (!pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) close(); }, true);
       document.addEventListener('wheel', e => { if (!pop.hidden && !pop.contains(e.target)) close(); }, { capture: true, passive: true });

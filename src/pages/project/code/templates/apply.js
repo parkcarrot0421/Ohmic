@@ -25,7 +25,7 @@ part(() => {
     async function applyTemplate2(t) {
       const cur = ed.value;
       if (cur.trim() && cur !== lastTpl && !TPL_ALL.some(x => x.code === cur) &&
-          !(await ask({ title: `"${t.label}" 템플릿을 불러올까요?`, desc: '지금 쓰던 코드는 사라지고 템플릿으로 바뀌어요.', ok: '불러오기' }))) return;
+          !(await ask({ title: `"${t.label}" 템플릿 불러오기`, desc: '지금 코드는 사라지고 템플릿으로 교체.', ok: '불러오기' }))) return;
       snapshot('템플릿');
       const code = fillTpl(t.code); lastTpl = code;
       replaceAll(code, 0); ed.scrollTop = 0; codePos();

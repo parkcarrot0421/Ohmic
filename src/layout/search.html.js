@@ -11,7 +11,7 @@ part(`
               <li><button class="command-row" type="button" data-command="keys"><span>키보드 단축키 보기</span></button></li>
               <li><button class="command-row" type="button" data-command="guide"><span>사용자 가이드 보기</span></button></li>
             </ul>
-            <p class="command-empty" id="commandEmpty">일치하는 항목이 없어요.</p>
+            <p class="command-empty" id="commandEmpty">일치하는 항목 없음.</p>
           </div>
         </div>
 `);

@@ -15,7 +15,7 @@ part(() => {
       currentId = null; currentRec = null; resetWork();
       renderProjects(); location.hash = '#/projects';
       showUndo({
-        text: '프로젝트를 삭제했어요',
+        text: '프로젝트 삭제됨',
         onCommit: () => { clearInterval(beat); trashPurge(p.id); },
         onUndo: () => {
           clearInterval(beat); trashDrop(p.id);

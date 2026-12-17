@@ -44,7 +44,7 @@ part(() => {
         if (reduceMotion) off(); else el.animate([{ opacity: 1 }, { opacity: 0, translate: '0 10px' }], { duration: 200, easing: 'ease' }).onfinish = off;
       }, 1600);
     }
-    const undo = () => { if (job) { const j = job; finish('되돌렸어요', j.onUndo); } };
+    const undo = () => { if (job) { const j = job; finish('되돌림', j.onUndo); } };
     btn.addEventListener('click', undo);
     btn.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hovered = true; });
     btn.addEventListener('pointerleave', () => { hovered = false; });
@@ -59,7 +59,7 @@ part(() => {
       job = { onCommit, onUndo }; left = 1; hovered = false; const me = job, first = el.hidden;
       if (first) box.textContent = '';
       el.hidden = false; el.classList.add('wait'); btn.removeAttribute('aria-disabled');
-      swap(`<span class="undo-dim">${text}</span><i></i>${ICON.back}<span>되돌리기</span><span class="undo-n"></span><kbd>${MAC ? '⌘Z' : 'Ctrl Z'}</kbd>`, text + '. 되돌리기', `${text}. ${ms / 1000}초 안에 되돌릴 수 있어요`);
+      swap(`<span class="undo-dim">${text}</span><i></i>${ICON.back}<span>되돌리기</span><span class="undo-n"></span><kbd>${MAC ? '⌘Z' : 'Ctrl Z'}</kbd>`, text + '. 되돌리기', `${text}. ${ms / 1000}초 안에 되돌리기 가능`);
       if (first && !reduceMotion) el.animate([{ opacity: 0, translate: '0 14px', scale: .94 }, { opacity: 1, translate: '0 0', scale: 1 }], { duration: 320, easing: 'cubic-bezier(.2,1.2,.35,1)' });
       let gone = 0, last = performance.now(); count(Math.ceil(ms / 1000)); outline();
       const tick = now => {

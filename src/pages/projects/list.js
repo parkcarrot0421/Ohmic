@@ -1,8 +1,8 @@
 part(() => {
     const STORE = 'ohmic.projects';
     const KINDS = {
-      individual: { label: '개인', title: '개인 프로젝트', sub: '혼자 진행하는 프로젝트의 이름을 지어주세요.', ph: '예: LED 깜빡이 회로', w: 340, startW: 56, avatars: 1 },
-      team: { label: '팀', title: '팀 프로젝트', sub: '팀원들과 함께 부를 이름을 지어주세요.', ph: '예: 스마트 화분 팀', w: 400, startW: 132, avatars: 3 },
+      individual: { label: '개인', title: '개인 프로젝트', sub: '혼자 진행하는 프로젝트의 이름.', ph: '예: LED 깜빡이 회로', w: 340, startW: 56, avatars: 1 },
+      team: { label: '팀', title: '팀 프로젝트', sub: '팀원들과 함께 부를 이름.', ph: '예: 스마트 화분 팀', w: 400, startW: 132, avatars: 3 },
     };
     const AV_COLORS = ['#e5322d', '#3f7cff', '#34d17a'];
     const PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-3.6 3.6-5.6 7-5.6s6.4 2 7 5.6"/></svg>';

@@ -43,7 +43,7 @@ part(() => {
       }
       function complete() {
         holding = false; mode = 'done';
-        btn.classList.add('done'); btn.setAttribute('aria-label', '삭제했어요');
+        btn.classList.add('done'); btn.setAttribute('aria-label', '삭제됨');
         tune(W, 300, 24); W.t = ROW; sc.t = 1; sc.v += 1;
         $('dlgCancel').classList.add('fade');
         onDone(); doneT = setTimeout(onEnd, reduceMotion ? 700 : 1100);
@@ -74,7 +74,7 @@ part(() => {
         let holdOff = null, holdCtl = null;
         if (hold) {                                          // 길게 눌러야 확인되는 버튼
           holdCtl = new AbortController(); dlgOk.type = 'button'; dlgOk.classList.add('hold'); dlgOk.setAttribute('aria-label', ok + ' (길게 누르기)');
-          dlgOk.innerHTML = `<span class="hl-label">${TRASH}${esc(ok)}</span><span class="hl-fill"></span><span class="hl-label hl-top" aria-hidden="true">${TRASH}${esc(ok)}</span><span class="hl-done" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>삭제했어요</span>`;
+          dlgOk.innerHTML = `<span class="hl-label">${TRASH}${esc(ok)}</span><span class="hl-fill"></span><span class="hl-label hl-top" aria-hidden="true">${TRASH}${esc(ok)}</span><span class="hl-done" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>삭제됨</span>`;
           holdOff = armHold(dlgOk, () => { result = true; }, () => dlg.close(), holdCtl.signal);
         }
         dlgForm.onsubmit = e => { e.preventDefault(); if (value === null) result = true; else { result = type === 'password' ? dlgInput.value : dlgInput.value.trim(); if (!result) return; } dlg.close(); };

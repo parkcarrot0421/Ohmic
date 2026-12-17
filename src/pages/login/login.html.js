@@ -11,11 +11,11 @@ part(`
       <button class="lg-go" id="lgGo" type="submit">로그인</button>
     </form>
     <section class="lg-done" id="lgDone" hidden>
-      <p>비밀번호를 잊으면 이 코드가 필요해요.</p>
+      <p>비밀번호를 잊으면 이 코드 필요.</p>
       <div class="lg-code"><output id="lgNew"></output><button type="button" id="lgCopy">복사</button></div>
-      <button class="lg-go" id="lgStart" type="button">적어 뒀어요</button>
+      <button class="lg-go" id="lgStart" type="button">적어 둠</button>
     </section>
-    <div class="lg-alt" id="lgAlt"><button type="button" id="lgSwap">계정 만들기</button><button type="button" id="lgLost">비밀번호를 잊었어요</button></div>
+    <div class="lg-alt" id="lgAlt"><button type="button" id="lgSwap">계정 만들기</button><button type="button" id="lgLost">비밀번호 찾기</button></div>
   </div>
 </main>
 `);
