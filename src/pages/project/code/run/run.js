@@ -16,7 +16,7 @@ part(() => {
         unoOutputLevels = null; onUnoOutputs();
         showUnoState('stopped', '가상 Arduino Uno 정지');
       } else if (sim.kind === 'js') { unoOutputLevels = null; onUnoOutputs(); }
-      sim.on = false; sim.kind = null; simState = {}; setRunUI(false);
+      sim.on = false; sim.kind = null; simState = {}; unoServo = {}; setRunUI(false);
       if (!silent) { updateDots(); drawPrev(); }
     }
     let rerunT = 0;
@@ -60,6 +60,7 @@ part(() => {
           showUnoState('running', '가상 Arduino Uno 실행 중');
           showUnoLed(false);
         }
+        if (data.servo) Object.entries(data.servo).forEach(([pin, us]) => { unoServo[idOfNum(Number(pin))] = Math.round(Math.max(0, Math.min(180, (us - 544) / 1856 * 180))); });
         if (data.pins) {
           Object.entries(data.pins).forEach(([pin, level]) => { simState[idOfNum(Number(pin))] = level; });
           showUnoLed(simState.D13 > 0);
@@ -75,6 +76,7 @@ part(() => {
     function applyEv(a) {
       if (a[1] === 's') { pushLog(a[2], a[3]); return; }
       if (a[1] === 'm') return;
+      if (a[1] === 'v') { unoServo[idOfNum(a[2])] = a[3]; return; }
       simState[idOfNum(a[2])] = a[3];
     }
     function startPlayback(d) {

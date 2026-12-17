@@ -23,6 +23,8 @@ self.onmessage = function (e) {
   };
   if (d.pins) for (var pk in d.pins) api[pk] = d.pins[pk];
   try {
+    api.__servo = function () { var pin, deg = 90; var put = function (v) { deg = clamp(+v || 0, 0, 180); if (pin != null) ev([t, 'v', pin, deg]); };
+      return { attach: function (p) { pin = p; put(deg); }, write: function (v) { if (v > 200) put((v - 544) / 1856 * 180); else put(v); }, writeMicroseconds: function (us) { put((us - 544) / 1856 * 180); }, read: function () { return Math.round(deg); }, attached: function () { return pin != null; }, detach: function () { pin = null; } }; };
     var names = Object.keys(api);
     var prog = new Function(names.join(','), d.js).apply(null, names.map(function (k) { return api[k]; }));
     var drive = function (g) { var r = g.next(); while (!r.done) { t += r.value; if (t > LIMIT) return false; r = g.next(); } return true; };

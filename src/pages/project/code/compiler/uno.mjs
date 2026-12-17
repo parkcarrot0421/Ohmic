@@ -54,11 +54,17 @@ export class UnoRuntime {
     this.highCycles = new Float64Array(20);
     this.lastChange = new Float64Array(20);
     this.lastSample = 0;
+    this.rise = new Float64Array(20); this.period = new Float64Array(20); this.servo = {};   // 서보 펄스: 20ms 간격의 0.5~2.5ms 신호
     this.ports.forEach(({ gpio, first, count }) => gpio.addListener((value, previous) => {
       const changed = value ^ previous;
       for (let bit = 0; bit < count; bit++) {
         const pin = first + bit, mask = 1 << bit;
-        if ((changed & mask) === 0 || !PWM_PINS.has(pin)) continue;
+        if ((changed & mask) === 0) continue;
+        if (previous & mask) {
+          const us = (cpu.cycles - this.rise[pin]) / (UNO_CLOCK / 1e6);
+          if (this.period[pin] > UNO_CLOCK * .015 && us >= 500 && us <= 2500) this.servo[pin] = Math.round(us);
+        } else { this.period[pin] = cpu.cycles - this.rise[pin]; this.rise[pin] = cpu.cycles; }
+        if (!PWM_PINS.has(pin)) continue;
         if (previous & mask) this.highCycles[pin] += cpu.cycles - this.lastChange[pin];
         this.lastChange[pin] = cpu.cycles;
       }

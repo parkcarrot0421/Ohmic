@@ -11,7 +11,7 @@ function previewTick() {
     runtime.runUntil(target);
     const text = serialDecoder.decode(Uint8Array.from(serial), { stream: true });
     serial = [];
-    postMessage({ pins: runtime.outputs(), serial: text });
+    postMessage({ pins: runtime.outputs(), servo: runtime.servo, serial: text });
     setTimeout(previewTick, 16);
   } catch (error) {
     postMessage({ phase: 'execute', error: error.message, address: runtime.cpu.pc * 2 });

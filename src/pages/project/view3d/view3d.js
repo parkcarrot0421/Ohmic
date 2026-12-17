@@ -197,7 +197,7 @@ part(() => {
     return r !== 'GND' && !/^(NC|IOREF|RESET|AREF|SCL|SDA)$/.test(r);
   };
   const v3UnoPowerKey = model => unoOutputLevels
-    ? 'uno:' + model.J.flatMap(jumper => [jumper.a, jumper.b]).map(end => end.pin && v3IsSrc(end.pin) ? end.pin : '').join(',')
+    ? 'uno:' + model.J.flatMap(jumper => [jumper.a, jumper.b]).map(end => end.pin && v3IsSrc(end.pin) ? end.pin : '').join(',') + JSON.stringify(unoServo)
     : '';
   let v3UnoKey = '', v3UnoDrawAt = 0;
   onUnoOutputs = () => {
@@ -261,7 +261,8 @@ part(() => {
     /* 모듈 전원: 서보(다리 GND·VCC·신호), 초음파(VCC·Trig·Echo·GND)는 점퍼선으로 5V·GND에 바로 이어야 켜짐. 1 켜짐, -1 거꾸로, 0 전원 없음 */
     const mod = M.X.map(x => { const [v, g] = x.t === 'E' ? [x.legs[1], x.legs[0]] : x.t === 'U' ? [x.legs[0], x.legs[3]] : []; if (!v) return null;
       const a = node(v), b = node(g); return a === b ? 0 : src.has(a) && b === gnd ? 1 : a === gnd && src.has(b) ? -1 : 0; });
-    return { mod, on, level, rgbLv, buzz, tr, rgb, rgbOver, over, shortAt, color, short: shortPins.length > 0, shortPins };
+    const servo = M.X.map(x => { if (x.t !== 'E') return null; const k = node(x.legs[2]), p = Object.keys(unoServo).find(p => pins.has(p) && find('P' + p) === k); return p ? unoServo[p] : null; });   // 신호 다리에 이어진 핀의 각도
+    return { servo, mod, on, level, rgbLv, buzz, tr, rgb, rgbOver, over, shortAt, color, short: shortPins.length > 0, shortPins };
   }
 
   /* ---------- 부품 그리기. 크기는 실제 부품 치수(mm ÷ 2.54) ----------
@@ -329,7 +330,7 @@ part(() => {
     M.X.forEach((x, i) => { if (x.t !== 'G') return; const lit = ['빨강', '초록', '파랑'].filter((_, k) => S.rgb[i][k]); bits.push(lit.length ? `RGB LED 켜짐(${lit.join('+')})` : 'RGB LED 꺼짐'); });
     M.X.forEach((x, i) => { if (x.t !== '7') return; const lit = S.rgb[i].map((on, k) => on ? 'abcdefg.'[k] : '').join(''), num = SEG7_NUM.indexOf(lit.replace('.', ''));
       bits.push(lit ? `7세그먼트 ${num >= 0 ? num : lit} 켜짐` : '7세그먼트 꺼짐'); });
-    M.X.forEach((x, i) => { if (x.t === 'E' || x.t === 'U') bits.push((x.t === 'E' ? '서보 ' : '초음파 센서 ') + ({ 1: '전원 연결됨', 0: '전원 없음' }[S.mod[i]] || '⚠ 전원 거꾸로')); });
+    M.X.forEach((x, i) => { if (x.t === 'E' || x.t === 'U') bits.push((x.t === 'E' ? '서보 ' : '초음파 센서 ') + ({ 1: '전원 연결됨', 0: '전원 없음' }[S.mod[i]] || '⚠ 전원 거꾸로') + (S.mod[i] === 1 && S.servo[i] != null ? ` ${S.servo[i]}°` : '')); });
     M.X.forEach((x, i) => { if (x.t === 'N') bits.push(S.tr[i] ? '트랜지스터 켜짐' : '트랜지스터 꺼짐'); });
     const buzzers = M.X.filter(x => x.t === 'B').length, ringing = S.buzz.filter(Boolean).length;
     if (buzzers) bits.push(buzzers === 1 ? (ringing ? '부저 울림' : '부저 조용') : `부저 ${buzzers}개 중 ${ringing}개 울림`);
@@ -397,7 +398,8 @@ part(() => {
       if (servo) {
         turn(add(new T.BoxGeometry(4.6, 3, 2.3), v3CM({ color: 0x1f5fbf, roughness: .45 }), at(0, 3)));
         add(new T.CylinderGeometry(.55, .55, .6, 24), v3CM({ color: 0xf1f1ee, roughness: .5 }), at(1.1, 4.8));
-        turn(add(new T.BoxGeometry(3.4, .25, .6), v3CM({ color: 0xf1f1ee, roughness: .5 }), at(2.3, 5.15)));
+        const deg = v3.solve.mod[i] === 1 ? v3.solve.servo[i] : null, a = Math.atan2(-dir.z, dir.x) + (deg == null ? 0 : (deg - 90) * Math.PI / 180);   // 팔: 코드가 정한 각도 (90°가 기본 자리)
+        add(new T.BoxGeometry(3.4, .25, .6), v3CM({ color: 0xf1f1ee, roughness: .5 }), at(1.1, 5.15).add(new T.Vector3(Math.cos(a), 0, -Math.sin(a)).multiplyScalar(1.2))).rotation.y = a;
       } else {
         turn(add(new T.BoxGeometry(8.6, 3.8, .3), v3CM({ color: 0x1d5fa8, roughness: .5 }), at(0, 3.4)));
         const front = new T.Vector3(-dir.z, 0, dir.x);

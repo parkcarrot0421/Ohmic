@@ -22,6 +22,7 @@ part(() => {
       const TYPE = '(?:unsigned\\s+)?(?:void|int|long|float|double|bool|boolean|byte|char|word|short|String|uint8_t|uint16_t|uint32_t|int8_t|int16_t|int32_t)';
       code = code.replace(/^\s*#\s*define\s+(\w+)\s+(.+)$/gm, (_, n, v) => { defs.push(`const ${n} = ${v};`); return ''; });
       code = code.replace(/^\s*#.*$/gm, '');
+      code = code.replace(/\bServo\s+([A-Za-z_][\w\s,]*);/g, (_, ns) => ns.split(',').map(n => `let ${n.trim()} = __servo();`).join(' '));
       code = code.replace(/\bstatic\s+(?:const\s+)?(?:unsigned\s+)?(?:long|int|byte|bool|boolean|float|double|char|word|short)\s+(\w+)\s*(?:=\s*([^;]+))?;/g, (_, n, v) => { statics.push(`let ${n} = ${v == null ? '0' : v};`); return ''; });
       code = code.replace(new RegExp('^\\s*' + TYPE + '\\s+(\\w+)\\s*\\(([^)]*)\\)\\s*\\{', 'gm'), (_, name, params) => {
         names.add(name);
