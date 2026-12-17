@@ -13,29 +13,42 @@ part(() => {
 
   function v3ToolsSetup() {                                 // 장면을 만들 때 한 번: 구멍 강조판 · 선택 테두리 · 구멍 묶음표
     const T = v3T;
-    v3Hl = new T.InstancedMesh(new T.PlaneGeometry(.82, .82).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .62, depthWrite: false }), 64);
-    v3Hl.count = 0; v3Hl.renderOrder = 2; v3Hl.frustumCulled = false; v3.scene.add(v3Hl);
+    v3Hl = document.createElement('canvas'); v3Hl.className = 'v3d-hl'; v3.renderer.domElement.after(v3Hl);   // 구멍 강조는 3D 위에 덧그림: 마우스만 움직일 때 3D를 다시 그리지 않아 말풍선이 안 끊김
     v3SelBox = new T.Box3Helper(new T.Box3(), new T.Color('#d42a25')); v3SelBox.visible = false; v3.scene.add(v3SelBox);
     v3Nets = new Map(); for (const sp of v3.spots) { const k = v3Net(sp); if (!v3Nets.has(k)) v3Nets.set(k, []); v3Nets.get(k).push(sp); }
   }
   const v3HoleName = ([x, y]) => isRail(y) ? `${y <= 1 ? '아래' : '위'} 전원 ${y === 0 || y === 13 ? '바깥' : '안쪽'} ${x + 1}` : unitHole(V3_ROWS[y - 2], x + 1);
   /* 구멍 강조: holes 와 이어진 구멍을 모두 칠함. color 를 안 주면 지움 */
+  let v3Marked = [], v3MarkColor = '';
   function v3Mark(holes, color = '#2bb36a') {
     if (!v3Hl) return;
-    const seen = new Set(), m4 = new v3T.Matrix4(); let n = 0;
-    for (const h of holes || []) for (const sp of v3Nets.get(v3Net(h)) || [h]) {
-      const key = sp[0] + ',' + sp[1]; if (seen.has(key) || n >= 64) continue; seen.add(key);
-      m4.setPosition(v3Pos(sp[0], sp[1], .06)); v3Hl.setMatrixAt(n++, m4);
+    const seen = new Map();
+    for (const h of holes || []) for (const sp of v3Nets.get(v3Net(h)) || [h]) if (seen.size < 64) seen.set(sp[0] + ',' + sp[1], sp);
+    if (!seen.size && !v3Marked.length) return;
+    v3Marked = [...seen.values()]; v3MarkColor = color; v3Paint();
+  }
+  function v3Paint() {                                      // 강조할 구멍을 지금 화면 위치에 칠함 (3D를 그릴 때마다도 부름)
+    if (!v3Hl) return;
+    const w = v3Stage.clientWidth, h = v3Stage.clientHeight, k = Math.min(devicePixelRatio || 1, 2), g = v3Hl.getContext('2d');
+    if (v3Hl.width !== Math.round(w * k) || v3Hl.height !== Math.round(h * k)) { v3Hl.width = Math.round(w * k); v3Hl.height = Math.round(h * k); }
+    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h); if (!v3Marked.length) return;
+    v3.camera.updateMatrixWorld(); g.globalAlpha = .62; g.fillStyle = v3MarkColor; g.beginPath();
+    for (const sp of v3Marked) {
+      const c = v3Pos(sp[0], sp[1], .06);
+      [[-.41, -.41], [.41, -.41], [.41, .41], [-.41, .41]].forEach(([dx, dz], n) => {
+        const p = c.clone(); p.x += dx; p.z += dz; p.project(v3.camera); g[n ? 'lineTo' : 'moveTo']((p.x + 1) / 2 * w, (1 - p.y) / 2 * h); });
+      g.closePath();
     }
-    if (!n && !v3Hl.count) return;
-    v3Hl.count = n; v3Hl.instanceMatrix.needsUpdate = true; v3Hl.material.color.set(color); if (!v3Hold) v3Draw();   // 끄는 중이면 부품을 옮길 때 같이 그림 (한 번만)
+    g.fill();
   }
   /* 구멍 정보 말풍선: 마우스가 움직일 때마다 바로 그 자리에 붙음(따라오며 늦지 않게). 구멍 사이를 지나도 잠깐은 그대로 두어 깜빡이지 않음 */
-  let v3TipKey = '', v3TipOff = 0;
+  let v3TipKey = '', v3TipOff = 0, v3TipSized = '', v3TipW = 0, v3TipH = 0;
   function v3TipAt(x, y) {                                  // pointermove 마다 부름: 위치만 옮김
     if (v3Tip.hidden) return;
     const r = v3Stage.getBoundingClientRect();
-    v3Tip.style.transform = `translate3d(${Math.round(x - r.left + 12)}px, ${Math.round(y - r.top + 14)}px, 0)`;
+    if (v3TipKey !== v3TipSized) { v3TipSized = v3TipKey; v3TipW = v3Tip.offsetWidth; v3TipH = v3Tip.offsetHeight; }   // 크기는 글자가 바뀔 때만 잼
+    const px = x - r.left, py = y - r.top, left = px + 12 + v3TipW > r.width ? px - 12 - v3TipW : px + 12, top = py + 14 + v3TipH > r.height ? py - 14 - v3TipH : py + 14;
+    v3Tip.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
   }
   function v3HoverHole(e, now) {                            // 빈 곳에 마우스를 올리면 가장 가까운 구멍과 이어진 구멍
     if (v3WireFrom && !e) return; const at = e && v3HoleAt(e, 1.6);   // 1.6: 가운데 홈(3칸)·전원줄 사이 홈 위에서도 가까운 구멍을 계속 보여 줌

@@ -913,7 +913,7 @@ part(() => {
       const low = now < v3.lowUntil;                       // 화면을 돌리거나 부품을 끄는 동안은 1배로 그려 빠르게, 멈추면 선명하게
       if (low !== v3.low && v3.sharp > 1) { v3.low = low; v3.renderer.setPixelRatio(low ? 1 : v3.sharp); v3.renderer.setSize(v3Stage.clientWidth, v3Stage.clientHeight, false); if (v3.fx) v3.fx.composer.setPixelRatio(low ? 1 : v3.sharp); }
       if (v3.fx) v3.fx.ao.enabled = !low;
-      v3Apply(); if (v3.fx) { v3.fx.bloom.enabled = v3.glowN > 0; v3.fx.composer.render(); } else { v3.camera.layers.enable(1); v3.renderer.render(v3.scene, v3.camera); v3.camera.layers.disable(1); }   // 효과 없이 그릴 땐 이름표(층 1)도 함께
+      v3Apply(); if (v3.fx) { v3.fx.bloom.enabled = v3.glowN > 0; v3.fx.composer.render(); } else { v3.camera.layers.enable(1); v3.renderer.render(v3.scene, v3.camera); v3.camera.layers.disable(1); } v3Paint();   // 효과 없이 그릴 땐 이름표(층 1)도 함께
       if (moving && !v3Stage.hidden) v3Raf = requestAnimationFrame(step);
       else if (v3.low) { clearTimeout(v3.sharpT); v3.sharpT = setTimeout(v3Draw, v3.lowUntil - now + 16); }
     });
