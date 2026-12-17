@@ -190,7 +190,7 @@ part(() => {
   }
 
   /* 회로 다시 따지기 (3D 모델로): 전원·신호 핀은 전류가 나오는 곳, GND는 들어가는 곳. 점퍼선·저항은 통로.
-     LED 하나는 '자기를 뺀 나머지'로 이었을 때 두 다리가 각각 나오는 곳과 GND에 닿으면 켜짐 (극성은 사진으로 알 수 없어 따지지 않음) */
+     LED 하나는 '자기를 뺀 나머지'로 이었을 때 두 다리가 각각 나오는 곳과 GND에 닿으면 켜짐 (사진 LED는 극성을 알 수 없어 따지지 않음. 보관함에서 꽂은 LED는 dir) */
   const v3Net = ([x, y]) => isRail(y) ? 'r' + y : groupOf(x, y) + x;
   const v3IsSrc = r => {
     if (unoOutputLevels) return r === '5V' || r === '3V3' || (unoOutputLevels[r] || 0) > .05;
@@ -220,13 +220,13 @@ part(() => {
     const src = new Set([...pins].filter(v3IsSrc).map(p => find('P' + p))), gnd = pins.has('GND') ? find('PGND') : null;
     const res = [...M.R, ...M.X.filter(x => x.t === 'P')].map(r => edge(r.legs[0], r.legs[1]))
       .concat(...M.X.filter(x => x.t === 'V').map(x => [[...edge(x.legs[0], x.legs[1]), x], [...edge(x.legs[1], x.legs[2]), x]]));   // 가변저항: 끝–가운데–끝
-    const loads = [...M.L, ...M.X.filter(x => x.t === 'B'), ...chans.flat()];
+    const loads = [...M.L.filter(l => !l.dir), ...M.X.filter(x => x.t === 'B'), ...chans.flat()];
     const diodes = M.X.filter(x => x.t === 'D').map(x => edge(x.legs[0], x.legs[1]));   // 첫 다리 → 띠 있는 둘째 다리로만. 커패시터는 직류를 막으므로 길이 아님
     /* NPN 트랜지스터(다리 C·B·E): 베이스에 전원이 닿으면 컬렉터 → 이미터로 흐름. 베이스 → 이미터는 늘 다이오드처럼 한 방향 */
     const npn = M.X.filter(x => x.t === 'N').map(x => ({ x, c: node(x.legs[0]), b: node(x.legs[1]), e: node(x.legs[2]), on: false }));
     npn.forEach(q => diodes.push([q.b, q.e]));
     const reach = (skip, noR, out) => {   // out: 빼고 볼 가변저항
-      const ways = diodes.concat(npn.filter(q => q.on).map(q => [q.c, q.e]));
+      const ways = diodes.concat(npn.filter(q => q.on).map(q => [q.c, q.e]), M.L.filter(l => l.dir && l !== skip).map(l => edge(l.legs[1], l.legs[0])));
       const both = (noR ? [] : res.filter(r => !out || r[2] !== out)).concat(loads.filter(p => p !== skip).map(p => edge(p.legs[0], p.legs[1])));
       const walk = (start, stop, back) => {   // start에서 갈 수 있는 곳. stop(반대쪽 전원)은 지나서 가지 않음
         const seen = new Set(start), todo = [...seen];
@@ -239,11 +239,12 @@ part(() => {
       return { hot: walk(src, k => k === gnd, false), sink: walk(gnd == null ? [] : [gnd], k => src.has(k), true) };
     };
     for (let k = 0; k < npn.length; k++) npn.forEach(q => { q.on = q.b !== gnd && reach(null).hot.has(q.b); });   // 앞 트랜지스터가 켜져야 뒤가 켜지는 경우까지 개수만큼 다시 봄
-    const powered = (p, noR, out) => { const f = reach(p, noR, out), a = node(p.legs[0]), b = node(p.legs[1]); return a !== b && ((f.hot.has(a) && f.sink.has(b)) || (f.hot.has(b) && f.sink.has(a))); };
+    const powered = (p, noR, out) => { const f = reach(p, noR, out), a = node(p.legs[0]), b = node(p.legs[1]), fwd = f.hot.has(b) && f.sink.has(a); return a !== b && (fwd || (!p.dir && f.hot.has(a) && f.sink.has(b))); };   // p.dir: 둘째 다리(양극) → 첫 다리(음극)로만
     const pots = M.X.filter(x => x.t === 'V');
     const lv = p => powered(p) ? pots.reduce((k, x) => powered(p, false, x) ? k : k * (x.pos ?? 1), 1) : 0;   // 밝기 0~1: 그 가변저항을 거쳐야만 켜지면 손잡이 값만큼
     const level = M.L.map(lv), on = level.map(k => k > 0);
     const over = M.L.map((l, i) => on[i] && powered(l, true));   // 저항을 모두 빼도 켜지면 저항 없이 전원에 바로 이어진 것 (실제로는 LED가 상함)
+    const rev = M.L.map((l, i) => { if (!l.dir || on[i]) return false; const f = reach(l), a = node(l.legs[0]), b = node(l.legs[1]); return a !== b && f.hot.has(a) && f.sink.has(b); });   // 보관함에서 꽂은 LED를 거꾸로 꽂음
     const rgbLv = chans.map(c => c.map(lv)), rgb = rgbLv.map(c => c.map(k => k > 0));
     const rgbOver = chans.map((c, i) => c.filter((ch, k) => rgb[i][k] && powered(ch, true)).flatMap(ch => ch.legs));
     const buzz = M.X.map(x => x.t === 'B' && powered(x));
@@ -262,7 +263,7 @@ part(() => {
     const mod = M.X.map(x => { const [v, g] = x.t === 'E' ? [x.legs[1], x.legs[0]] : x.t === 'U' ? [x.legs[0], x.legs[3]] : []; if (!v) return null;
       const a = node(v), b = node(g); return a === b ? 0 : src.has(a) && b === gnd ? 1 : a === gnd && src.has(b) ? -1 : 0; });
     const servo = M.X.map(x => { if (x.t !== 'E') return null; const k = node(x.legs[2]), p = Object.keys(unoServo).find(p => pins.has(p) && find('P' + p) === k); return p ? unoServo[p] : null; });   // 신호 다리에 이어진 핀의 각도
-    return { servo, mod, on, level, rgbLv, buzz, tr, rgb, rgbOver, over, shortAt, color, short: shortPins.length > 0, shortPins };
+    return { servo, mod, rev, on, level, rgbLv, buzz, tr, rgb, rgbOver, over, shortAt, color, short: shortPins.length > 0, shortPins };
   }
 
   /* ---------- 부품 그리기. 크기는 실제 부품 치수(mm ÷ 2.54) ----------
@@ -318,12 +319,13 @@ part(() => {
     }
     M.J.forEach((_, i) => v3Item('J', i)); M.R.forEach((_, i) => v3Item('R', i)); M.L.forEach((_, i) => v3Item('L', i)); M.X.forEach((_, i) => v3Item('X', i));
     if (M.ghost) { const o = new T.Mesh(new T.SphereGeometry(.9, 20, 12), v3CM({ color: 0xff3b30, transparent: true, opacity: .55 })); o.position.copy(v3Pos(M.ghost[0], M.ghost[1], 1.4)); g.add(o); }
-    for (const h of [...S.shortAt, ...M.L.flatMap((l, i) => S.over[i] ? l.legs : []), ...S.rgbOver.flat()]) {   // 문제 있는 곳: 구멍에 빨간 고리 (합선 · 저항 없이 직결된 LED)
+    for (const h of [...S.shortAt, ...M.L.flatMap((l, i) => S.over[i] || S.rev[i] ? l.legs : []), ...S.rgbOver.flat()]) {   // 문제 있는 곳: 구멍에 빨간 고리 (합선 · 저항 없이 직결된 LED)
       const o = new T.Mesh(v3Geo('warnring', () => new T.TorusGeometry(.9, .17, 8, 32)), new T.MeshBasicMaterial({ color: 0xff2015, depthTest: false, transparent: true })); o.rotation.x = Math.PI / 2; o.position.copy(v3Pos(h[0], h[1], .5)); o.renderOrder = 9; o.layers.set(1); g.add(o);   // 층 1: 부품에 가리지 않게 맨 위에
     }
     const lit = S.on.filter(Boolean).length, bits = [];
     if (M.J.length) bits.push(`점퍼선 ${M.J.length}`); if (M.R.length) bits.push(`저항 ${M.R.length}`);
     if (M.L.length) bits.push(M.L.length === 1 ? (lit ? 'LED 켜짐' : 'LED 꺼짐') : `LED ${M.L.length}개 중 ${lit}개 켜짐`);
+    if (S.rev.some(Boolean)) bits.push('⚠ LED 거꾸로');
     for (const x of M.X) if (x.t === 'V' && (x.pos ?? 1) < 1) bits.push(`손잡이 ${Math.round(x.pos * 100)}%`);
     for (const [t, name] of [['C', '커패시터'], ['D', '다이오드'], ['P', '조도 센서'], ['V', '가변저항']]) { const n = M.X.filter(x => x.t === t).length; if (n) bits.push(`${name} ${n}`); }
     for (const x of M.X) if (x.t === 'S') bits.push(x.on ? '버튼 눌림' : '버튼 안 눌림');
@@ -573,7 +575,7 @@ part(() => {
     if (kind === 'J') M.J.push({ a: { h: at }, b: { h: pick }, color: V3_PAL[M.pal++ % V3_PAL.length] });
     else if (kind === 'R') M.R.push({ legs: [at, pick] });
     else if (kind === 'X') M.X.push({ t: hue, legs });
-    else M.L.push({ legs: [at, pick], hue });
+    else M.L.push({ legs: [at, pick], hue, dir: true });   // 첫 다리 = 음극(깎인 쪽). 사진에서 알아본 LED는 방향을 모름
     return { k: kind, i: M[kind].length - 1, end: null };
   }
   function v3LiftUp(h) { v3Anim(160, k => { if (v3Hold === h && !h.settling) h.lift = Math.max(h.lift, V3_LIFT * k); }); }
