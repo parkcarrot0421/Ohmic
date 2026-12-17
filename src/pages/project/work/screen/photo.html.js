@@ -2,7 +2,7 @@ part(`
       <div class="work-main">
         <div class="cvgrip" aria-hidden="true"></div>
         <div class="warn" id="warn"></div>
-        <div class="linkslot" id="linkSlot"><div><div class="linkbar" id="linkBar"><span>구멍 두 곳을 차례로 눌러 점퍼선을 이어요</span><button type="button" id="linkClear">모두 지우기</button><button type="button" class="lb-done" id="linkDone">끝내기</button></div></div></div>
+        <div class="linkslot" id="linkSlot"><div><div class="linkbar" id="linkBar"><span>구멍 두 곳을 차례로 눌러 점퍼선 잇기</span><button type="button" id="linkClear">모두 지우기</button><button type="button" class="lb-done" id="linkDone">끝내기</button></div></div></div>
         <div class="stage-wrap">
         <div class="stage" id="stage">
           <canvas id="cv"></canvas>

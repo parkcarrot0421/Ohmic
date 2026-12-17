@@ -2,7 +2,7 @@ part(`
 <dialog class="camera-crop" id="cameraCrop" aria-labelledby="cameraCropTitle">
   <form method="dialog">
     <h2 id="cameraCropTitle">브레드보드 모퉁이 확인</h2>
-    <p id="cameraCropHint" role="status">네 점을 보드 모퉁이에 맞춰 주세요. 방향키로 조금씩 옮길 수 있어요.</p>
+    <p id="cameraCropHint" role="status">네 점을 보드 모퉁이에 맞추기 · 방향키로 미세 이동</p>
     <div class="camera-crop-frame" id="cameraCropFrame">
       <img id="cameraCropImage" alt="촬영한 브레드보드">
       <canvas id="cameraCropGuide" aria-hidden="true"></canvas>

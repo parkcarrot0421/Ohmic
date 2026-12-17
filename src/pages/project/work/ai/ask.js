@@ -41,7 +41,7 @@ part(() => {
         const issues = (c.live ? circuitIssues : rec && rec.snap && rec.snap.list) || [];   // 사진 아래에 뜨는 문제 안내
         if (issues.length) parts.push('Ohmic이 찾은 문제:\n' + issues.map(x => `- ${x.lv === 'err' ? '[문제]' : '[애매함]'} ${x.text}`).join('\n'));
         const rep = rec && rec.reports && rec.reports.map(x => '- ' + x.text).join('\n');
-        if (rep) parts.push('사용자가 적은 "인식이 틀렸어요":\n' + rep);
+        if (rep) parts.push('사용자가 적은 "인식 오류":\n' + rep);
         const code = ($('codeEd') && $('codeEd').value || '').trim();
         parts.push(code ? '아두이노 코드:\n```cpp\n' + code.slice(0, 6000) + '\n```' : '아두이노 코드: 아직 없음');
         return parts.join('\n\n');
@@ -53,14 +53,14 @@ part(() => {
         try {
           const text = await aiChat(msgs, { signal: ac.signal, onText: t => { if (my !== seq || !t) return; out.classList.remove('think'); out.textContent = tidy(t); log.scrollTop = log.scrollHeight; } });
           if (my !== seq) return;
-          out.classList.remove('think'); out.textContent = tidy(text) || '답이 비어 있어요. 다른 모델을 골라 보세요.';
+          out.classList.remove('think'); out.textContent = tidy(text) || '답 없음 · 다른 모델 선택';
           msgs.push({ role: 'assistant', content: text });
         } catch (e) {
           if (my !== seq) return;
           msgs.pop();                                         // 실패한 질문은 대화에 남기지 않음 (다시 보내면 사진도 다시 붙음)
           out.classList.remove('think');
-          if (e.name === 'AbortError') { if (!out.textContent || out.textContent === '생각 중') out.textContent = '멈췄어요'; out.classList.add('cut'); return; }
-          out.classList.add('err'); out.textContent = e.message || 'AI가 답하지 못했어요';
+          if (e.name === 'AbortError') { if (!out.textContent || out.textContent === '생각 중') out.textContent = '중단됨'; out.classList.add('cut'); return; }
+          out.classList.add('err'); out.textContent = e.message || 'AI 응답 실패';
           const b = document.createElement('button'); b.type = 'button'; b.className = 'ai-set'; b.textContent = 'AI 설정 열기';
           b.addEventListener('click', () => { close(); openSettings('ai'); }); out.append(b);
         } finally { if (my === seq) { ac = null; busy(false); input.focus({ preventScroll: true }); } }
@@ -85,7 +85,7 @@ part(() => {
         let rec = c.rec, img = null;
         try { if (!rec && c.rid) rec = await photoRec(c.rid); img = await photoOf(rec, c.live); } catch {}
         if (my !== seq || pop.hidden) return;
-        if (!img) { bubble('ai err', '사진을 읽지 못했어요'); return; }
+        if (!img) { bubble('ai err', '사진 읽기 실패'); return; }
         bubble('me', '회로 점검');
         msgs = [{ role: 'system', content: AI_SYSTEM }];
         send([{ type: 'text', text: AI_FIRST + '\n\n' + contextText(c, rec) }, { type: 'image_url', image_url: { url: img } }]);

@@ -18,7 +18,7 @@ part(() => {
       reopen(ref) { change(ref.rid, ref.id, n => { n.ok = false; delete n.fix; }); follow(); },
       async remove(ref) {
         const n = find(ref.rid, ref.id); if (!n) return;
-        if (n.steps.length && !(await askUser({ title: '이 메모를 삭제할까요?', desc: `적은 글 ${n.steps.length}개도 함께 삭제되고 되돌릴 수 없어요.`, ok: '길게 눌러 삭제', danger: true, hold: true }))) return;
+        if (n.steps.length && !(await askUser({ title: '메모 삭제', desc: `적은 글 ${n.steps.length}개도 함께 삭제 · 되돌릴 수 없음.`, ok: '길게 눌러 삭제', danger: true, hold: true }))) return;
         commit(ref.rid, l => l.filter(q => q.id !== ref.id)); follow();
       },
     };

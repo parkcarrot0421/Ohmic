@@ -3,11 +3,11 @@ part(() => {
      캔버스 카드 팝업의 '편집'에서 시작. 점퍼선을 끌면 옮겨지고(머리) 휘어지며(선), 밖에서 오는 끝을 끌면 사진 테두리를 따라 움직임. 우클릭하면 오른쪽 수정 바가 나옴.
      끌어 놓을 때마다 회로를 다시 계산하고 저장함. 원본 사진은 바뀌지 않음 */
   (() => {
-    const WHY = { over: '다른 선과 겹쳐 있어 옮길 수 없어요', part: '부품과 겹쳐 있어 옮길 수 없어요', shape: '선의 모양을 알아보지 못했어요' };
+    const WHY = { over: '다른 선과 겹쳐 옮길 수 없음', part: '부품과 겹쳐 옮길 수 없음', shape: '선 모양 인식 실패' };
     let E = null, starting = 0, runs = 0, saving = Promise.resolve(); const kept = new Map();   // kept: 나눠 둔 층 (같은 사진을 다시 편집할 때 바로 열림. 최근 3장)
     const grid = document.querySelector('.work-grid'), clone = s => ({ e: s.e.map(e => ({ ...e })), bx: s.bx, by: s.by, out: s.out ? s.out.slice() : null });
     const bar = document.createElement('div'); bar.className = 'linkslot wire-slot';
-    bar.innerHTML = '<div><div class="linkbar"><span>점퍼선을 끌어 옮기고, 우클릭해 모양을 바꿔요</span><button type="button" data-wr="undo">되돌리기</button><button type="button" data-wr="reset">처음으로</button><button type="button" class="lb-done" data-wr="done">끝내기</button></div></div>';
+    bar.innerHTML = '<div><div class="linkbar"><span>점퍼선: 끌어 옮기기 · 우클릭 모양 변경</span><button type="button" data-wr="undo">되돌리기</button><button type="button" data-wr="reset">처음으로</button><button type="button" class="lb-done" data-wr="done">끝내기</button></div></div>';
     const say = bar.querySelector('span'), [bUndo, bReset] = bar.querySelectorAll('button');
 
     function liveData() {
@@ -24,17 +24,17 @@ part(() => {
       let J = null, old = [];
       setBusy(BUSY);
       try {
-        if (c.live) { if (!cells.length || (!wires.length && !ledLegsOf(led))) { toast('옮길 수 있는 점퍼선이 없어요'); return; } J = liveData(); old = moves; }
-        else { const got = await wireSource(c.rid); if (!got) { toast('사진을 불러오지 못했어요'); return; } J = got.J; old = got.moves; }
-        if (my !== starting || (!J.wires.length && !J.led)) { if (my === starting) toast('옮길 수 있는 점퍼선이 없어요'); return; }
+        if (c.live) { if (!cells.length || (!wires.length && !ledLegsOf(led))) { toast('옮길 수 있는 점퍼선 없음'); return; } J = liveData(); old = moves; }
+        else { const got = await wireSource(c.rid); if (!got) { toast('사진 불러오기 실패'); return; } J = got.J; old = got.moves; }
+        if (my !== starting || (!J.wires.length && !J.led)) { if (my === starting) toast('옮길 수 있는 점퍼선 없음'); return; }
         const key = `${c.rid}|${J.w}x${J.h}|` + J.wires.map(v => v.holes.join('/') + ':' + v.px.length).join(';') + '|' + (J.led ? J.led.legs.map(t => t[2] + ',' + t[3]).join('/') : '');
-        let L = kept.get(key); if (!L) { L = await splitAsync(J); if (!L) { toast('점퍼선을 나누지 못했어요'); return; } }
+        let L = kept.get(key); if (!L) { L = await splitAsync(J); if (!L) { toast('점퍼선 나누기 실패'); return; } }
         kept.delete(key); kept.set(key, L); if (kept.size > 3) kept.delete(kept.keys().next().value);
         if (my !== starting || !c.main.isConnected || !workArea.classList.contains('canvas') || (c.live && imgData && imgData.width !== J.w)) return;
-        const LW = L.wires; if (!LW.some(v => v.ok) && !L.led.ok) { toast(LW.length && (LW.length === 1 || LW.every(v => v.why === LW[0].why)) ? WHY[LW[0].why] : '옮길 수 있는 점퍼선이 없어요'); return; }
+        const LW = L.wires; if (!LW.some(v => v.ok) && !L.led.ok) { toast(LW.length && (LW.length === 1 || LW.every(v => v.why === LW[0].why)) ? WHY[LW[0].why] : '옮길 수 있는 점퍼선 없음'); return; }
         open(c, J, L, old);
-        if (c.live && L.led.ok && led && !led.was && !(led.legs[0] && led.legs[1])) toast('LED 다리 자리는 짐작했어요 · 다르면 끌어서 맞춰 주세요');
-      } catch (err) { console.warn('점퍼선 편집:', err); if (my === starting) toast('점퍼선을 나누지 못했어요'); }
+        if (c.live && L.led.ok && led && !led.was && !(led.legs[0] && led.legs[1])) toast('LED 다리 자리는 추정 · 다르면 끌어서 맞추기');
+      } catch (err) { console.warn('점퍼선 편집:', err); if (my === starting) toast('점퍼선 나누기 실패'); }
       finally { if (run === runs && busyBar.lastElementChild.textContent === BUSY) setBusy(''); }
     }
     function open(c, J0, L, old) {
@@ -53,7 +53,7 @@ part(() => {
       E.ro = new ResizeObserver(fit); E.ro.observe(photo); fit();
       paint(); lines(); sync();
       c.main.prepend(bar); void bar.offsetWidth; syncBar(bar, bar.querySelector('.linkbar'), true); c.main.classList.add('wiring');
-      say.textContent = E.D ? (W.some(w => w.ok) ? '끌어서 옮기고, 점퍼선은 우클릭으로 모양을, LED는 R로 방향을 바꿔요' : 'LED를 끌어 옮기고, R로 방향을 바꿔요') : '점퍼선을 끌어 옮기고, 우클릭해 모양을 바꿔요';
+      say.textContent = E.D ? (W.some(w => w.ok) ? '끌어 옮기기 · 점퍼선 우클릭: 모양 · LED R: 방향' : 'LED 끌어 옮기기 · R: 방향') : '점퍼선 끌어 옮기기 · 우클릭: 모양';
       canvasFocus(c.main); listen(ui); watch(E);
     }
     /* 꽂힌 구멍(now)에 맞게 옮겨진 거리를 다시 셈 */
@@ -102,7 +102,7 @@ part(() => {
     function persist(S2) {                                  // 예전 사진: 옮긴 내용을 그 사진 기록에
       clearTimeout(S2.saveT); const c = S2.top, mv = result(S2);
       const img = mv.length ? c.toDataURL('image/jpeg', .92) : '';
-      saving = saving.then(() => saveWires(S2.rid, mv, img)).catch(() => { toast('저장하지 못했어요'); });
+      saving = saving.then(() => saveWires(S2.rid, mv, img)).catch(() => { toast('저장 실패'); });
     }
     const home = w => { const q = w.L.rig.c[w.L.rig.c.length - 1]; return wrEdge(q[0], q[1], E.J.w, E.J.h); };
     function setOut(w, x, y) {                              // 밖에서 오는 끝을 가장 가까운 테두리로. 처음 자리 가까이에 오면 처음 자리로
@@ -164,7 +164,7 @@ part(() => {
         const c = cell(p0[0] + v[0], p0[1] + v[1]); if (!c || used.has(c.x + ',' + c.y)) continue;
         mark(); D.now = p0 === a ? [a.slice(), [c.x, c.y]] : [[c.x, c.y], b.slice()]; paint(); lines(); commit(); return;
       }
-      toast('LED를 돌릴 자리가 없어요');
+      toast('LED 돌릴 자리 없음');
     }
     function select(w, k = 0, show = true) { E.sel = w; E.end = w && k < w.s.e.length ? k : 0; lines(); panel(!!w && show); }
     function listen(ui) {
@@ -257,7 +257,7 @@ part(() => {
     const place = () => {                                  // 위치 칸에 적은 구멍으로
       if (!E || !E.sel) return; const x = parseInt($('wrX0').value, 10), y = rowOf($('wrY0').value), w = E.sel, k = E.end; if (x === w.now[k][0] && y === w.now[k][1]) return;
       const c = y === null ? null : E.J.cells.find(q => q.x === x && q.y === y), ok = c && holeNear(c.px, c.py, w, k) === c;
-      if (!ok) { toast(!c ? '그런 구멍이 없어요' : '그 구멍에는 꽂을 수 없어요'); document.activeElement.blur(); fill(); return; } mark(); drop(w, k, c);
+      if (!ok) { toast(!c ? '없는 구멍' : '꽂을 수 없는 구멍'); document.activeElement.blur(); fill(); return; } mark(); drop(w, k, c);
     };
     $('wrX0').addEventListener('change', place); $('wrY0').addEventListener('change', place);
     pn.querySelectorAll('.wr-pad').forEach(b => {

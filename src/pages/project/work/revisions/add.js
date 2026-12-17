@@ -1,7 +1,7 @@
 part(() => {
     async function addRevision(file) {
       const par = currentRec; if (!file || !par || !currentId) return;
-      if (!(file.type.startsWith('image/') || /\.(jpe?g|jfif|png|webp|gif|bmp)$/i.test(file.name))) { notify('이미지 파일을 올려주세요.'); return; }
+      if (!(file.type.startsWith('image/') || /\.(jpe?g|jfif|png|webp|gif|bmp)$/i.test(file.name))) { notify('이미지 파일만 가능.'); return; }
       const d = captureSnap(); if (!d) return;
       par.snap = d; par.sum = d.sum || par.sum; await saveRec(par);   // 지금 사진을 먼저 얼려 두고
       handle(file, { parent: par.id, seq: stateSeq });                                // 수정본을 같은 방식으로 새로 분석

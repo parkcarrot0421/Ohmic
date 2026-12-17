@@ -1,7 +1,7 @@
 part(() => {
     function resultHtml(box, list, need) {                  // 말풍선을 새 판단으로 바꾼 모습 (문제 있음 / 핀 선택 안내 / 이상 없음)
       const c = box.cloneNode(true), rb = c.querySelector('.rb'); c.querySelectorAll('.rlist').forEach(n => n.remove()); if (!rb) return c.innerHTML;
-      const f = list[0], text = f ? f.text : need ? '바깥에서 오는 점퍼선의 연결 핀을 선택해 주세요' : '', a = rb.querySelector('.rans'), n = list.length - 1;
+      const f = list[0], text = f ? f.text : need ? '바깥 점퍼선의 연결 핀 선택' : '', a = rb.querySelector('.rans'), n = list.length - 1;
       rb.classList.remove('danger', 'amber', 'ok', 'guide', 'expandable'); rb.classList.add(f ? (f.lv === 'err' ? 'danger' : 'amber') : need ? 'guide' : 'ok');
       rb.title = ''; rb.setAttribute('aria-label', text || '분석 완료'); rb.style.opacity = '1'; rb.style.transform = '';
       rb.querySelectorAll('.rgoo i').forEach(d => { d.style.transform = 'scale(0)'; });

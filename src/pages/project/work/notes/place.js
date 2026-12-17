@@ -20,12 +20,12 @@ part(() => {
         if (linking) { setLinking(false); applyRoles(); }
         closePick(); $('tip').style.display = 'none'; cv.style.cursor = '';
         mode = { move }; document.body.classList.add('noting');
-        if (matchMedia('(hover: none)').matches) toast('사진에서 메모를 붙일 자리를 눌러 주세요');   // 터치 화면에는 포인터가 없어 글로 안내
+        if (matchMedia('(hover: none)').matches) toast('사진에서 메모 붙일 자리 누르기');   // 터치 화면에는 포인터가 없어 글로 안내
       };
       function place(main, e) {
         const r = main.querySelector('.stage canvas').getBoundingClientRect(), { move } = mode; end(); toastBar.hidden = true;
         const x = clamp((e.clientX - r.left) / r.width, 0, 1), y = clamp((e.clientY - r.top) / r.height, 0, 1);
-        if (!(move ? noteUI.move(move, main, x, y) : noteUI.add(main, x, y))) toast('메모 자리를 저장하지 못했어요');
+        if (!(move ? noteUI.move(move, main, x, y) : noteUI.add(main, x, y))) toast('메모 자리 저장 실패');
       }
       document.addEventListener('pointerdown', e => {
         if (!mode || e.button === 1) return;               // 가운데 버튼은 캔버스 화면 이동

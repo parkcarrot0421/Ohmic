@@ -4,7 +4,7 @@ part(() => {
     const cornerButtons = [...cropFrame.querySelectorAll('.camera-corner')];
     const CORNER_DEFAULT = [[.025, .025], [.975, .025], [.975, .975], [.025, .975]];
     const RECT_UNIT = [[0, 0], [1, 0], [1, 1], [0, 1]];
-    const CORNER_HINT = '네 점을 보드 모퉁이에 맞춰 주세요. 방향키로 조금씩 옮길 수 있어요.';
+    const CORNER_HINT = '네 점을 보드 모퉁이에 맞추기 · 방향키로 미세 이동';
 
     function validCameraCorners(points) {
       if (points.length !== 4 || !points.every(point => point.length === 2 && point.every(v => Number.isFinite(v) && v >= 0 && v <= 1))) return false;
@@ -45,7 +45,7 @@ part(() => {
 
     async function rectifyCameraPhoto(image, points, file) {
       const transform = fitHomography(RECT_UNIT, points);
-      if (!transform) throw Error('보드 모퉁이를 다시 맞춰 주세요.');
+      if (!transform) throw Error('보드 모퉁이 다시 맞추기.');
       const sourceWidth = image.naturalWidth || image.width, sourceHeight = image.naturalHeight || image.height;
       const scale = Math.min(1, 2300 / Math.max(sourceWidth, sourceHeight));
       const sourceCanvas = document.createElement('canvas');
@@ -80,7 +80,7 @@ part(() => {
       }
       ctx.putImageData(frame, 0, 0);
       const blob = await new Promise(resolve => out.toBlob(resolve, 'image/jpeg', .94));
-      if (!blob) throw Error('사진을 보정하지 못했어요. 원본을 사용할 수 있어요.');
+      if (!blob) throw Error('사진 보정 실패 · 원본 사용 가능.');
       return new File([blob], file.name, { type: blob.type, lastModified: file.lastModified });
     }
 
@@ -170,7 +170,7 @@ part(() => {
           result = await rectifyCameraPhoto(image, points, file);
           if (cropDialog.open) cropDialog.close('rectified');
         } catch (error) {
-          cropHint.textContent = error.message || '사진 보정에 실패했어요. 원본을 사용할 수 있어요.';
+          cropHint.textContent = error.message || '사진 보정 실패 · 원본 사용 가능.';
         } finally {
           actions.forEach(button => { button.disabled = false; });
           saving = false;

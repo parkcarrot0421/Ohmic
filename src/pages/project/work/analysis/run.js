@@ -58,7 +58,7 @@ part(() => {
               ` [${GROUP_NAMES.map(g => `${g} ${fit.groups[g]}`).join(' / ')}]` +
               (fit.dropped ? ` 격자 밖이라 버린 점 ${fit.dropped}개(글자 등).` : '');
     } else if (res.pts.length) {
-      extra = ' 좌표 격자를 맞추지 못해 점만 표시했어요(보드 전체가 보이게 찍어주세요).';
+      extra = ' 좌표 격자 맞추기 실패로 점만 표시(보드 전체가 보이게 촬영).';
     }
     plug = null; ({ resistor, wires, wireId, led } = P); hover = -1; wireId0 = null; if (!quiet) pick.classList.remove('on');
     if (cells.length) {
@@ -76,7 +76,7 @@ part(() => {
     if (quiet) { analysis = { detected: fit ? fit.detected : null, inferred: fit ? fit.inferred : 0, covered: fit ? fit.covered || 0 : 0, dropped: fit ? fit.dropped : 0, groups: fit ? fit.groups : null, digits: res.digits || 0, ms: 0 }; applyRoles(); return; }
     baseMsg = holes.length
       ? `분석 완료 (${Math.round(performance.now() - t)}ms).${res.digits ? ` 숫자·알파벳 모양 ${res.digits}개 제외.` : ''}${extra}`
-      : '구멍을 찾지 못했어요. 브레드보드가 크게 나오도록 정면에서 밝게 찍어 보세요.';
+      : '구멍 찾기 실패 · 브레드보드가 크게 나오게 정면에서 밝게 촬영';
     analysis = { detected: fit ? fit.detected : null, inferred: fit ? fit.inferred : 0, covered: fit ? fit.covered || 0 : 0, dropped: fit ? fit.dropped : 0, groups: fit ? fit.groups : null, digits: res.digits || 0, ms: Math.round(performance.now() - t) };
     num.textContent = holes.length;
     applyRoles();

@@ -7,7 +7,7 @@ part(() => {
 
     const core = $('dzCore'), g = $('dzG'), ring = $('dzRing'), arc = $('dzArc'), up = $('dzUp'), pct = $('dzPct'), ok = $('dzOk'), tick = $('dzTick');
     const CIRC = 2 * Math.PI * 33, DUR = 2.1;
-    const IDLE_T = '브레드보드 사진 올리기', IDLE_S = '클릭하거나 사진을 끌어다 놓으세요';
+    const IDLE_T = '브레드보드 사진 올리기', IDLE_S = '클릭 또는 끌어다 놓기';
     arc.style.strokeDasharray = CIRC.toFixed(2);
 
     const line = id => { const el = $(id); return { el, cur: el.firstElementChild, old: null, o: S(1, 360, 30) }; };

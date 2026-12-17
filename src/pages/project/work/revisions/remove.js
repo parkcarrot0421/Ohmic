@@ -16,13 +16,13 @@ part(() => {
       if (liveGone) { flushState(); clearTimeout(snapT); }   // 저장을 기다리던 핀·점퍼선까지 남긴 뒤 지움
       const anims = reduceMotion ? [] : fade.map(e => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease', fill: 'forwards' }));
       const [res] = await Promise.all([dropRecs(ids).catch(() => null), new Promise(r => setTimeout(r, anims.length ? 210 : 0))]);
-      if (!res) { anims.forEach(a => a.cancel()); notify('삭제하지 못했어요.'); return; }
+      if (!res) { anims.forEach(a => a.cancel()); notify('삭제 실패.'); return; }
       if (!res.recs.length) { anims.forEach(a => a.cancel()); return; }
       const i = order.indexOf(cur.id), near = liveGone ? [...order.slice(0, i).reverse(), ...order.slice(i + 1)].find(still) || null : null;   // 지금 사진을 지우면 대신 열 사진 (앞쪽 먼저)
       const n = res.recs.length, job = { pid, ids, recs: res.recs, links: res.links, live: liveGone ? cur.id : null, near, view, gone: true };
       job.undo = () => undoRemove(job); job.redo = () => removeRevs(job.ids, true);
       if (canvasUndo) canvasUndo.push(job, redo);
-      job.pill = showUndo({ text: n > 1 ? `사진 ${n}장을 삭제했어요` : '사진을 삭제했어요', onCommit: () => {}, onUndo: job.undo });
+      job.pill = showUndo({ text: n > 1 ? `사진 ${n}장 삭제됨` : '사진 삭제됨', onCommit: () => {}, onUndo: job.undo });
       if (currentId !== pid || currentRec !== cur) return;   // 지우는 사이에 다른 프로젝트나 사진으로 옮겼으면 화면은 그대로
       if (inCv) canvasClose(ids);                            // 캔버스: 아래 카드들이 빈 자리를 메우며 올라옴
       if (liveGone) {                                        // 지금 사진을 지우면 가장 가까운 남은 사진(앞쪽 먼저)을 지금 사진으로 엶. 없으면 빈 작업 화면
@@ -39,7 +39,7 @@ part(() => {
     function undoRemove(job) {                              // 알약을 누르거나 ⌘Z
       if (!job.gone) return; job.gone = false;
       const top = canvasUndo ? canvasUndo.drop(job) : false;
-      if (job.pill) job.pill.settle('되돌렸어요');
+      if (job.pill) job.pill.settle('되돌림');
       inLane(() => restoreNow(job, top));
     }
     async function restoreNow(job, top) {                   // 지운 기록과 앞뒤 연결을 되살리고, 지금 사진이었으면 다시 엶
@@ -53,7 +53,7 @@ part(() => {
             const g = st.get(l.id); g.onsuccess = () => { if (g.result) { g.result.parentId = l.parentId; st.put(g.result); } };
           });
         });
-      } catch { toast('되돌리지 못했어요'); return; }
+      } catch { toast('되돌리기 실패'); return; }
       if (currentId !== job.pid) return;
       if (currentRec) { chainStay = true; try { await renderRevs(); } finally { chainStay = false; } }
       if (canvasUndo) canvasUndo.back(job.view, job.ids, top);

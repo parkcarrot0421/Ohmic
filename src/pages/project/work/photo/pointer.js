@@ -6,7 +6,7 @@ part(() => {
       for (const c of cells) { const d = Math.hypot(c.px - mx, c.py - my); if (d < bd) { bd = d; best = c; } }
       if (!best) return;
       const key = best.x + ',' + best.y;
-      if (!linkFrom) { linkFrom = key; render(); msg.textContent = `(${best.x}, ${best.y}) 선택. 반대쪽 끝 구멍을 누르세요.`; return; }
+      if (!linkFrom) { linkFrom = key; render(); msg.textContent = `(${best.x}, ${best.y}) 선택 · 반대쪽 끝 구멍 누르기.`; return; }
       if (key !== linkFrom) { manual.push([linkFrom, key]); onStateChanged(); }
       linkFrom = null; applyRoles(); render(); return;               // 연속으로 여러 개 연결 가능
     }
@@ -43,7 +43,7 @@ part(() => {
   $('copy').addEventListener('click', async () => {
     const json = JSON.stringify(cells.map(c => ({ x: c.x, y: c.y, px: Math.round(c.px), py: Math.round(c.py), group: c.group, v5: !!c.net, gnd: !!c.gnd, signal: c.sig || null, afterResistor: !!c.out })));
     try { await navigator.clipboard.writeText(json); copyFeedback(1); }
-    catch { toast('복사하지 못했어요. 브라우저에서 복사를 허용해 주세요'); copyFeedback(2); }
+    catch { toast('복사 실패 · 브라우저에서 복사 허용 필요'); copyFeedback(2); }
   });
 
 });

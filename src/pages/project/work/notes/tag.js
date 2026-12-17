@@ -41,7 +41,7 @@ part(() => {
       [el, t.pin, t.wire].forEach(x => x.style.setProperty('--c', t.color));
       t.pin.style.left = t.pos[0] * 100 + '%'; t.pin.style.top = t.pos[1] * 100 + '%'; t.pin.classList.toggle('carry', t.carry && !n.ok); t.pin.classList.toggle('ok', !!n.ok);
       el.style.order = Math.round(t.pos[0] * 1000); el.classList.toggle('ok', !!n.ok); el.classList.toggle('op', t.open);
-      const first = n.steps[0], fixed = n.steps.filter(x => x.k === '고침').pop(), title = first ? (n.ok && !t.open && fixed ? fixed.t : first.t) : '무엇이 문제인가요?';
+      const first = n.steps[0], fixed = n.steps.filter(x => x.k === '고침').pop(), title = first ? (n.ok && !t.open && fixed ? fixed.t : first.t) : '문제 내용';
       q('.nt-x b').textContent = title; q('.nt-x small').textContent = t.carry ? `${tagName(t.rid)}에서 이어짐` : ''; q('.nt-led').setAttribute('aria-label', n.ok && !t.sending ? '고침' : '푸는 중');
       q('.nt-top').setAttribute('aria-expanded', String(t.open)); t.pin.setAttribute('aria-expanded', String(t.open)); t.pin.setAttribute('aria-label', '메모: ' + title);
       const ol = q('.nt-tl'), sig = JSON.stringify([timeline(t, n), n.ok]);

@@ -14,7 +14,7 @@ part(() => {
     if (!cells.length) return;
     setLinking(!linking);
     if (linking) showPhoto($('linkSlot').parentElement);
-    if (linking) msg.textContent = '점퍼선의 한쪽 끝이 꽂힌 구멍을 누르고, 이어서 반대쪽 끝 구멍을 누르세요.'; else applyRoles();
+    if (linking) msg.textContent = '점퍼선 한쪽 끝 구멍, 이어서 반대쪽 끝 구멍 누르기.'; else applyRoles();
   });
   document.addEventListener('keydown', e => {              // Esc: 점퍼 연결 창을 먼저 닫음 (메뉴나 팝업이 떠 있으면 그쪽이 먼저)
     if (e.key !== 'Escape' || !linking || document.body.classList.contains('noting') || pjDialog.open || setDialog.open || pick.classList.contains('on') || workArea.hidden || !workArea.offsetParent) return;
@@ -24,6 +24,6 @@ part(() => {
     setLinking(false); applyRoles();
   }, true);
   $('linkDone').addEventListener('click', () => { if (linking) setLinking(false), applyRoles(); });
-  const askClear = (n, what) => askUser({ title: '모두 지울까요?', desc: `${what} ${n}개를 지워요. 되돌릴 수 없어요.`, ok: '모두 지우기', danger: true });
+  const askClear = (n, what) => askUser({ title: '모두 삭제', desc: `${what} ${n}개 삭제 · 되돌릴 수 없음.`, ok: '모두 지우기', danger: true });
   $('linkClear').addEventListener('click', async () => { const id = liveRec(); if (!manual.length || !(await askClear(manual.length, '직접 이은 점퍼선')) || liveRec() !== id) return; manual = []; linkFrom = null; onStateChanged(); applyRoles(); render(); });
 });

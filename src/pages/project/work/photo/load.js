@@ -1,6 +1,6 @@
 part(() => {
   function handle(file, opts = {}) {
-    if (!file || !(file.type.startsWith('image/') || /\.(jpe?g|jfif|png|webp|gif|bmp)$/i.test(file.name))) { notify('이미지 파일을 올려주세요.'); return; }
+    if (!file || !(file.type.startsWith('image/') || /\.(jpe?g|jfif|png|webp|gif|bmp)$/i.test(file.name))) { notify('이미지 파일만 가능.'); return; }
     if (!opts.photoId) workEmpty.classList.remove('restoring');
     if (!opts.photoId && !opts.state && !opts.go && recogGet('auto') === 'off') { askAnalyze(file, opts); return; }   // 설정 › 인식 › 사진 올리면 바로 분석 끔
     const fail = () => {
@@ -39,8 +39,8 @@ part(() => {
     dlg.showModal();
   }
   function badImage(file) {
-    return /heic|heif/i.test(file.type + file.name) ? 'HEIC 사진은 열 수 없어요. JPEG나 PNG로 저장해서 올려주세요.'
-      : `사진을 열 수 없어요 (${file.name}). 파일이 손상됐거나 지원하지 않는 형식일 수 있어요.`;
+    return /heic|heif/i.test(file.type + file.name) ? 'HEIC 사진 열기 불가 · JPEG나 PNG로 저장해 올리기.'
+      : `사진 열기 실패 (${file.name}) · 파일 손상 또는 지원하지 않는 형식.`;
   }
   function decodeImage(file) {                 // 1순위: 데이터 URL → <img> (blob URL 차단 환경에서도 동작), 2순위: createImageBitmap
     return new Promise((res, rej) => {

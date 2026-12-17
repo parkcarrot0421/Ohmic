@@ -4,13 +4,13 @@ part(() => {
       const a = gi(t.rid), me = gi(t.g.rid), b = me > a ? me : groups.length - 1; if (a < 0 || b <= a) return '';
       const part = {}; for (let i = a; i < b; i++) realDiff(i).split(' · ').forEach(x => { const m = x.match(/^(.+) ([+−])(\d+)$/); if (m) part[m[1]] = [m[2], m[3]]; });
       const has = k => part[k], plus = k => part[k] && part[k][0] === '+';
-      if (has('저항')) return plus('저항') ? '저항을 넣으니까 해결됐어요.' : '저항을 빼니까 해결됐어요.';
-      if (has('LED')) return plus('LED') ? 'LED를 다시 꽂으니까 해결됐어요.' : 'LED를 빼니까 해결됐어요.';
-      if (has('점퍼선')) return plus('점퍼선') ? `점퍼선 ${part['점퍼선'][1]}개를 더 꽂으니까 해결됐어요.` : `점퍼선 ${part['점퍼선'][1]}개를 빼니까 해결됐어요.`;
-      if (plus('GND')) return 'GND를 연결하니까 해결됐어요.';
-      if (plus('5V')) return '5V를 연결하니까 해결됐어요.';
+      if (has('저항')) return plus('저항') ? '저항 추가로 해결.' : '저항 제거로 해결.';
+      if (has('LED')) return plus('LED') ? 'LED 다시 꽂아 해결.' : 'LED 제거로 해결.';
+      if (has('점퍼선')) return plus('점퍼선') ? `점퍼선 ${part['점퍼선'][1]}개 추가로 해결.` : `점퍼선 ${part['점퍼선'][1]}개 제거로 해결.`;
+      if (plus('GND')) return 'GND 연결로 해결.';
+      if (plus('5V')) return '5V 연결로 해결.';
       const now = groups[b].issues().map(i => i.text), lost = groups[a].issues().find(i => !now.includes(i.text));
-      return lost ? `"${lost.text}" 문제가 없어졌어요.` : '';
+      return lost ? `"${lost.text}" 문제 사라짐.` : '';
     }
     function suggest(t, composing) {
       const v = t.ta.value; t.ghost = '';
@@ -28,7 +28,7 @@ part(() => {
     function paint(t) {
       const mir = t.el.querySelector('.nt-mir'), gs = mir.querySelector('.gs'); mir.querySelector('.t').textContent = t.ta.value; gs.textContent = '';
       t.ta.setAttribute('aria-label', t.kind + ' 쓰기'); t.el.querySelector('.nt-ft span').textContent = '';
-      if (!t.ghost && !t.ta.value) { const h = document.createElement('i'); h.textContent = { 문제: '예: LED가 안 켜져요', 시도: '무엇을 해 봤나요?', 고침: '어떻게 고쳤나요?' }[t.kind]; gs.append(h); }
+      if (!t.ghost && !t.ta.value) { const h = document.createElement('i'); h.textContent = { 문제: '예: LED 안 켜짐', 시도: '해 본 것', 고침: '고친 방법' }[t.kind]; gs.append(h); }
       t.ghost.split(/( )/).forEach(w => {                  // 줄바꿈은 낱말 사이에서만
         if (w === ' ') { gs.append(' '); return; } if (!w) return;
         const o = document.createElement('span'); o.style.whiteSpace = 'nowrap'; [...w].forEach(c => { const e = document.createElement('span'); e.className = 'g'; e.textContent = c; o.append(e); }); gs.append(o);

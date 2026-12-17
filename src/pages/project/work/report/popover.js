@@ -2,13 +2,13 @@ part(() => {
     /* 인식이 틀렸어요: 누른 메뉴 줄이 그대로 커지며 작성 창이 되고, 저장하면 작은 알약으로 줄어듦 (Morph Popover) */
     let openWrong = () => {};
     (() => {
-      const el = document.createElement('div'); el.className = 'mp'; el.hidden = true; el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '인식이 틀렸어요');
+      const el = document.createElement('div'); el.className = 'mp'; el.hidden = true; el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '인식 오류');
       const key = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
-      el.innerHTML = `<div class="mp-title">${ic('<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>')}<span>인식이 틀렸어요</span></div>
+      el.innerHTML = `<div class="mp-title">${ic('<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>')}<span>인식 오류</span></div>
         <form class="mp-form"><ul class="mp-list" aria-label="전에 적은 내용"></ul>
-        <textarea maxlength="500" aria-label="틀린 점" placeholder="무엇이 틀렸나요?&#10;예: LED가 있는데 없다고 나와요"></textarea>
+        <textarea maxlength="500" aria-label="틀린 점" placeholder="틀린 점&#10;예: LED가 있는데 없다고 나옴"></textarea>
         <div class="mp-foot"><span class="mp-hint"><kbd>${key}</kbd><kbd>↵</kbd> 로 저장</span><button type="submit" disabled>저장</button></div></form>
-        <div class="mp-sent" role="status"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.75 8.25 7 10.5l4.25-4.75"/></svg><span>적어 뒀어요</span></div>`;
+        <div class="mp-sent" role="status"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.75 8.25 7 10.5l4.25-4.75"/></svg><span>기록됨</span></div>`;
       document.body.append(el);
       const form = el.querySelector('form'), ta = el.querySelector('textarea'), send = el.querySelector('[type=submit]'), list = el.querySelector('.mp-list'), sent = el.querySelector('.mp-sent');
       const sp = () => S(0, 224, 25.7), X = sp(), Y = sp(), W = sp(), H = sp(), R = sp(), A = S(1, 300, 34), all = [X, Y, W, H, R, A];   // 0.42초, 살짝 튕김
@@ -40,12 +40,12 @@ part(() => {
         items.slice().reverse().forEach(it => {
           const li = document.createElement('li'), t = document.createElement('span'), x = document.createElement('button');
           t.textContent = it.text; x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', '이 내용 지우기');
-          x.addEventListener('click', async () => { const id = rid; try { await dropReport(id, it.at); } catch { toast('지우지 못했어요'); return; } if (rid !== id || phase === 'idle') return; li.remove(); if (phase === 'open') { fit(); go(); ta.focus({ preventScroll: true }); } });
+          x.addEventListener('click', async () => { const id = rid; try { await dropReport(id, it.at); } catch { toast('삭제 실패'); return; } if (rid !== id || phase === 'idle') return; li.remove(); if (phase === 'open') { fit(); go(); ta.focus({ preventScroll: true }); } });
           li.append(t, x); list.append(li);
         });
       }
       openWrong = async c => {
-        if (!c.rid) { toast('저장된 사진이 아니라서 적을 수 없어요'); return; }
+        if (!c.rid) { toast('저장된 사진이 아니라 기록 불가'); return; }
         clearTimeout(timer); rid = c.rid; back = c.main.querySelector('.card-more'); origin = c.from;
         ta.value = drafts.get(rid) || ''; list.textContent = '';
         [[X, origin.left], [Y, origin.top], [W, origin.width], [H, origin.height], [R, 12], [A, 1]].forEach(([s, v]) => { s.x = s.t = v; s.v = 0; });
@@ -65,7 +65,7 @@ part(() => {
         if (e) e.preventDefault();
         const text = ta.value.trim(), id = rid; if (!text || phase !== 'open') return;
         setPhase('sending');
-        try { await addReport(id, text); } catch { setPhase('open'); toast('저장하지 못했어요. 다시 눌러 주세요'); ta.focus({ preventScroll: true }); return; }
+        try { await addReport(id, text); } catch { setPhase('open'); toast('저장 실패 · 다시 누르기'); ta.focus({ preventScroll: true }); return; }
         drafts.delete(id); ta.value = '';
         setPhase('sent'); W.t = sent.offsetWidth + 2; H.t = PILL; R.t = PILL / 2; go();
         if (back && back.isConnected) back.focus({ preventScroll: true });

@@ -14,14 +14,14 @@ part(() => {
     $('ciRes').textContent = !has ? '–' : resistor ? '있음' : '없음';
     $('ciLed').textContent = !has ? '–' : led ? '있음' : '없음';
     let note = '';
-    if (shorted) note = '⚠ 5V와 GND가 이어졌어요';
-    else if (resistor && !(legs && legs[0] && legs[1])) note = '저항 다리 끝을 찾지 못했어요';
-    else if (led && led.closed) note = 'LED가 GND까지 이어졌어요';
-    else if (resistor && resistor.closed) note = led && led.to ? 'LED와 저항을 거쳐 GND까지 이어졌어요' : '저항을 거쳐 GND까지 이어졌어요';
-    else if (led && led.to && resistor && legs && legs[0] && legs[1] && legs.every(t => t.out)) note = `LED와 저항을 거친 핀 ${out}개를 보라색으로 표시했어요`;
-    else if (led && led.to && out) note = `LED를 거친 핀 ${out}개를 보라색으로 표시했어요`;
-    else if (plug && resistor && out) note = `저항을 거친 핀 ${out}개를 보라색으로 표시했어요`;
-    else if (holes.length && !has) note = '격자를 맞추지 못했어요. 보드 전체가 보이게 찍어주세요';
+    if (shorted) note = '⚠ 5V·GND 연결됨';
+    else if (resistor && !(legs && legs[0] && legs[1])) note = '저항 다리 끝 못 찾음';
+    else if (led && led.closed) note = 'LED → GND 연결';
+    else if (resistor && resistor.closed) note = led && led.to ? 'LED·저항 → GND 연결' : '저항 → GND 연결';
+    else if (led && led.to && resistor && legs && legs[0] && legs[1] && legs.every(t => t.out)) note = `LED·저항을 거친 핀 ${out}개: 보라색`;
+    else if (led && led.to && out) note = `LED를 거친 핀 ${out}개: 보라색`;
+    else if (plug && resistor && out) note = `저항을 거친 핀 ${out}개: 보라색`;
+    else if (holes.length && !has) note = '격자 맞추기 실패 · 보드 전체가 보이게 촬영';
     if (circuitIssues.length) note = '';                   // 문제는 사진 아래 말풍선이 이미 알려줌
     $('ciNote').textContent = note; $('ciNote').hidden = !note; $('ciNote').classList.toggle('danger', shorted);
     const dl = $('ciDl'); dl.textContent = '';

@@ -56,7 +56,7 @@ part(() => {
       if (!rb || !text || !(rb.classList.contains('danger') || rb.classList.contains('amber'))) return [];
       const stored = parseInt(((d.querySelector('.rcount') || {}).textContent || '').replace('+', ''), 10) || 0;
       const list = [{ lv: rb.classList.contains('danger') ? 'err' : 'amb', text }, ...found.filter(i => i.text !== text)];
-      if (list.length - 1 < stored) list.push({ lv: 'amb', text: `예전에 저장된 기록이라 나머지 ${stored - (list.length - 1)}개는 내용을 불러올 수 없어요` });
+      if (list.length - 1 < stored) list.push({ lv: 'amb', text: `예전 저장 기록이라 나머지 ${stored - (list.length - 1)}개는 내용을 불러올 수 없음` });
       return list;
     };
     const oldFills = new Map();                             // 예전에 저장된 수정본(LED 유무·문제 목록이 없음): 사진을 한 번 다시 분석해 채워 둠

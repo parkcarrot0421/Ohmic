@@ -18,7 +18,7 @@ part(() => {
         v = await ask({ title: '파이 주소', desc: note, value: v, ok: '연결', placeholder: 'http://주소:5000/capture?t=토큰', max: 300, label: '라즈베리파이 주소' });
         if (v === null) return null;
         const u = piUrl(v); if (u) return u;
-        note = '끝에 ?t=토큰 이 있어야 해요.';
+        note = '끝에 ?t=토큰 필요';
       }
     }
     const piBar = document.createElement('div');           // 파이 화면에서 찍기를 기다리는 동안 아래에 뜨는 안내
@@ -35,16 +35,16 @@ part(() => {
     async function piGet(url, path, q, ms, sig) {
       const { r, body } = await piFetch(piApi(url, path, q), ms, sig);
       if (r.ok) return body;
-      throw piFail(r.status === 403 ? '토큰이 달라요. 다시 연결해 주세요' : r.status === 404 ? '파이를 업데이트해 주세요' : r.status === 503 ? '카메라 선을 확인해 주세요' : `파이 오류 (${r.status})`, r.status);
+      throw piFail(r.status === 403 ? '토큰 불일치 · 다시 연결' : r.status === 404 ? '파이 업데이트 필요' : r.status === 503 ? '카메라 선 확인' : `파이 오류 (${r.status})`, r.status);
     }
-    const piWhy = (e, url) => e && e.why ? e.why : e && e.name === 'AbortError' ? '파이가 응답하지 않아요'
-      : location.protocol === 'https:' && url.startsWith('http:') ? 'https 페이지에서는 파이에 연결할 수 없어요' : '파이에 연결할 수 없어요';
+    const piWhy = (e, url) => e && e.why ? e.why : e && e.name === 'AbortError' ? '파이 응답 없음'
+      : location.protocol === 'https:' && url.startsWith('http:') ? 'https 페이지에서는 파이 연결 불가' : '파이 연결 실패';
     async function piFile(blob) {                          // 받은 사진을 (필요하면 돌려서) 파일로
-      if (!/^image\//.test(blob.type) || blob.size < 2000) throw piFail('사진을 받지 못했어요');
+      if (!/^image\//.test(blob.type) || blob.size < 2000) throw piFail('사진 받기 실패');
       if (piTurned() === '180') {
         const im = await createImageBitmap(blob), c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
         const g = c.getContext('2d'); g.translate(c.width, c.height); g.rotate(Math.PI); g.drawImage(im, 0, 0);
-        blob = await new Promise((ok, no) => c.toBlob(b => (b ? ok(b) : no(piFail('사진을 돌리지 못했어요'))), 'image/jpeg', .95));
+        blob = await new Promise((ok, no) => c.toBlob(b => (b ? ok(b) : no(piFail('사진 돌리기 실패'))), 'image/jpeg', .95));
       }
       const d = new Date(), z = n => String(n).padStart(2, '0');
       return new File([blob], `pi_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.jpg`, { type: blob.type });
@@ -62,7 +62,7 @@ part(() => {
       await piTurnSync(url);
       const { sid } = await json('/arm', {}, 8000);
       const stop = new AbortController(); let user = false;
-      piBar.querySelector('span').textContent = '파이에서 촬영 버튼을 눌러 주세요'; piBar.hidden = false;
+      piBar.querySelector('span').textContent = '파이에서 촬영 버튼 누르기'; piBar.hidden = false;
       piBar.querySelector('button').onclick = () => { user = true; stop.abort(); };
       const drop = () => fetch(piApi(url, '/cancel', { sid }), { cache: 'no-store' }).catch(() => {});
       addEventListener('pagehide', drop);
@@ -71,7 +71,7 @@ part(() => {
         for (;;) {
           const w = await json('/wait', { sid }, 30000, stop.signal);
           if (w.state === 'armed' || w.state === 'shooting') continue;
-          if (w.state === 'error') { done = true; throw piFail('파이 카메라를 켜지 못했어요'); }
+          if (w.state === 'error') { done = true; throw piFail('파이 카메라 켜기 실패'); }
           if (w.state !== 'shot') { done = true; return null; }   // 파이 화면에서 취소했거나, 5분이 지났거나, 다른 창이 새로 찍기 시작함
           done = true; piBar.querySelector('span').textContent = '사진을 받는 중…';
           return await piFile(await piGet(url, '/photo', { sid }, 20000, stop.signal));
@@ -86,7 +86,7 @@ part(() => {
       return new Promise((ok, no) => {
         let over = false;
         const end = (v, err) => { if (over) return; over = true; img.onerror = null; img.removeAttribute('src'); if (d.open) d.close(); if (err) no(err); else ok(v); };
-        img.classList.toggle('turn', piTurned() === '180'); img.onerror = () => end(null, piFail('화면을 받지 못했어요')); img.src = piApi(url, '/stream', { n: Date.now() });
+        img.classList.toggle('turn', piTurned() === '180'); img.onerror = () => end(null, piFail('화면 받기 실패')); img.src = piApi(url, '/stream', { n: Date.now() });
         b.disabled = false; x.onclick = () => end(null); d.onclose = () => end(null); d.onclick = e => { if (e.target === d) end(null); };
         b.onclick = async () => { b.disabled = true; if (!reduceMotion) img.animate([{ opacity: .15 }, { opacity: 1 }], { duration: 300 }); try { const f = await piSnap(url); end(f); } catch (e) { end(null, e); } };
         d.showModal(); b.focus();
@@ -108,7 +108,7 @@ part(() => {
           }
           catch (e) {
             const lost = !e || !e.why || e.code === 403;   // 파이를 못 찾거나 토큰이 바뀜: 다시 연결하면 됨
-            if (!(await ask({ title: '사진을 가져오지 못했어요', desc: piWhy(e, url), ok: lost ? '다시 연결' : '설정' }))) return null;
+            if (!(await ask({ title: '사진 가져오기 실패', desc: piWhy(e, url), ok: lost ? '다시 연결' : '설정' }))) return null;
             if (!lost) { piGo(); return null; }
             url = null;
           }

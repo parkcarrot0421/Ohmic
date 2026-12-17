@@ -123,7 +123,7 @@ part(() => {
         else {
           const t = msg.textContent, ok = /^분석 완료/.test(t);
           const need = ok && wires.some(wv => wv.kind === 'external' && !wv.role);   // 바깥에서 오는 점퍼선의 5V/GND를 아직 안 골랐음
-          present(t, ok ? 'ok' : 'info', need ? '바깥에서 오는 점퍼선의 연결 핀을 선택해 주세요' : '');
+          present(t, ok ? 'ok' : 'info', need ? '바깥 점퍼선의 연결 핀 선택' : '');
         }
       });
     };
