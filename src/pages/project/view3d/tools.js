@@ -215,6 +215,7 @@ part(() => {
   $('v3dCodeOpen').addEventListener('click', () => v3CodeOpen(v3Code.hidden));
   ['pointerdown', 'dblclick'].forEach(t => $('v3dCodeOpen').addEventListener(t, e => e.stopPropagation()));   // 뒤의 3D가 눌림을 가로채지 않게
   $('v3dCodeClose').addEventListener('click', () => v3CodeOpen(false));
+  addEventListener('hashchange', () => v3CodeOpen(false));   // 다른 프로젝트·화면으로 가면 닫음 (앞 프로젝트 코드가 남아 덮어쓰지 않게)
   $('v3dCodeCompile').addEventListener('click', () => $('codeCompile').click());
   $('v3dCodeRun').addEventListener('click', () => { if ($('codeRun').getAttribute('aria-pressed') !== 'true') $('codeRun').click(); });
   $('v3dCodeStop').addEventListener('click', () => { if ($('codeRun').getAttribute('aria-pressed') === 'true') $('codeRun').click(); });
