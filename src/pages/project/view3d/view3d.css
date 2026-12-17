@@ -83,3 +83,19 @@
   .v3d-flash { position: absolute; left: calc((100% - 188px) / 2); bottom: 84px; z-index: 3; transform: translateX(-50%); padding: 7px 14px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 600; pointer-events: none; }
   .v3d-bin.closed ~ .v3d-flash { left: 50%; }
   .v3d-stage:not(.in) :is(.v3d-sel, .v3d-view, .v3d-help, .v3d-tip) { display: none; }
+
+  /* 3D 아래 코드 창 */
+  .v3d-code-open { pointer-events: auto; padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+  .v3d-code-open[aria-expanded="true"] { background: var(--accent-soft); color: var(--accent); }
+  .work-grid.v3code .v3d-stage { bottom: 272px; }
+  .work-grid.v3code .cvtools { bottom: 288px; }
+  .v3d-code { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; height: 264px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); overflow: hidden; }
+  .v3d-code[hidden], .work-area:not(.canvas) .v3d-code { display: none; }
+  .v3d-code-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .v3d-code-head > span { color: var(--muted); font-size: 12px; }
+  .v3d-code-head .v3d-code-gap { flex: 1; }
+  .v3d-code-head .tb-btn:disabled { opacity: .4; cursor: default; }
+  .v3d-code-body { flex: 1; min-height: 0; display: flex; font: 13px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .v3d-code-body pre { margin: 0; padding: 10px 10px 24px 14px; min-width: 40px; overflow: hidden; text-align: right; color: var(--muted); opacity: .7; font: inherit; }
+  .v3d-code-body textarea { flex: 1; min-width: 0; padding: 10px 12px; border: 0; outline: none; resize: none; background: transparent; color: var(--ink); font: inherit; white-space: pre; tab-size: 2; }
+  .v3d-code-status { margin: 0; padding: 6px 14px; min-height: 29px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

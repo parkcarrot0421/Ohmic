@@ -1,6 +1,6 @@
 part(`
       <div class="v3d-stage" id="v3dStage" hidden>
-        <div class="v3d-note"><span class="v3d-tag">3D 테스트</span><span id="v3dNote"></span></div>
+        <div class="v3d-note"><span class="v3d-tag">3D 테스트</span><span id="v3dNote"></span><button class="v3d-code-open" id="v3dCodeOpen" type="button" aria-controls="v3dCode" aria-expanded="false">코드</button></div>
         <div class="v3d-msg" id="v3dMsg" hidden></div>
         <aside class="v3d-bin" id="v3dBin" aria-label="부품 보관함">
           <div class="v3d-grip" id="v3dGrip" role="button" tabindex="0" aria-label="보관함 넣기·꺼내기" aria-controls="v3dBin"><i></i></div>
@@ -54,4 +54,14 @@ part(`
         <div class="v3d-tip" id="v3dTip" hidden></div>
         <div class="v3d-flash" id="v3dFlash" role="status" hidden></div>
       </div>
+      <section class="v3d-code" id="v3dCode" aria-label="코드" hidden>
+        <div class="v3d-code-head"><b>코드</b><span id="v3dCodeFile"></span><span class="v3d-code-gap"></span>
+          <button class="ghost tb-btn" id="v3dCodeCompile" type="button">컴파일</button>
+          <button class="ghost tb-btn" id="v3dCodeRun" type="button">실행</button>
+          <button class="ghost tb-btn" id="v3dCodeStop" type="button" disabled>정지</button>
+          <button class="v3d-btn" id="v3dCodeClose" type="button" aria-label="코드 창 닫기" title="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+        </div>
+        <div class="v3d-code-body"><pre id="v3dCodeNums" aria-hidden="true"></pre><textarea id="v3dCodeEd" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="코드"></textarea></div>
+        <p class="v3d-code-status" id="v3dCodeStatus" role="status"></p>
+      </section>
 `);

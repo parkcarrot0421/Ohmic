@@ -187,4 +187,36 @@ part(() => {
   const v3Warm = () => { if (v3) return; v3Three().then(() => (window.requestIdleCallback || setTimeout)(() => { if (!v3 && v3T) { v3Setup(); v3Prewarm(); } })).catch(() => {}); };
   document.querySelectorAll('[data-tool="view3d"]').forEach(b => { b.addEventListener('pointerenter', v3Warm, { once: true }); b.addEventListener('focus', v3Warm, { once: true }); });
   v3UndoSync();
+
+  /* ---------- 3D 아래 코드 창: 코드 탭의 코드·실행·컴파일을 그대로 씀 (여기서 고치면 코드 탭 편집기에 넣고, 단추는 코드 탭 단추를 누름) ---------- */
+  const v3Code = $('v3dCode'), v3CodeEd = $('v3dCodeEd'), v3CodeNums = $('v3dCodeNums');
+  function v3CodeNumbers() { const n = v3CodeEd.value.split('\n').length; v3CodeNums.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n'); v3CodeNums.scrollTop = v3CodeEd.scrollTop; }
+  function v3CodeState() {                                  // 실행·컴파일 상태를 코드 탭에서 읽어 옴
+    if (v3Code.hidden) return;
+    const on = $('codeRun').getAttribute('aria-pressed') === 'true', shown = id => { const el = $(id); return el && !el.closest('[hidden]:not(#panel-code)') ? el.textContent.trim() : ''; };
+    $('v3dCodeRun').disabled = on; $('v3dCodeStop').disabled = !on; $('v3dCodeCompile').hidden = $('codeCompile').hidden; $('v3dCodeCompile').disabled = $('codeCompile').disabled;
+    $('v3dCodeFile').textContent = $('codeFile').textContent;
+    const issue = $('compilerIssues').hidden ? '' : $('compilerIssues').firstElementChild?.textContent.trim();
+    $('v3dCodeStatus').textContent = [on ? '실행 중' : '', shown('compilerStatus'), issue, shown('unoStatus')].filter(Boolean).join(' · ');
+  }
+  function v3CodeOpen(open) {
+    if (v3Code.hidden === !open) return;
+    v3Code.hidden = !open; v3Stage.parentElement.classList.toggle('v3code', open); $('v3dCodeOpen').setAttribute('aria-expanded', String(open));
+    if (open) { v3CodeEd.value = $('codeEd').value; v3CodeNumbers(); v3CodeState(); }
+  }
+  new MutationObserver(v3CodeState).observe($('panel-code'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['aria-pressed', 'hidden', 'disabled'] });
+  const v3CodePush = () => { const ed = $('codeEd'); if (ed.value !== v3CodeEd.value) { ed.value = v3CodeEd.value; ed.dispatchEvent(new Event('input', { bubbles: true })); } v3CodeNumbers(); };
+  v3CodeEd.addEventListener('input', v3CodePush);
+  v3CodeEd.addEventListener('scroll', () => { v3CodeNums.scrollTop = v3CodeEd.scrollTop; });
+  v3CodeEd.addEventListener('keydown', e => {
+    if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); v3CodeEd.setRangeText('  ', v3CodeEd.selectionStart, v3CodeEd.selectionEnd, 'end'); v3CodePush(); }
+    else if ((e.metaKey || e.ctrlKey) && e.code === 'KeyS') e.preventDefault();   // 코드는 저절로 저장됨
+  });
+  $('v3dCodeOpen').addEventListener('click', () => v3CodeOpen(v3Code.hidden));
+  ['pointerdown', 'dblclick'].forEach(t => $('v3dCodeOpen').addEventListener(t, e => e.stopPropagation()));   // 뒤의 3D가 눌림을 가로채지 않게
+  $('v3dCodeClose').addEventListener('click', () => v3CodeOpen(false));
+  $('v3dCodeCompile').addEventListener('click', () => $('codeCompile').click());
+  $('v3dCodeRun').addEventListener('click', () => { if ($('codeRun').getAttribute('aria-pressed') !== 'true') $('codeRun').click(); });
+  $('v3dCodeStop').addEventListener('click', () => { if ($('codeRun').getAttribute('aria-pressed') === 'true') $('codeRun').click(); });
+  ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'gesturestart', 'gesturechange', 'click', 'dblclick', 'contextmenu'].forEach(t => v3Code.addEventListener(t, e => e.stopPropagation(), { passive: true }));   // 뒤의 2D 캔버스가 같이 움직이지 않게
 });

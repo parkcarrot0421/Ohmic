@@ -1142,7 +1142,7 @@ part(() => {
     });
   }
   function v3Close(now) {
-    const id = ++v3Seq, hide = () => { if (id === v3Seq) { v3Stage.hidden = true; v3Say(''); } }; v3Select(null); v3WireStop(); v3HelpOpen(false); if (v3Layout) v3LayoutSet(false);
+    const id = ++v3Seq, hide = () => { if (id === v3Seq) { v3Stage.hidden = true; v3Say(''); } }; v3Select(null); v3WireStop(); v3HelpOpen(false); v3CodeOpen(false); if (v3Layout) v3LayoutSet(false);
     v3Stage.classList.remove('in'); v3Bin.classList.remove('toggled');   // 다음에 열 때도 처음처럼 조금 늦게 스르륵
     if (now || reduceMotion || !v3 || v3Stage.hidden) { v3Tw = null; hide(); return; }
     v3Fly(v3Top(), 650, hide); setTimeout(hide, 900);      // 다른 탭으로 가 화면이 멈춰도 닫히게
