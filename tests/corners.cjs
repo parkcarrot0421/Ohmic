@@ -19,8 +19,9 @@ const methods = new Function(`
   const clamp=(v,a,b)=>Math.max(a, Math.min(b, v));
   ${geometry}
   DIGITS = []; // synthetic boards have no printed text
+  const RECT_UNIT=[[0,0],[1,0],[1,1],[0,1]];
   ${corners}
-  return {PHYS, groupOf, fitHomography, projectBoard, railLayout, guessCameraCorners, analyzeImage, relight, fitLayout, detect}
+  return {cameraFraming,PHYS, groupOf, fitHomography, projectBoard, railLayout, guessCameraCorners, analyzeImage, relight, fitLayout, detect}
 `)();
 const {PHYS, groupOf, fitHomography, projectBoard, railLayout, guessCameraCorners, analyzeImage, relight, fitLayout, detect} = methods;
 const quad = [[-1.7,-1.6],[63.7,-1.6],[63.7,20.4],[-1.7,20.4]];
@@ -110,7 +111,9 @@ async function flow() {
   const result=await camera(original);
   assert.notEqual(result,original);
   assert.equal(result.type,'image/jpeg');
-  assert(Math.abs(dimensions[0]/dimensions[1]-65.4/22)<.01);
+  const padded = methods.cameraFraming(guess(sparse),1200,700);
+  assert(Math.abs(dimensions[0]/dimensions[1]-padded.ratio)<.01);
+  assert(dimensions[0]>1050 && dimensions[1]>385);
   assert.equal(dialogs,0);assert.equal(analyses,1);
   mode='original';assert.equal(await camera(original),original);assert.equal(analyses,1);
   mode='auto';valid=false;assert.equal(await camera(original),original);
@@ -119,3 +122,23 @@ async function flow() {
   console.log('Auto / original / uncertain / manual cancel passed');
 }
 flow().catch(error=>{console.error(error);process.exitCode=1;});
+
+for(const [name,board,w,h] of [
+  ['straight',straight,1200,700], ['tilt',tilted,1200,700],
+  ['portrait',vertical,700,1200],
+  ['flush',[[0,10],[1000,10],[1000,350],[0,350]],1200,700]
+]){
+  const corners=board.map(([x,y])=>[x/w,y/h]);
+  const {frame,ratio}=methods.cameraFraming(corners,w,h);
+  assert(frame.flat().every(n=>n>=0 && n<=1));
+  const inverse=fitHomography(frame,[[0,0],[1,0],[1,1],[0,1]]);
+  const rect=corners.map(q=>projectBoard(inverse,...q));
+  assert(rect.flat().every(v=>v>=-1e-6 && v<=1+1e-6),name);
+  if(name==='flush') {
+    assert(frame[0][0]<1e-6 && frame[1][0]>corners[1][0] && frame[2][1]>corners[2][1]);
+  } else {
+    assert(rect.flat().every(v=>v>.02 && v<.98),name);
+    assert(Math.abs(ratio-70.4/27)<.01);
+  }
+  console.log('margin verified',name);
+}
