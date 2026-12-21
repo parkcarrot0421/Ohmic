@@ -253,6 +253,32 @@ part(() => {
       wires = findWires(cells, res.pitch, resistor && resistor.bbox, resistor);
       const bare = findBareWires(cells, res.pitch, wires, resistor && resistor.bbox);   // wires 를 바로잡을 수 있어 먼저 실행
       wires = wires.concat(bare);
+      {   // 사진 끝을 따라 납작하게 붙은 어두운 띠(보드 밖 그림자·반사로 어두워진 테두리)는 선이 아님: 한쪽 끝에만 닿고, 끝을 따라 긴 길이가 깊이의 3배 넘고 깊이가 2.2칸 이하
+        const W = cv.width, H = cv.height, P = res.pitch;
+        const keepE = wires.map(wv => {
+          if (wv.kind !== 'external' || !wv.outline || !wv.outline.length) return true;
+          let x0 = W, x1 = 0, y0 = H, y1 = 0; for (const q of wv.outline) { const x = q % W, y = (q / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+          const e = [x0 <= 1, x1 >= W - 2, y0 <= 1, y1 >= H - 2]; if (e.filter(Boolean).length !== 1) return true;
+          const depth = e[0] || e[1] ? x1 - x0 : y1 - y0, along = e[0] || e[1] ? y1 - y0 : x1 - x0;
+          return !(depth <= 2.2 * P && along >= 3 * depth);
+        });
+        if (keepE.includes(false)) {
+          let k = 0; const nx = keepE.map(v => v ? k++ : -1);
+          if (wireId) for (let q = 0; q < wireId.length; q++) if (wireId[q] >= 0) wireId[q] = nx[wireId[q]];
+          wires = wires.filter((_, i) => keepE[i]);
+        }
+      }
+      if (cells.length >= 830) {   // 사진 끝에 잘린 선 머리(커넥터 몸통만 사진 끝에서 구멍까지 어둡게 보임): 끝 열 구멍과 사진 끝 사이가 위아래 줄보다 확실히 어두우면 그 구멍에 바깥 선
+        const W = cv.width, H = cv.height, P = res.pitch, d = imgData.data, at = new Map(cells.map(c => [c.x + ',' + c.y, c]));
+        const gray = (x, y) => { const i = ((y | 0) * W + (x | 0)) * 4; return .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]; };
+        const band = c => { const n = 8; let s = 0, k = 0; for (let i = 1; i < n; i++) { const t = i / n, x = c.px * (.15 + .7 * t); if (x < 0 || x >= W) continue; for (let dy = -2; dy <= 2; dy++) { const y = c.py + dy; if (y >= 0 && y < H) { s += gray(x, y); k++; } } } return k ? s / k : 255; };
+        const taken = new Set(wires.flatMap(wv => (wv.plugs || []).filter(Boolean)));
+        for (const y of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) {
+          const c = at.get('0,' + y); if (!c || c.px > 4 * P || c.px < 1.2 * P || taken.has(c) || [...taken].some(t => t.y === y)) continue;   // 같은 줄에 이미 선이 있으면 그 선이 끝까지 이어진 것
+          const nb = [y - 1, y + 1].map(v => at.get('0,' + v)).filter(o => o && Math.floor((o.y - 2) / 5) === Math.floor((y - 2) / 5)).map(band);
+          const me = band(c); if (nb.length && me < .65 * Math.min(...nb)) { { const px = []; for (let x = 0; x < c.px - .3 * P; x++) for (let dy = -2; dy <= 2; dy++) px.push((Math.round(c.py) + dy) * W + x); wires.push({ kind: 'external', plugs: [c], plug: c, px, heads: [], cut: true, outline: new Int32Array(0), lx: Math.round(c.px), ly: Math.round(c.py), role: null }); } taken.add(c); }
+        }
+      }
       led = findLed(cells, res.pitch, wires);
       if (led) {                                // LED 렌즈를 선이나 저항 몸통으로 잘못 본 것은 버림
         const inB = (x, y) => x > led.bbox[0] && x < led.bbox[1] && y > led.bbox[2] && y < led.bbox[3];
