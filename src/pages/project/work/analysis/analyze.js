@@ -147,7 +147,22 @@ part(() => {
     fit.cells = cells; fit.detected = cells.filter(c => !c.inferred).length; fit.inferred = cells.length - fit.detected;
     GROUP_NAMES.forEach(g => fit.groups[g] = 0); cells.forEach(c => fit.groups[c.group]++);
   }
-  function analyzeImage(data, w, h, prefer) {  // 한 장 분석: 구멍 후보 → 격자 맞춤 → 보충 자리 재확인
+  function flip180(fit) {
+    fit.cells.forEach(c => { c.x = 62 - c.x; c.y = NROWS - 1 - c.y; c.group = groupOf(c.x, c.y); });
+    GROUP_NAMES.forEach(g => fit.groups[g] = 0); fit.cells.forEach(c => fit.groups[c.group]++);
+  }
+  function stripeVote(fit, data, w) {          // 전원줄 두 줄 바깥쪽 색 줄: 바로 놓인 보드는 위(y 큰 쪽)가 파랑, 아래가 빨강. +1 = 바로, -1 = 거꾸로
+    const at = new Map(fit.cells.map(c => [c.x + ',' + c.y, c])), h = data.length / 4 / w;
+    const col = (x, y) => { let b = 0, n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -2; dx <= 2; dx++) { const X = Math.round(x) + dx, Y = Math.round(y) + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const i = (Y * w + X) * 4; b += data[i + 2] - data[i]; n++; } return n ? b / n : 0; };
+    let up = 0, dn = 0;
+    for (const [hi, lo] of [[13, 12], [1, 0]]) for (let x = 2; x <= 60; x++) {
+      const a = at.get(x + ',' + hi), b = at.get(x + ',' + lo); if (!a || !b) continue;
+      const vx = a.px - b.px, vy = a.py - b.py, d = col(a.px + vx * .9, a.py + vy * .9) - col(b.px - vx * .9, b.py - vy * .9);   // 파랑(B-R 큼) - 빨강
+      if (d > 25) up++; else if (d < -25) dn++;
+    }
+    return up + dn < 20 ? 0 : (up - dn) / (up + dn);
+  }
+  function analyzeImage(data, w, h, prefer, lab) {  // 한 장 분석: 구멍 후보 → 격자 맞춤 → 보충 자리 재확인
     let res = detect(data, w, h, SENS, SHAPE, DIGIT_OFF);
     for (const k of [.65, .45]) {               // 구멍이 적게 잡히면(흐리거나 작은 사진: 구멍 대비가 약함) 기준을 낮춰 다시 찾고, 확실히 많이 찾을 때만 씀
       const few = res.seeds < 150;               // 확실한 구멍(씨앗)이 적으면 간격을 잘못 잡았을 수 있음 (비스듬히 찍어 구멍이 납작한 사진)
@@ -167,7 +182,7 @@ part(() => {
     const f0 = lay(0), f2 = lay(2);
     const geo = q(f2) > q(f0) ? f2 : f0, clear = Math.abs(q(f2) - q(f0)) > Math.max(15, geo ? geo.cells.length * .02 : 0);
     let up = prefer;
-    if (up == null) { const lv = labelVote(geo, data, w, h); up = Math.abs(lv) >= .25 ? Math.sign(lv) * Math.round(1 + lv * lv * 10) : orient(res, geo); }   // 펴서 읽은 숫자 방향이 뚜렷하면 그것을, 아니면 예전 투표 (+ = 바로 찍은 사진)
+    if (up == null) { const lv = labelVote(geo, data, w, h); lab = Math.abs(lv) >= .25; up = Math.abs(lv) >= .25 ? Math.sign(lv) * Math.round(1 + lv * lv * 10) : orient(res, geo); }   // 펴서 읽은 숫자 방향이 뚜렷하면 그것을, 아니면 예전 투표 (+ = 바로 찍은 사진)
     const pf = up < 0 ? 2 : 0;
     const xs = geo ? geo.cells.filter(c => !c.inferred).map(c => c.x) : [], part = xs.length && Math.max(...xs) - Math.min(...xs) < 45;
     // 보드 일부만 찍힌 사진은 180° 돌려도 구멍 배열이 똑같이 맞아서, 배열로는 방향을 못 정함 → 글자 방향을 따르고 글자도 모르면 바로 세워 찍은 것으로 봄
@@ -176,9 +191,10 @@ part(() => {
       fit.cells.forEach(c => { c.x = 62 - c.x; c.y = NROWS - 1 - c.y; c.group = groupOf(c.x, c.y); });
       GROUP_NAMES.forEach(g => fit.groups[g] = 0); fit.cells.forEach(c => fit.groups[c.group]++);
     }
+    if (fit && lab && stripeVote(fit, data, w) < -.4) flip180(fit);   // 전원줄 색 줄(파랑 위·빨강 아래)이 거꾸로면 180° 돌린 사진: 숫자 줄은 돌려도 똑같이 바로 읽혀서 못 가림. 숫자를 읽은 보드(이 보드와 같은 인쇄)에서만 — 색 줄 순서가 다른 보드도 있음
     if (fit) labelShift(data, w, h, fit);
     if (fit && res.tpl) { edgeShift(data, w, h, fit, res.pitch, res.tpl); recheck(data, w, h, fit, res.pitch, res.tpl); }
-    return { res, fit, up, scale: 1 };
+    return { res, fit, up, lab, scale: 1 };
   }
   function hiRect(A) {                      // 1차 결과로 보드 위치를 알면, 원본 사진에서 보드만 잘라 구멍이 크게 보이도록 키워 다시 분석
     if (!A.fit || !srcImg || !A.res.pitch) return null;
@@ -196,7 +212,7 @@ part(() => {
   }
   function hiResPass(A, R, data) {
     if (!R) return null;
-    const { x0, y0, scale, w, h } = R, B = analyzeImage(data, w, h, A.up);
+    const { x0, y0, scale, w, h } = R, B = analyzeImage(data, w, h, A.up, A.lab);
     if (!B.fit) return null;
     B.fit.cells.forEach(q => { q.px = x0 + q.px / scale; q.py = y0 + q.py / scale; });   // 화면 좌표로 되돌림
     B.res.pts.forEach(q => { q.x = x0 + q.x / scale; q.y = y0 + q.y / scale; });
