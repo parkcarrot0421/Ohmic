@@ -127,6 +127,10 @@ part(() => {
     if (row[0] && row[0].score < 40 && row[1] && row[0].score - row[1].score < 8) row = [];      // 약하고 비슷한 후보가 둘이면 고르지 않음
     const pick2 = row;
     if (pick2.length) { led.legs[1] = pick2[0].c; led.unsure = !(row.length && row[0].score >= 60 && (!row[1] || row[0].score - row[1].score >= 20)); }
+    else if (!isRail(first.c.y)) {               // 둘째 다리가 렌즈에 가려 안 보이면: LED 다리는 같은 줄 바로 옆 구멍 → 첫 다리 옆 두 구멍 중 렌즈 쪽 (추측이라 unsure 그대로)
+      const pair = cells.filter(o => o.y === first.c.y && Math.abs(o.x - first.c.x) === 1).sort((m, k) => Math.hypot(m.px - body.x, m.py - body.y) - Math.hypot(k.px - body.x, k.py - body.y));
+      if (pair[0]) { led.legs[1] = pair[0]; led.guess = true; }
+    }
     if (led.legs[1] && led.legs[0].x > led.legs[1].x) led.legs.reverse();
     led.debug = { p, gain, body: body.g, first: first.score, rest: rest.slice(0, 4).map(t => [t.c.x, t.c.y, Math.round(t.score), Math.round(t.total)]) };
     return led;
