@@ -73,11 +73,11 @@ part(() => {
       wires.forEach(wv => { wv.role = wv.kind === 'external' ? roleAt(wv) : null; });
       applyMoves();                            // 편집에서 옮긴 점퍼선 반영
     }
-    if (quiet) { analysis = { detected: fit ? fit.detected : null, inferred: fit ? fit.inferred : 0, covered: fit ? fit.covered || 0 : 0, dropped: fit ? fit.dropped : 0, groups: fit ? fit.groups : null, digits: res.digits || 0, ms: 0 }; applyRoles(); return; }
+    if (quiet) { analysis = { stripeOrientation: !!fit?.stripeOrientation, detected: fit ? fit.detected : null, inferred: fit ? fit.inferred : 0, covered: fit ? fit.covered || 0 : 0, dropped: fit ? fit.dropped : 0, groups: fit ? fit.groups : null, digits: res.digits || 0, ms: 0 }; applyRoles(); return; }
     baseMsg = holes.length
       ? `분석 완료 (${Math.round(performance.now() - t)}ms).${res.digits ? ` 숫자·알파벳 모양 ${res.digits}개 제외.` : ''}${extra}`
       : '구멍 찾기 실패 · 브레드보드가 크게 나오게 정면에서 밝게 촬영';
-    analysis = { detected: fit ? fit.detected : null, inferred: fit ? fit.inferred : 0, covered: fit ? fit.covered || 0 : 0, dropped: fit ? fit.dropped : 0, groups: fit ? fit.groups : null, digits: res.digits || 0, ms: Math.round(performance.now() - t) };
+    analysis = { stripeOrientation: !!fit?.stripeOrientation, detected: fit ? fit.detected : null, inferred: fit ? fit.inferred : 0, covered: fit ? fit.covered || 0 : 0, dropped: fit ? fit.dropped : 0, groups: fit ? fit.groups : null, digits: res.digits || 0, ms: Math.round(performance.now() - t) };
     num.textContent = holes.length;
     applyRoles();
     render();

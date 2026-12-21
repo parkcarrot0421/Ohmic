@@ -25,11 +25,23 @@ part(() => {
     const ix = q => Math.min(h - 1, Math.max(0, Math.round(q[1]))) * w + Math.min(w - 1, Math.max(0, Math.round(q[0])));
     const C = Q(bx, by);
     const near = cells.filter(c => Math.hypot(C[0] - c.x, C[1] - PHYS[c.y]) < 12);
-    const onHole = q => near.some(c => Math.hypot(c.px - q[0], c.py - q[1]) < .3 * p);
+    // 반경이 닿는 칸에만 구멍을 등록해 같은 거리 판정을 반복할 때 전체 목록을 순회하지 않는다.
+    const bins = new Map(), radius = .3*p, stride = Math.ceil(w/p)+4;
+    for (const c of near) {
+      for (let j=Math.floor((c.py-radius)/p); j<=Math.floor((c.py+radius)/p); j++)
+        for (let i=Math.floor((c.px-radius)/p); i<=Math.floor((c.px+radius)/p); i++) {
+          const k = j*stride+i;
+          if (!bins.has(k)) bins.set(k,[]);
+          bins.get(k).push(c);
+        }
+    }
+    const onHole = ([x,y]) => bins.get(Math.floor(y/p)*stride+Math.floor(x/p))?.some(c =>
+      (c.px-x)**2+(c.py-y)**2 < radius*radius) || false;
     const lv = use.map(c => s[ix([c.px + p / 2, c.py + p / 2])]).sort((a, b) => a - b), gain = Math.min(1.8, Math.max(.8, 200 / Math.max(60, lv[lv.length >> 1])));   // 어두운 사진 보정
     const cand = [];
     for (const c of near) {
       const gy = PHYS[c.y], dist = Math.hypot(C[0] - c.x, C[1] - gy); if (dist > far) continue;
+      if (c.px < 0 || c.py < 0 || c.px >= w || c.py >= h) continue;
       if (wires.some(wv => wv.plugs.includes(c)) || no[ix([c.px, c.py])]) continue;
       const [x0, y0] = P(c.x, gy), ox = c.px - x0, oy = c.py - y0, at = (a, b) => { const q = P(a, b); return [q[0] + ox, q[1] + oy]; };
       const th = Math.atan2(C[1] - gy, C[0] - c.x); let best = -1;
@@ -48,7 +60,7 @@ part(() => {
       }
       if (best > 0) cand.push({ c, gx: c.x, gy, dist, score: best * gain });
     }
-    return { cand, s, gain };
+    return { cand, s, gain, blocked: no, onHole };
   }
 
 });
