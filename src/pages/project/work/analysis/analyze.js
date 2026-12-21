@@ -179,7 +179,12 @@ part(() => {
       for (const mode of [true, 'chain']) { const b = fitLayout(res.pts, res.pitch, w, h, fill, pf, mode); if (q(b) > q(best) + res.pts.length * .05) best = b; }
       return best;
     };
-    const f0 = lay(0), f2 = lay(2);
+    let f0 = lay(0), f2 = lay(2);
+    const bestCount = Math.max(f0?.detected || 0, f2?.detected || 0);
+    if (bestCount < res.pts.length * .85) {
+      const rail = railLayout(res.pts, res.pitch, fill);
+      if (rail && rail.detected > bestCount + Math.max(20, res.pts.length * .06)) f0 = f2 = rail;
+    }
     const geo = q(f2) > q(f0) ? f2 : f0, clear = Math.abs(q(f2) - q(f0)) > Math.max(15, geo ? geo.cells.length * .02 : 0);
     let up = prefer;
     if (up == null) { const lv = labelVote(geo, data, w, h); lab = Math.abs(lv) >= .25; up = Math.abs(lv) >= .25 ? Math.sign(lv) * Math.round(1 + lv * lv * 10) : orient(res, geo); }   // 펴서 읽은 숫자 방향이 뚜렷하면 그것을, 아니면 예전 투표 (+ = 바로 찍은 사진)
@@ -233,18 +238,19 @@ part(() => {
   }
 
   const photoFirst = () => { const lit = relight(imgData.data, cv.width, cv.height), A = analyzeImage(lit || imgData.data, cv.width, cv.height, null); return { A, R: hiRect(A), lit }; };   // 1차 분석 + 키워서 다시 볼 자리
-  function photoCore(first, hi) {                       // 어두운 사진이면 밝힌 복사본으로 인식하고, 끝나면 원래 사진으로 되돌림
+  function photoCore(first, hi, gridOnly) {                       // 어두운 사진이면 밝힌 복사본으로 인식하고, 끝나면 원래 사진으로 되돌림
     const t = performance.now(), F = first || photoFirst(), shown = imgData;
     if (F.lit) imgData = { data: F.lit }; relit = !!F.lit;
-    try { const out = findParts(F, hi); out.ms = performance.now() - t; return out; } finally { imgData = shown; relit = false; }
+    try { const out = findParts(F, hi, gridOnly); out.ms = performance.now() - t; return out; } finally { imgData = shown; relit = false; }
   }
-  function findParts(F, hi) {                           // 사진 한 장 인식 (화면과 무관한 계산만): cv 크기, imgData, srcImg 를 읽어 구멍·점퍼선·저항·LED를 찾음
+  function findParts(F, hi, gridOnly) {                           // 사진 한 장 인식 (화면과 무관한 계산만): cv 크기, imgData, srcImg 를 읽어 구멍·점퍼선·저항·LED를 찾음
     let A = F.A, big = F.R && (hi || hiCrop(srcImg, F.R));
     if (big && F.lit) big = relight(big, F.R.w, F.R.h) || big;
     const B = hiResPass(A, F.R, big);
     const seen = f => f.detected - (f.rechecked || 0);   // 재확인으로 올린 것 빼고, 처음부터 직접 본 구멍 수
     if (B && B.fit && (!A.fit || B.fit.cells.length >= A.fit.cells.length * .98 && seen(B.fit) > seen(A.fit))) A = B;   // 더 많이 직접 본 쪽을 씀
     const res = A.res, fit = A.fit, cells = fit ? fit.cells : [];
+    if (gridOnly) return { fit, pitch: res.pitch };
     let resistor = null, led = null, wires = [];
     wireId = null;
     if (fit) fit.covered = markCovered(cells, res.pitch);
