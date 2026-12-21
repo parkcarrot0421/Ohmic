@@ -4,7 +4,7 @@ part(() => {
     const cornerButtons = [...cropFrame.querySelectorAll('.camera-corner')];
     const CORNER_DEFAULT = [[.025, .025], [.975, .025], [.975, .975], [.025, .975]];
     const RECT_UNIT = [[0, 0], [1, 0], [1, 1], [0, 1]];
-    const CORNER_HINT = '네 점을 보드 모퉁이에 맞추기 · 방향키로 미세 이동';
+    const CORNER_HINT = '네 점을 보드 모퉁이에 맞춰 주세요. 바깥 여백은 자동으로 포함됩니다.';
 
     function validCameraCorners(points) {
       if (points.length !== 4 || !points.every(point => point.length === 2 && point.every(v => Number.isFinite(v) && v >= 0 && v <= 1))) return false;
@@ -63,6 +63,29 @@ part(() => {
       return points;
     }
 
+    // 보드 모서리는 그대로 두고 출력 범위만 넓힌다. 원근 보정 뒤의 구멍 간격이 기준이다.
+    function cameraFraming(points, sw, sh) {
+      const H = fitHomography(RECT_UNIT, points);
+      if (!H) throw Error('보드 모퉁이 다시 맞추기.');
+      const edge = (i,j) => Math.hypot((points[i][0]-points[j][0])*sw,(points[i][1]-points[j][1])*sh);
+      const wide = edge(0,1)+edge(2,3) >= edge(0,3)+edge(1,2);
+      const long = 65.4, short = PHYS[NROWS-1]+3.2;
+      const [cols,rows] = wide ? [long,short] : [short,long];
+      const pad = [0,0,0,0];
+      const project = () => {
+        const [l,r,t,b] = pad;
+        return RECT_UNIT.map(([x,y])=>projectBoard(H,x ? 1+r/cols : -l/cols,y ? 1+b/rows : -t/rows));
+      };
+      // 한쪽이 원본 끝에 붙어 있어도 나머지 세 면에는 여백을 남긴다.
+      for (let step=0;step<40;step++) for (let side=0;side<4;side++) {
+        pad[side] += 1/16;
+        if (project().some(pt=>pt.some(v=>!Number.isFinite(v) || v < -1e-8 || v > 1+1e-8))) pad[side] -= 1/16;
+      }
+      const frame = project().map(pt=>pt.map(v=>clamp(v,0,1)));
+      if (!validCameraCorners(frame)) throw Error('보드 모퉁이 다시 맞추기.');
+      return {frame,ratio:(cols+pad[0]+pad[1])/(rows+pad[2]+pad[3])};
+    }
+
     async function detectCameraBoard(image) {
       const {w, h, id} = shrink(image);
       let pre = await analyzeAsync(image, w, h, id, true);
@@ -75,6 +98,8 @@ part(() => {
     }
 
     async function rectifyCameraPhoto(image, points, file, automatic = false) {
+      const {frame: expanded, ratio} = cameraFraming(points, image.naturalWidth || image.width, image.naturalHeight || image.height);
+      points = expanded;
       const transform = fitHomography(RECT_UNIT, points);
       if (!transform) throw Error('보드 모퉁이 다시 맞추기.');
       const sourceWidth = image.naturalWidth || image.width, sourceHeight = image.naturalHeight || image.height;
@@ -92,9 +117,8 @@ part(() => {
       out.height = Math.max(2, Math.round(Math.max(distance(0, 3), distance(1, 2))));
       if (automatic) {
         // 원근 때문에 눌린 쪽의 구멍 간격을 복원하되 사진의 가로·세로 방향은 유지한다.
-        const ratio = 65.4 / (PHYS[NROWS - 1] + 3.2);
-        if (out.width >= out.height) out.height = Math.round(out.width / ratio);
-        else out.width = Math.round(out.height / ratio);
+        if (ratio >= 1) out.height = Math.round(out.width / ratio);
+        else out.width = Math.round(out.height * ratio);
       }
       const w = out.width, h = out.height, ctx = out.getContext('2d'), frame = ctx.createImageData(w, h);
       const dst = frame.data, [a, b, c, d, e, f, g, j] = transform;
