@@ -4,7 +4,7 @@ part(() => {
     const cornerButtons = [...cropFrame.querySelectorAll('.camera-corner')];
     const CORNER_DEFAULT = [[.025, .025], [.975, .025], [.975, .975], [.025, .975]];
     const RECT_UNIT = [[0, 0], [1, 0], [1, 1], [0, 1]];
-    const CORNER_HINT = '네 점을 보드 모퉁이에 맞추기 · 방향키로 미세 이동';
+    const CORNER_HINT = '네 점을 보드 모퉁이에 맞춰 주세요. 바깥 여백은 자동으로 포함됩니다.';
 
     function validCameraCorners(points) {
       if (points.length !== 4 || !points.every(point => point.length === 2 && point.every(v => Number.isFinite(v) && v >= 0 && v <= 1))) return false;
@@ -14,11 +14,6 @@ part(() => {
       });
     }
 
-    function applyCameraTransform(matrix, [x, y]) {
-      const scale = 1 + matrix[6] * x + matrix[7] * y;
-      return [(matrix[0] * x + matrix[1] * y + matrix[2]) / scale, (matrix[3] * x + matrix[4] * y + matrix[5]) / scale];
-    }
-
     function orderedCameraCorners(points) {
       const center = points.reduce(([cx, cy], [x, y]) => [cx + x / 4, cy + y / 4], [0, 0]);
       points.sort((a, b) => Math.atan2(a[1] - center[1], a[0] - center[0]) - Math.atan2(b[1] - center[1], b[0] - center[0]));
@@ -26,24 +21,85 @@ part(() => {
       return points.slice(topLeft).concat(points.slice(0, topLeft));
     }
 
+    // 구멍이 없는 자리의 추정 좌표는 보정 근거로 쓰지 않는다.
     function guessCameraCorners({ pre, w, h }) {
-      if (!pre?.fit) return null;
-      const known = pre.fit.cells.filter(cell => !cell.inferred);
-      if (known.length < 200) return null;
-      const xs = known.map(cell => cell.x), ys = known.map(cell => cell.y);
-      if (Math.max(...xs) - Math.min(...xs) < 50 || Math.max(...ys) - Math.min(...ys) < 10) return null;
-      const matrix = fitHomography(
-        known.map(cell => [(cell.x - 31) / 31, (PHYS[cell.y] - 9.5) / 10]),
-        known.map(cell => [cell.px / w, cell.py / h]),
-      );
+      if (!pre?.fit || !pre.pitch) return null;
+      const direct = pre.fit.cells.filter(cell => !cell.inferred && !cell.rechecked);
+      const src = cell => [cell.x, PHYS[cell.y]];
+      const dst = cell => [cell.px / w, cell.py / h];
+      let known = direct, matrix;
+      for (const tolerance of [.45, .28, .2]) {
+        if (known.length < 110) return null;
+        matrix = fitHomography(known.map(src), known.map(dst));
+        if (!matrix) return null;
+        known = direct.filter(cell => {
+          const [x, y] = projectBoard(matrix, ...src(cell));
+          return Math.hypot(x * w - cell.px, y * h - cell.py) <= pre.pitch * tolerance;
+        });
+      }
+      if (known.length < Math.max(110, direct.length * .75)) return null;
+      // 한쪽에 몰린 점들로 반대편 모퉁이까지 추측하지 않도록 네 구역을 따로 확인한다.
+      for (const right of [false, true]) for (const upper of [false, true]) {
+        if (known.filter(p => (right ? p.x >= 48 : p.x <= 14) && (upper ? p.y >= 7 : p.y < 7)).length < 6) return null;
+      }
+      const xs = known.map(p => p.x), ys = known.map(p => p.y);
+      if (Math.min(...xs) > 4 || Math.max(...xs) < 58 || Math.min(...ys) > 1 || Math.max(...ys) < 12) return null;
+      matrix = fitHomography(known.map(src), known.map(dst));
       if (!matrix) return null;
-      const predicted = [[-1.08, -1.15], [1.08, -1.15], [1.08, 1.15], [-1.08, 1.15]].map(point => applyCameraTransform(matrix, point));
-      if (predicted.some(point => point.some(v => !Number.isFinite(v) || v < -.025 || v > 1.025))) return null;
+      // 830핀 기판의 가장자리 여백까지 포함. 구멍이 잘리는 경우에는 자동 적용하지 않는다.
+      const end = PHYS[NROWS - 1];
+      const predicted = [[-1.7, -1.6], [63.7, -1.6], [63.7, end + 1.6], [-1.7, end + 1.6]]
+        .map(([x, y]) => projectBoard(matrix, x, y));
+      if (predicted.some(point => point.some(v => !Number.isFinite(v) || v < -.01 || v > 1.01))) return null;
       const points = orderedCameraCorners(predicted.map(point => point.map(v => clamp(v, 0, 1))));
-      return validCameraCorners(points) ? points : null;
+      if (!validCameraCorners(points)) return null;
+      const sides = points.map(([x, y], i) => {
+        const [u, v] = points[(i + 1) % 4];
+        return Math.hypot((x-u)*w, (y-v)*h);
+      });
+      const a = sides[0] + sides[2], b = sides[1] + sides[3];
+      const ratio = Math.max(a,b) / Math.min(a,b);
+      if (ratio < 1.9 || ratio > 4.6 || sides.some((n, i) => n > 1.7 * sides[(i+2)%4])) return null;
+      return points;
     }
 
-    async function rectifyCameraPhoto(image, points, file) {
+    // 보드 모서리는 그대로 두고 출력 범위만 넓힌다. 원근 보정 뒤의 구멍 간격이 기준이다.
+    function cameraFraming(points, sw, sh) {
+      const H = fitHomography(RECT_UNIT, points);
+      if (!H) throw Error('보드 모퉁이 다시 맞추기.');
+      const edge = (i,j) => Math.hypot((points[i][0]-points[j][0])*sw,(points[i][1]-points[j][1])*sh);
+      const wide = edge(0,1)+edge(2,3) >= edge(0,3)+edge(1,2);
+      const long = 65.4, short = PHYS[NROWS-1]+3.2;
+      const [cols,rows] = wide ? [long,short] : [short,long];
+      const pad = [0,0,0,0];
+      const project = () => {
+        const [l,r,t,b] = pad;
+        return RECT_UNIT.map(([x,y])=>projectBoard(H,x ? 1+r/cols : -l/cols,y ? 1+b/rows : -t/rows));
+      };
+      // 한쪽이 원본 끝에 붙어 있어도 나머지 세 면에는 여백을 남긴다.
+      for (let step=0;step<40;step++) for (let side=0;side<4;side++) {
+        pad[side] += 1/16;
+        if (project().some(pt=>pt.some(v=>!Number.isFinite(v) || v < -1e-8 || v > 1+1e-8))) pad[side] -= 1/16;
+      }
+      const frame = project().map(pt=>pt.map(v=>clamp(v,0,1)));
+      if (!validCameraCorners(frame)) throw Error('보드 모퉁이 다시 맞추기.');
+      return {frame,ratio:(cols+pad[0]+pad[1])/(rows+pad[2]+pad[3])};
+    }
+
+    async function detectCameraBoard(image) {
+      const {w, h, id} = shrink(image);
+      let pre = await analyzeAsync(image, w, h, id, true);
+      if (!pre) {
+        const lit = recogGet('relight') !== 'off' && relight(id.data, w, h);
+        const {fit, res} = analyzeImage(lit || id.data, w, h, null);
+        pre = {fit, pitch: res.pitch};
+      }
+      return guessCameraCorners({pre, w, h});
+    }
+
+    async function rectifyCameraPhoto(image, points, file, automatic = false) {
+      const {frame: expanded, ratio} = cameraFraming(points, image.naturalWidth || image.width, image.naturalHeight || image.height);
+      points = expanded;
       const transform = fitHomography(RECT_UNIT, points);
       if (!transform) throw Error('보드 모퉁이 다시 맞추기.');
       const sourceWidth = image.naturalWidth || image.width, sourceHeight = image.naturalHeight || image.height;
@@ -59,6 +115,11 @@ part(() => {
       const out = document.createElement('canvas');
       out.width = Math.max(2, Math.round(Math.max(distance(0, 1), distance(3, 2))));
       out.height = Math.max(2, Math.round(Math.max(distance(0, 3), distance(1, 2))));
+      if (automatic) {
+        // 원근 때문에 눌린 쪽의 구멍 간격을 복원하되 사진의 가로·세로 방향은 유지한다.
+        if (ratio >= 1) out.height = Math.round(out.width / ratio);
+        else out.width = Math.round(out.height * ratio);
+      }
       const w = out.width, h = out.height, ctx = out.getContext('2d'), frame = ctx.createImageData(w, h);
       const dst = frame.data, [a, b, c, d, e, f, g, j] = transform;
       for (let y = 0; y < h; y++) {
@@ -89,10 +150,11 @@ part(() => {
       if (how === 'original') return file;
       let image;
       try { image = await decodeImage(file); } catch { return file; }
+      const detection = detectCameraBoard(image).catch(() => null);
       if (how === 'auto') {                                // 찾은 모퉁이로 바로 보정. 못 찾거나 실패하면 아래 확인 창으로
         try {
-          const guess = guessCameraCorners(await preAnalyze(image));
-          if (guess) { const out = await rectifyCameraPhoto(image, guess, file); image.close?.(); return out; }
+          const guess = await detection;
+          if (guess) { const out = await rectifyCameraPhoto(image, guess, file, true); image.close?.(); return out; }
         } catch {}
       }
       if (!cropDialog.showModal) { image.close?.(); return file; }
@@ -106,7 +168,7 @@ part(() => {
       cropGuide.height = Math.max(1, Math.round(cropGuide.width / aspect));
       const guide = cropGuide.getContext('2d'), W = cropGuide.width, H = cropGuide.height;
       let points = CORNER_DEFAULT, initial = CORNER_DEFAULT, touched = false, saving = false, drag = null, result = null;
-      cropHint.textContent = CORNER_HINT;
+      cropHint.textContent = how === 'auto' ? '보드 위치를 확인해 주세요. ' + CORNER_HINT : '보드 모퉁이를 찾는 중…';
       const draw = () => {
         guide.clearRect(0, 0, W, H);
         guide.beginPath();
@@ -188,9 +250,9 @@ part(() => {
       cropDialog.returnValue = '';
       cropDialog.showModal();
       draw();
-      preAnalyze(image).then(preview => {
+      detection.then(guess => {
         if (stop.signal.aborted || saving) return;
-        const guess = guessCameraCorners(preview);
+        if (how === 'ask') cropHint.textContent = CORNER_HINT;
         if (!guess) return;
         initial = guess;
         if (!touched) { points = guess; draw(); }

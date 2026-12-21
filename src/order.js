@@ -254,6 +254,7 @@ window.ohmicOrder = {
     'pages/project/work/photo/load',
     'pages/project/work/analysis/math',
     'pages/project/work/analysis/grid',
+    'pages/project/work/analysis/perspective',
     'pages/project/work/analysis/digits',
     'pages/project/work/analysis/relight',
     'pages/project/work/analysis/wires',

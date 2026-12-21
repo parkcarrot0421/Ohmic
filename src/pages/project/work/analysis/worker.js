@@ -14,9 +14,9 @@ let cv = { width: 0, height: 0 }, imgData = null, srcImg = null, wireId = null; 
       const post = `\nlet st = null; const litOn = relight, litOff = () => null;   // 설정 › 인식 › 어두운 사진 밝히기 (요청마다 lit 로 받음)
 onmessage = e => { const m = e.data; try {
   if (m.split) { const out = wlSplit(m.split), bufs = []; out.wires.forEach(v => { if (v.ok) bufs.push(v.patch.buffer); }); if (out.led.ok) { bufs.push(out.led.patch.buffer, out.led.sprite.pix.buffer);  } postMessage({ id: m.id, out }, bufs); return; }
-  if (m.data) { relight = m.lit === false ? litOff : litOn; cv = { width: m.w, height: m.h }; imgData = { data: m.data }; srcImg = { width: m.sw }; const t = performance.now(), F = photoFirst(); st = { id: m.id, F, cv, imgData, ms: performance.now() - t }; if (F.R) { postMessage({ id: m.id, rect: F.R }); return; } }
+  if (m.data) { relight = m.lit === false ? litOff : litOn; cv = { width: m.w, height: m.h }; imgData = { data: m.data }; srcImg = { width: m.sw }; const t = performance.now(), F = photoFirst(); st = { id: m.id, F, cv, imgData, gridOnly: m.gridOnly, ms: performance.now() - t }; if (F.R) { postMessage({ id: m.id, rect: F.R }); return; } }
   if (!st || st.id !== m.id) { postMessage({ id: m.id, err: 'stale' }); return; }
-  const out = photoCore(st.F, m.hi); out.ms += st.ms; st = null; postMessage({ id: m.id, out });
+  const out = photoCore(st.F, m.hi, st.gridOnly); out.ms += st.ms; st = null; postMessage({ id: m.id, out });
 } catch (err) { st = null; postMessage({ id: m.id, err: String(err) }); } };`;
       const url = URL.createObjectURL(new Blob([pre + code + post], { type: 'text/javascript' }));
       worker = new Worker(url);
@@ -32,10 +32,10 @@ onmessage = e => { const m = e.data; try {
     const out = await new Promise(done => { const go = () => { if (!worker) { done(null); return; } running = true; const n = ++jobId; jobs.set(n, { done }); worker.postMessage({ id: n, split: J }); }; if (running) waiting.push(go); else go(); });
     return out || (worker ? null : wlSplit(J));
   }
-  async function analyzeAsync(src, w, h, id) {
+  async function analyzeAsync(src, w, h, id, gridOnly = false) {
     if (!getWorker()) return null;
     return new Promise(done => {
-      const go = () => { if (!worker) { done(null); return; } running = true; const n = ++jobId; jobs.set(n, { done, src }); worker.postMessage({ id: n, w, h, sw: src.naturalWidth || src.width, data: id.data, lit: recogGet('relight') !== 'off' }); };
+      const go = () => { if (!worker) { done(null); return; } running = true; const n = ++jobId; jobs.set(n, { done, src }); worker.postMessage({ id: n, w, h, gridOnly, sw: src.naturalWidth || src.width, data: id.data, lit: recogGet('relight') !== 'off' }); };
       if (running) waiting.push(go); else go();
     });
   }

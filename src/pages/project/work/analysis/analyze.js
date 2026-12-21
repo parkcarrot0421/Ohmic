@@ -151,15 +151,21 @@ part(() => {
     fit.cells.forEach(c => { c.x = 62 - c.x; c.y = NROWS - 1 - c.y; c.group = groupOf(c.x, c.y); });
     GROUP_NAMES.forEach(g => fit.groups[g] = 0); fit.cells.forEach(c => fit.groups[c.group]++);
   }
-  function stripeVote(fit, data, w) {          // 전원줄 두 줄 바깥쪽 색 줄: 바로 놓인 보드는 위(y 큰 쪽)가 파랑, 아래가 빨강. +1 = 바로, -1 = 거꾸로
+  function stripeVote(fit, data, w, strict = false) {          // 전원줄 두 줄 바깥쪽 색 줄: 바로 놓인 보드는 위(y 큰 쪽)가 파랑, 아래가 빨강. +1 = 바로, -1 = 거꾸로
     const at = new Map(fit.cells.map(c => [c.x + ',' + c.y, c])), h = data.length / 4 / w;
     const col = (x, y) => { let b = 0, n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -2; dx <= 2; dx++) { const X = Math.round(x) + dx, Y = Math.round(y) + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const i = (Y * w + X) * 4; b += data[i + 2] - data[i]; n++; } return n ? b / n : 0; };
     let up = 0, dn = 0;
+    const sides = [0,0];
     for (const [hi, lo] of [[13, 12], [1, 0]]) for (let x = 2; x <= 60; x++) {
       const a = at.get(x + ',' + hi), b = at.get(x + ',' + lo); if (!a || !b) continue;
-      const vx = a.px - b.px, vy = a.py - b.py, d = col(a.px + vx * .9, a.py + vy * .9) - col(b.px - vx * .9, b.py - vy * .9);   // 파랑(B-R 큼) - 빨강
+      const vx = a.px - b.px, vy = a.py - b.py;
+      const first = col(a.px + vx*.9, a.py + vy*.9), second = col(b.px - vx*.9, b.py - vy*.9);
+      if (strict && !(Math.abs(first)>22 && Math.abs(second)>22 && first*second<0)) continue;
+      const d = first-second;
+      if (strict) sides[hi===13 ? 0 : 1] += Math.sign(d);
       if (d > 25) up++; else if (d < -25) dn++;
     }
+    if (strict && (sides[0]*sides[1]<=0 || Math.min(...sides.map(Math.abs))<22)) return 0;
     return up + dn < 20 ? 0 : (up - dn) / (up + dn);
   }
   function analyzeImage(data, w, h, prefer, lab) {  // 한 장 분석: 구멍 후보 → 격자 맞춤 → 보충 자리 재확인
@@ -179,7 +185,12 @@ part(() => {
       for (const mode of [true, 'chain']) { const b = fitLayout(res.pts, res.pitch, w, h, fill, pf, mode); if (q(b) > q(best) + res.pts.length * .05) best = b; }
       return best;
     };
-    const f0 = lay(0), f2 = lay(2);
+    let f0 = lay(0), f2 = lay(2);
+    const bestCount = Math.max(f0?.detected || 0, f2?.detected || 0);
+    if (bestCount < res.pts.length * .85) {
+      const rail = railLayout(res.pts, res.pitch, fill);
+      if (rail && rail.detected > bestCount + Math.max(20, res.pts.length * .06)) f0 = f2 = rail;
+    }
     const geo = q(f2) > q(f0) ? f2 : f0, clear = Math.abs(q(f2) - q(f0)) > Math.max(15, geo ? geo.cells.length * .02 : 0);
     let up = prefer;
     if (up == null) { const lv = labelVote(geo, data, w, h); lab = Math.abs(lv) >= .25; up = Math.abs(lv) >= .25 ? Math.sign(lv) * Math.round(1 + lv * lv * 10) : orient(res, geo); }   // 펴서 읽은 숫자 방향이 뚜렷하면 그것을, 아니면 예전 투표 (+ = 바로 찍은 사진)
@@ -191,7 +202,12 @@ part(() => {
       fit.cells.forEach(c => { c.x = 62 - c.x; c.y = NROWS - 1 - c.y; c.group = groupOf(c.x, c.y); });
       GROUP_NAMES.forEach(g => fit.groups[g] = 0); fit.cells.forEach(c => fit.groups[c.group]++);
     }
-    if (fit && lab && stripeVote(fit, data, w) < -.4) flip180(fit);   // 전원줄 색 줄(파랑 위·빨강 아래)이 거꾸로면 180° 돌린 사진: 숫자 줄은 돌려도 똑같이 바로 읽혀서 못 가림. 숫자를 읽은 보드(이 보드와 같은 인쇄)에서만 — 색 줄 순서가 다른 보드도 있음
+    // 글자가 흐릴 때는 양쪽 모두에서 파랑/빨강 쌍이 반복되는 경우에만 방향을 정한다.
+    if (fit && (lab || !up)) {
+      const vote = stripeVote(fit,data,w,!lab);
+      if (vote < (lab ? -.4 : -.85)) flip180(fit);
+      if (!lab && Math.abs(vote) > .85) fit.stripeOrientation = true;
+    }
     if (fit) labelShift(data, w, h, fit);
     if (fit && res.tpl) { edgeShift(data, w, h, fit, res.pitch, res.tpl); recheck(data, w, h, fit, res.pitch, res.tpl); }
     return { res, fit, up, lab, scale: 1 };
@@ -233,18 +249,86 @@ part(() => {
   }
 
   const photoFirst = () => { const lit = relight(imgData.data, cv.width, cv.height), A = analyzeImage(lit || imgData.data, cv.width, cv.height, null); return { A, R: hiRect(A), lit }; };   // 1차 분석 + 키워서 다시 볼 자리
-  function photoCore(first, hi) {                       // 어두운 사진이면 밝힌 복사본으로 인식하고, 끝나면 원래 사진으로 되돌림
+  function photoCore(first, hi, gridOnly) {                       // 어두운 사진이면 밝힌 복사본으로 인식하고, 끝나면 원래 사진으로 되돌림
     const t = performance.now(), F = first || photoFirst(), shown = imgData;
     if (F.lit) imgData = { data: F.lit }; relit = !!F.lit;
-    try { const out = findParts(F, hi); out.ms = performance.now() - t; return out; } finally { imgData = shown; relit = false; }
+    try { const out = findParts(F, hi, gridOnly); out.ms = performance.now() - t; return out; } finally { imgData = shown; relit = false; }
   }
-  function findParts(F, hi) {                           // 사진 한 장 인식 (화면과 무관한 계산만): cv 크기, imgData, srcImg 를 읽어 구멍·점퍼선·저항·LED를 찾음
+  // 잘린 커넥터를 양 끝 열에서 찾는다. 화면의 좌우 대신 실제 구멍 줄을 따라 사진 경계까지 검사한다.
+  function addClippedWires(cells, p, wires) {
+    if (cells.length < 830 || !(p >= 5)) return;
+    const w = cv.width, h = cv.height, data = imgData.data;
+    const at = new Map(cells.map(c => [63*c.y+c.x, c]));
+    const taken = new Set(wires.flatMap(w => w.plugs).filter(Boolean));
+    const band = (x, y) => {
+      const pin = at.get(63*y+x), inner = at.get(63*y+(x ? 60 : 2));
+      if (!pin || !inner || pin.px < 0 || pin.py < 0 || pin.px >= w || pin.py >= h) return null;
+      const dx = pin.px - inner.px, dy = pin.py - inner.py, L = Math.hypot(dx,dy);
+      if (!(L > p && L < 3*p)) return null;
+      const ux = dx/L, uy = dy/L;
+      const edge = (a, u, n) => Math.abs(u) < 1e-6 ? Infinity : ((u > 0 ? n-1 : 0) - a)/u;
+      const len = Math.min(edge(pin.px,ux,w), edge(pin.py,uy,h));
+      if (len < 1.15*p || len > 4.6*p) return null;
+      const px = new Set(), values = [], radius = Math.max(1,Math.round(p*.13));
+      for (let t = .36*p; t <= len; t++) {
+        let sum = 0, count = 0;
+        for (let a = -radius; a <= radius; a++) {
+          const X = Math.round(pin.px + t*ux - a*uy), Y = Math.round(pin.py + t*uy + a*ux);
+          if (X < 0 || X >= w || Y < 0 || Y >= h) continue;
+          const q = Y*w+X, k = q*4;
+          px.add(q); sum += .299*data[k]+.587*data[k+1]+.114*data[k+2]; count++;
+        }
+        if (count) values.push(sum/count);
+      }
+      if (values.length < 4) return null;
+      return {pin, values, px: [...px], mean: values.reduce((a,b)=>a+b,0)/values.length};
+    };
+    for (const x of [0,62]) {
+      const bands = Array.from({length:10}, (_,i) => band(x,i+2));
+      bands.forEach((b,i) => {
+        if (!b || taken.has(b.pin)) return;
+        const neighbors = [i-1,i+1].filter(j => Math.floor(i/5) === Math.floor(j/5)).map(j=>bands[j]).filter(Boolean);
+        if (!neighbors.length) return;
+        const bg = Math.min(...neighbors.map(t=>t.mean));
+        // 짧은 글자·구멍·그림자와 구별하고 이미 찾은 선이 끝까지 이어진 경우를 제외.
+        if (bg < 40 || b.mean >= .65*bg || b.values.filter(v=>v < .73*bg).length < b.values.length*.65) return;
+        if (wires.some(wv => wv.plugs.some(t => t && t.y === b.pin.y && Math.abs(t.x-x)<5))) return;
+        if (wireId && b.px.some(q=>wireId[q]>=0)) return;
+        if (!wireId) wireId = new Int16Array(w*h).fill(-1);
+        for (const q of b.px) wireId[q] = wires.length;
+        const c = b.pin, mid = b.px[b.px.length>>1];
+        wires.push({kind:'external', plugs:[c], plug:c, px:b.px, heads:[], cut:true,
+          outline:new Int32Array(0), lx:mid%w, ly:Math.floor(mid/w), role:null});
+        taken.add(c);
+      });
+    }
+  }
+
+  // 정밀 추적이 실패한 경우에도 사진 밖이나 이미 사용된 구멍으로 다리를 배정하지 않는다.
+  function checkPartPins(cells, wires, resistor, led) {
+    const key = c => c.y*63+c.x, occupied = new Set(wires.flatMap(w=>w.plugs).filter(Boolean).map(key));
+    const valid = new Map(cells.map(c=>[key(c),c]));
+    for (const part of [resistor,led]) {
+      if (!part) continue;
+      part.legs = part.legs.map(pin=>{
+        const c = pin && valid.get(key(pin));
+        if (!c || occupied.has(key(c)) || !(c.px>=0 && c.py>=0 && c.px<cv.width && c.py<cv.height)) {
+          part.unsure = true; return null;
+        }
+        occupied.add(key(c));
+        return c;
+      });
+    }
+  }
+
+  function findParts(F, hi, gridOnly) {                           // 사진 한 장 인식 (화면과 무관한 계산만): cv 크기, imgData, srcImg 를 읽어 구멍·점퍼선·저항·LED를 찾음
     let A = F.A, big = F.R && (hi || hiCrop(srcImg, F.R));
     if (big && F.lit) big = relight(big, F.R.w, F.R.h) || big;
     const B = hiResPass(A, F.R, big);
     const seen = f => f.detected - (f.rechecked || 0);   // 재확인으로 올린 것 빼고, 처음부터 직접 본 구멍 수
     if (B && B.fit && (!A.fit || B.fit.cells.length >= A.fit.cells.length * .98 && seen(B.fit) > seen(A.fit))) A = B;   // 더 많이 직접 본 쪽을 씀
     const res = A.res, fit = A.fit, cells = fit ? fit.cells : [];
+    if (gridOnly) return { fit, pitch: res.pitch };
     let resistor = null, led = null, wires = [];
     wireId = null;
     if (fit) fit.covered = markCovered(cells, res.pitch);
@@ -268,17 +352,7 @@ part(() => {
           wires = wires.filter((_, i) => keepE[i]);
         }
       }
-      if (cells.length >= 830) {   // 사진 끝에 잘린 선 머리(커넥터 몸통만 사진 끝에서 구멍까지 어둡게 보임): 끝 열 구멍과 사진 끝 사이가 위아래 줄보다 확실히 어두우면 그 구멍에 바깥 선
-        const W = cv.width, H = cv.height, P = res.pitch, d = imgData.data, at = new Map(cells.map(c => [c.x + ',' + c.y, c]));
-        const gray = (x, y) => { const i = ((y | 0) * W + (x | 0)) * 4; return .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]; };
-        const band = c => { const n = 8; let s = 0, k = 0; for (let i = 1; i < n; i++) { const t = i / n, x = c.px * (.15 + .7 * t); if (x < 0 || x >= W) continue; for (let dy = -2; dy <= 2; dy++) { const y = c.py + dy; if (y >= 0 && y < H) { s += gray(x, y); k++; } } } return k ? s / k : 255; };
-        const taken = new Set(wires.flatMap(wv => (wv.plugs || []).filter(Boolean)));
-        for (const y of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) {
-          const c = at.get('0,' + y); if (!c || c.px > 4 * P || c.px < 1.2 * P || taken.has(c) || [...taken].some(t => t.y === y)) continue;   // 같은 줄에 이미 선이 있으면 그 선이 끝까지 이어진 것
-          const nb = [y - 1, y + 1].map(v => at.get('0,' + v)).filter(o => o && Math.floor((o.y - 2) / 5) === Math.floor((y - 2) / 5)).map(band);
-          const me = band(c); if (nb.length && me < .65 * Math.min(...nb)) { { const px = []; for (let x = 0; x < c.px - .3 * P; x++) for (let dy = -2; dy <= 2; dy++) px.push((Math.round(c.py) + dy) * W + x); wires.push({ kind: 'external', plugs: [c], plug: c, px, heads: [], cut: true, outline: new Int32Array(0), lx: Math.round(c.px), ly: Math.round(c.py), role: null }); } taken.add(c); }
-        }
-      }
+      addClippedWires(cells, res.pitch, wires);
       led = findLed(cells, res.pitch, wires);
       if (led) {                                // LED 렌즈를 선이나 저항 몸통으로 잘못 본 것은 버림
         const inB = (x, y) => x > led.bbox[0] && x < led.bbox[1] && y > led.bbox[2] && y < led.bbox[3];
@@ -297,7 +371,7 @@ part(() => {
         if (legs2) {
           resistor.legs = legs2;
           if (led) {                            // 저항 다리가 지나간 자리는 LED 다리 흔적으로 착각하기 쉬움: 저항 몸통과 다리를 빼고 LED 다리를 다시 찾음
-            const led2 = findLed(cells, res.pitch, wires, resistor.px.concat(resistor.path)); if (led2) led = led2;
+            const led2 = findLed(cells, res.pitch, wires, resistor.px.concat(resistor.path), legs2); if (led2) led = led2;
             if (led.legs.some(l => l && legs2.includes(l))) { led.legs = led.legs.map(l => l && legs2.includes(l) ? null : l); led.unsure = true; }   // 저항 다리 구멍은 LED 다리일 수 없음
           }
         }
@@ -307,6 +381,7 @@ part(() => {
         }
       }
     }
+    checkPartPins(cells, wires, resistor, led);
     return { pts: res.pts, pitch: res.pitch, digits: res.digits || 0, scale: A.scale, fit, resistor, wires, wireId, led };
   }
   /*ANALYSIS-END*/

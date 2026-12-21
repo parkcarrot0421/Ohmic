@@ -6,34 +6,19 @@ part(() => {
     plug = null;
     let txt = '';
     const ext = wires.filter(wv => wv.kind === 'external'), inner = wires.filter(wv => wv.kind === 'internal');
-    for (const wv of ext) if (wv.role) {
-      const t = wv.plug, pins = cells.filter(c => sameNet(t, c));
-      pins.forEach(c => { if (wv.role === '5V') c.net = true; else if (wv.role === 'GND') c.gnd = true; else c.sig = wv.role; });
-      if (wv.role === '5V' && !plug) plug = t;
-      txt += isPower(wv.role)
-        ? ` ${wv.role} 점퍼: (${t.x}, ${t.y})에 꽂힘 → ${wv.role}가 흐르는 핀 ${pins.length}개 ${pinList(pins)}.`
-        : ` ${wv.role} 신호선: (${t.x}, ${t.y})에 꽂힘 → 같은 열 핀 ${pins.length}개 ${pinList(pins)}.`;
-    }
-    // 보드 안 점퍼: 한쪽 끝에 전기가 오면 반대쪽 끝의 열(전원줄)도 연결. 여러 번 이어져도 더 바뀌지 않을 때까지 반복
     const at = key => cells.find(c => c.x + ',' + c.y === key);
     const hand = manual.map(m => ({ plugs: m.map(at), manual: true, power: null })).filter(wv => wv.plugs[0] && wv.plugs[1]);
     const links = inner.filter(wv => wv.plugs.length === 2).concat(hand);     // 끝이 3개 이상이면 선이 겹친 것이라 연결을 알 수 없어 제외
-    const has = (t, key) => cells.some(c => c[key] && c.x === t.x && c.y === t.y);
-    const spread = (key, block) => {
-      for (let changed = true; changed;) {
-        changed = false;
-        for (const wv of links) {
-          const [a, b] = wv.plugs, ha = has(a, key), hb = has(b, key);
-          if (ha === hb) continue;
-          const to = ha ? b : a;
-          if (block && has(to, block)) continue;
-          cells.forEach(c => { if (sameNet(to, c)) c[key] = true; });
-          changed = true;
-        }
-      }
-    };
-    spread('net'); spread('gnd');
-    for (const wv of links) wv.power = has(wv.plugs[0], 'net') ? '5V' : has(wv.plugs[0], 'gnd') ? 'GND' : null;
+    indexJumperNets(cells,links);
+    for (const wv of ext) if (wv.role) {
+      const t = wv.plug, pins = cells.filter(c => wiredTogether(t, c));
+      pins.forEach(c => { if (wv.role === '5V') c.net = true; else if (wv.role === 'GND') c.gnd = true; else c.sig = wv.role; });
+      if (wv.role === '5V' && !plug) plug = t;
+      txt += isPower(wv.role)
+        ? ` ${wv.role} 점퍼: (${t.x}, ${t.y})에 꽂힘 → ${wv.role}에 연결된 핀 ${pins.length}개 ${pinList(pins)}.`
+        : ` ${wv.role} 신호선: (${t.x}, ${t.y})에 꽂힘 → 연결된 핀 ${pins.length}개 ${pinList(pins)}.`;
+    }
+    for (const wv of links) wv.power = wv.plugs[0].net ? '5V' : wv.plugs[0].gnd ? 'GND' : null;
     for (const wv of links) if (wv.power) {
       const [a, b] = wv.plugs;
       txt += ` ${wv.manual ? '직접 연결한' : '보드 안'} 점퍼 (${a.x}, ${a.y}) ↔ (${b.x}, ${b.y}): ${wv.power} 연결.`;
@@ -45,51 +30,31 @@ part(() => {
     const skipped = inner.filter(wv => wv.plugs.length !== 2).length;
     if (skipped) txt += ` 선이 겹친 ${skipped}곳은 판단 불가로 제외.`;
     if (!wires.length && cells.length) txt += ' 점퍼선 못 찾음.';
-    // LED: 전류가 오는 쪽 다리 → 반대쪽 다리 열로 이어짐 (저항과 같은 방식). 극성은 사진으로 알 수 없어 방향은 '전류가 오는 쪽'으로만 정함
-    const ledOK = led && led.legs[0] && led.legs[1] && !sameNet(led.legs[0], led.legs[1]);
-    const live = t => cells.some(c => sameNet(t, c) && (c.net || c.out || c.sig));
-    const ledFlow = () => {
-      if (!ledOK) return;
-      const [a, b] = led.legs, la = live(a), lb = live(b); if (la === lb) return;
-      const to = la ? b : a; led.from = la ? a : b; led.to = to;
-      if (cells.some(c => sameNet(to, c) && c.gnd)) { led.closed = true; return; }
-      cells.forEach(c => { if (sameNet(to, c)) c.out = true; });
-      spread('out', 'net');
+    // 전원 또는 신호가 닿은 쪽에서만 경로를 연장한다. LED 극성이나 실제 전류는 사진으로 알 수 없다.
+    for (const part of [led,resistor]) if (part) {
+      part.from = part.to = null;
+      part.closed = false;
+    }
+    const active = c=>c.net || c.out || !!c.sig;
+    const trace = part => {
+      if (!part || part.to || !part.legs.every(Boolean)) return;
+      const [a,b] = part.legs;
+      if (wiredTogether(a,b) || active(a)===active(b)) return;
+      const from = active(a) ? a : b, to = from===a ? b : a;
+      if (from.gnd) return;
+      part.from=from; part.to=to;
+      if (to.gnd) part.closed=true;
+      else for (const c of cells) if (wiredTogether(to,c)) c.out=true;
     };
-    if (led) { led.from = led.to = null; led.closed = false; }
-    ledFlow();
-    // 저항: 5V 열에 꽂히지 않은 쪽 다리의 열 = 저항을 거친 전류가 흐르는 핀
-    if (resistor && resistor.legs[0] && resistor.legs[1] && resistor.legs[0] !== resistor.legs[1]) {
-      const [la, lb] = resistor.legs;
-      const inNet = t => cells.some(c => (c.net || (c.out && led && led.to)) && c.x === t.x && c.y === t.y);   // LED를 거쳐 온 전류도 포함
-      const outs = [la, lb].filter(t => !inNet(t));
-      const fed = plug || (led && led.to);               // 5V가 직접, 또는 LED를 거쳐 들어옴
-      resistor.closed = !!fed && outs.length === 1 && cells.some(c => c.gnd && sameNet(outs[0], c));
-      if (fed && !resistor.closed && !(outs.length === 2 && (ledSeries() || !plug))) outs.forEach(t => cells.forEach(c => { if (sameNet(t, c)) c.out = true; }));
-      spread('out', 'net');
-      if (outs.length === 1 && led && !led.to) ledFlow();       // 저항을 먼저 거치고 LED로 가는 경우
-      const pins = cells.filter(c => c.out);
-      if (plug && outs.length) {                                       // 저항 다리가 5V 열에 하나도 없거나(0개 연결) 둘 다 5V 열(단락)이면 안내
-        const col = cells.filter(c => c.net && sameNet(plug, c)).sort((a, b) => a.y - b.y);
-        const where = isRail(plug.y) ? `${plug.group} 줄 (y=${plug.y})` : `x=${plug.x} 열 (${col[0].x}, ${col[0].y})~(${col[col.length - 1].x}, ${col[col.length - 1].y})`;
-        if (outs.length === 2 && !ledSeries()) {
-          warnLong = `저항 잘못 꽂힘: 다리 (${la.x}, ${la.y}), (${lb.x}, ${lb.y})가 5V 빨간 핀에 안 닿아 전류 없음. 한쪽 다리를 5V 열 ${where}의 초록 핀에 꽂기.`;
-          warn.textContent = '저항이 5V에 안 닿음 · 한쪽 다리를 ' + (isRail(plug.y) ? '5V 줄' : '5V 열(x=' + plug.x + ')') + '에 꽂기';
-        }
-      }
-      if (plug && outs.length === 0) {
-        warnLong = `저항 잘못 꽂힘: 두 다리 (${la.x}, ${la.y}), (${lb.x}, ${lb.y})가 모두 5V 핀(단락). 한쪽 다리를 5V가 아닌 열로 옮기기.`;
-        warn.textContent = '저항 두 다리가 모두 5V 열 · 한쪽을 다른 열로';
-      }
-      warn.classList.toggle('on', !!warn.textContent);
-      txt += ` 저항 다리: (${la.x}, ${la.y}) · (${lb.x}, ${lb.y})` + (resistor.closed ? ' → GND까지 연결.' : fed
-        ? (outs.length === 1 ? ` → 저항을 거친 전류가 흐르는 핀 ${pins.length}개 ${pinList(pins)}(보라색).`
-          : outs.length === 2 ? ' → 두 다리 모두 5V 열 아님(보라색).' : ' → 두 다리 모두 5V 열(저항 단락).')
-        : '.');
-    } else if (resistor) txt += ' 저항 몸통은 찾음 · 다리 끝 구멍 못 찾음.';
-    if (led) {
-      const [a, b] = led.legs;
-      txt += a && b ? ` LED 다리: (${a.x}, ${a.y}) · (${b.x}, ${b.y})` + (led.unsure && !ledFits() ? '(한쪽은 추정)' : '') + (led.closed ? ' → GND까지 연결.' : led.to ? ` → (${led.to.x}, ${led.to.y}) 열로 전류 흐름(보라색).` : '.') : ' LED는 찾음 · 다리 끝 구멍 일부 못 찾음.';
+    // 저항 → LED, LED → 저항 양쪽 순서를 모두 검사한다.
+    trace(led); trace(resistor); trace(led);
+    for (const [name,part] of [['저항',resistor],['LED',led]]) {
+      if (!part) continue;
+      const pins = part.legs.map(t=>t ? '('+t.x+', '+t.y+')' : '미확인');
+      txt += ' '+name+' 다리 '+pins.join(' · ')+(part.unsure ? ' (추정)' : '');
+      if (part.closed) txt += ' → GND 연결';
+      else if (part.to) txt += ' → ('+part.to.x+', '+part.to.y+') 쪽으로 연결 경로 추정';
+      txt += '.';
     }
     if (shorted) {                                                 // 5V와 GND가 이어지면 가장 먼저 경고
       warnLong = '5V·GND 직접 연결(단락). 실제 회로라면 전원을 끄고 점퍼 위치 확인.';
