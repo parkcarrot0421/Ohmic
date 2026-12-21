@@ -150,9 +150,10 @@ part(() => {
   function analyzeImage(data, w, h, prefer) {  // 한 장 분석: 구멍 후보 → 격자 맞춤 → 보충 자리 재확인
     let res = detect(data, w, h, SENS, SHAPE, DIGIT_OFF);
     for (const k of [.65, .45]) {               // 구멍이 적게 잡히면(흐리거나 작은 사진: 구멍 대비가 약함) 기준을 낮춰 다시 찾고, 확실히 많이 찾을 때만 씀
-      if (res.pts.length >= 300) break;
+      const few = res.seeds < 150;               // 확실한 구멍(씨앗)이 적으면 간격을 잘못 잡았을 수 있음 (비스듬히 찍어 구멍이 납작한 사진)
+      if (res.pts.length >= 300 && !few) break;
       const r2 = detect(data, w, h, SENS * k, SHAPE, DIGIT_OFF);
-      if (r2.pts.length > Math.max(20, res.pts.length * 1.2)) res = r2;
+      if (r2.pts.length > Math.max(20, res.pts.length * 1.2) || (few && r2.seeds > res.seeds * 2 && r2.pts.length > res.pts.length * .8)) res = r2;
     }
     // 격자 위치는 '구멍 배열이 가장 잘 맞는 방향'으로, 이름(위/아래)은 '숫자가 선 방향'으로 정함.
     // 830핀 보드는 180° 돌려도 모양이 같아서, 둘이 다르면 이름만 180° 바꾸면 됨 (A0 ↔ J62)
