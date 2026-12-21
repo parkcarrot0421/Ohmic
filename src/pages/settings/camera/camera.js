@@ -3,7 +3,7 @@ part(() => {
     const camPanel = $('camPanel'), camState = $('camState'), camView = $('camView'), camImg = $('camViewImg'), camLiveOn = $('camLiveOn');
     const camSeen = () => setDlg.open && !camPanel.hidden && !camPanel.classList.contains('nf') && camPanel.offsetParent !== null;
     const camSay = (k, text, tip = '') => { camState.dataset.k = k; if (camState.textContent !== text) camState.textContent = text; camState.title = tip; };
-    let camSeq = 0, camT = 0, camShot = '';
+    let camSeq = 0, camT = 0, camShot = '', camFile = null;
     async function camCheck(quiet) {                         // 저장된 주소로 지금 연결되는지
       const url = piLink(), my = ++camSeq; camPanel.classList.toggle('linked', !!url); if (!quiet) $('camRelink').hidden = true;
       if (!url) { camSay('off', '연결 안 됨'); return; }
@@ -21,7 +21,7 @@ part(() => {
       camCheck();
       const again = () => { camT = setTimeout(() => { if (!camSeen()) { camLive(false); return; } if (!document.hidden) camCheck(true); again(); }, 10000); }; again();
     }
-    const camFree = () => { if (camShot) { URL.revokeObjectURL(camShot); camShot = ''; } };
+    const camFree = () => { if (camShot) { URL.revokeObjectURL(camShot); camShot = ''; } camFile = null; $('camSave').hidden = true; };
     function camLive(on) {
       camLiveOn.checked = on; camImg.classList.toggle('turn', on && piTurned() === '180');
       if (on) { camFree(); camView.hidden = false; camImg.src = piApi(piLink(), '/stream', { n: Date.now() }); }
@@ -32,9 +32,12 @@ part(() => {
     $('camAgain').addEventListener('click', () => camCheck());
     $('camTry').addEventListener('click', async e => {
       const b = e.currentTarget, url = piLink(); if (!url) return; b.disabled = true;
-      try { const f = await piSnap(url); camLive(false); camFree(); camShot = URL.createObjectURL(f); camImg.src = camShot; camView.hidden = false; camView.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' }); }
+      try { const f = await piSnap(url); camLive(false); camFree(); camShot = URL.createObjectURL(f); camFile = f; $('camSave').hidden = false; camImg.src = camShot; camView.hidden = false; camView.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' }); }
       catch (err) { toast(piWhy(err, url)); camCheck(true); }
       b.disabled = false;
+    });
+    $('camSave').addEventListener('click', () => {          // 시험 촬영 사진을 찍힌 그대로(격자·표시 없이, 방향 설정은 적용) 파일로 받기
+      if (!camShot || !camFile) return; const a = document.createElement('a'); a.href = camShot; a.download = camFile.name; document.body.appendChild(a); a.click(); a.remove();
     });
     document.querySelectorAll('[name=camMode]').forEach(r => r.addEventListener('change', () => { try { localStorage.setItem(PI_MODE, r.value); } catch {} }));
     document.querySelectorAll('[name=camTurn]').forEach(r => r.addEventListener('change', () => { try { localStorage.setItem(PI_TURN, r.value); } catch {} { const u = piLink(); if (u) piGet(u, '/turn', { v: r.value }, 4000).catch(() => {}); }   // 파이에도 저장: 다른 컴퓨터도 같은 방향

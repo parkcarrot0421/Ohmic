@@ -10,7 +10,7 @@ part(`
             <h2 data-on>촬영</h2>
             <div class="set-row" data-on><span class="set-t"><b id="camModeL">촬영 버튼</b><small>사진을 찍는 버튼이 나올 곳.</small></span><span class="seg" role="radiogroup" aria-labelledby="camModeL"><label><input type="radio" name="camMode" value="pi"><span>파이</span></label><label><input type="radio" name="camMode" value="web"><span>웹</span></label></span></div>
             <div class="set-row" data-on><span class="set-t"><b id="camTurnL">방향</b><small>카메라를 거꾸로 달았다면 180°.</small></span><span class="seg" role="radiogroup" aria-labelledby="camTurnL"><label><input type="radio" name="camTurn" value="0"><span>0°</span></label><label><input type="radio" name="camTurn" value="180"><span>180°</span></label></span></div>
-            <div class="set-row" data-on><span class="set-t"><b>시험 촬영</b><small>프로젝트에 저장하지 않고 한 장 촬영.</small></span><button class="ghost" type="button" id="camTry">찍기</button></div>
+            <div class="set-row" data-on><span class="set-t"><b>시험 촬영</b><small>프로젝트에 저장하지 않고 한 장 촬영. 찍힌 그대로 파일로 받기.</small></span><span class="set-ctl"><button class="ghost" type="button" id="camSave" hidden>원본 받기</button><button class="ghost" type="button" id="camTry">찍기</button></span></div>
             <label class="set-row" data-on><span class="set-t"><b>실시간 화면</b><small>카메라가 보는 화면 표시.</small></span><span class="sw"><input type="checkbox" role="switch" id="camLiveOn"><i></i></span></label>
             <div class="cam-view" id="camView" data-on hidden><img id="camViewImg" alt="카메라 화면"></div>
             <h2>문제 해결</h2>
