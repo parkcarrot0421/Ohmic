@@ -49,8 +49,12 @@ part(() => {
       const d = new Date(), z = n => String(n).padStart(2, '0');
       return new File([blob], `pi_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.jpg`, { type: blob.type });
     }
+    const PI_TURN0 = 'ohmic.pi.turn0';                     // 12-21: 예전 '180°'로 저장돼 사진이 뒤집혀 나오던 것을 한 번 '찍힌 그대로(0)'로 되돌림 (그 뒤 설정에서 고른 값은 그대로 따름)
+    try { if (!localStorage.getItem(PI_TURN0)) localStorage.setItem(PI_TURN, '0'); } catch {}
     async function piTurnSync(url) {                       // 사진 방향은 파이에 저장된 값을 따름 → 어느 컴퓨터에서 찍어도 같은 방향. 파이에 값이 없으면 이 브라우저 값을 파이에 올림
       try {
+        let done = '1'; try { done = localStorage.getItem(PI_TURN0); } catch {}
+        if (!done) { await piGet(url, '/turn', { v: '0' }, 4000); try { localStorage.setItem(PI_TURN, '0'); localStorage.setItem(PI_TURN0, '1'); } catch {} return; }   // 파이 저장값도 0으로 (다른 컴퓨터가 180으로 덮지 않게)
         const v = JSON.parse(await (await piGet(url, '/turn', {}, 4000)).text()).turn;
         if (v === '0' || v === '180') { try { localStorage.setItem(PI_TURN, v); } catch {} }
         else { let mine = null; try { mine = localStorage.getItem(PI_TURN); } catch {} if (mine === '0' || mine === '180') await piGet(url, '/turn', { v: mine }, 4000); }
