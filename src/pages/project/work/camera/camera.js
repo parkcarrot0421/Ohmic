@@ -2,7 +2,7 @@ part(() => {
     /* 라즈베리파이 카메라: 파이의 작은 서버(pi/ohmic_cam.py)에서 사진 한 장을 받아 파일로 만듦. 주소(토큰 포함)는 이 브라우저에 저장. 연결은 설정 → 카메라 */
     const PI_KEY = 'ohmic.pi', PI_HOST = 'ohmic.pi.host', PI_MODE = 'ohmic.pi.mode', PI_TURN = 'ohmic.pi.turn';
     const piPick = (key, list) => { let v = ''; try { v = localStorage.getItem(key); } catch {} return list.includes(v) ? v : list[0]; };
-    const piMode = () => piPick(PI_MODE, ['pi', 'web']), piTurned = () => piPick(PI_TURN, ['0', '180']);   // 촬영 버튼이 있는 곳 / 사진 방향
+    const piMode = () => piPick(PI_MODE, ['pi', 'web']), piTurned = () => piPick(PI_TURN, ['180', '0']);   // 촬영 버튼이 있는 곳 / 사진 방향 (기본 180°: 파이 카메라가 사용자 맞은편에서 보드를 봄)
     const piUrl = raw => {                                 // 'http://주소:5000/capture?t=토큰' 모양으로 정리. 모자라면 null
       try {
         const u = new URL(/^https?:\/\//i.test(raw) ? raw : 'http://' + raw);
@@ -49,12 +49,12 @@ part(() => {
       const d = new Date(), z = n => String(n).padStart(2, '0');
       return new File([blob], `pi_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.jpg`, { type: blob.type });
     }
-    const PI_TURN0 = 'ohmic.pi.turn0';                     // 12-21: 예전 '180°'로 저장돼 사진이 뒤집혀 나오던 것을 한 번 '찍힌 그대로(0)'로 되돌림 (그 뒤 설정에서 고른 값은 그대로 따름)
-    try { if (!localStorage.getItem(PI_TURN0)) localStorage.setItem(PI_TURN, '0'); } catch {}
+    const PI_TURN0 = 'ohmic.pi.turn180';                   // 12-21: 파이 카메라가 사용자 맞은편에서 찍어 사진이 거꾸로 보임 → 한 번 '180°'로 맞춤 (그 뒤 설정에서 고른 값은 그대로 따름)
+    try { if (!localStorage.getItem(PI_TURN0)) localStorage.setItem(PI_TURN, '180'); } catch {}
     async function piTurnSync(url) {                       // 사진 방향은 파이에 저장된 값을 따름 → 어느 컴퓨터에서 찍어도 같은 방향. 파이에 값이 없으면 이 브라우저 값을 파이에 올림
       try {
         let done = '1'; try { done = localStorage.getItem(PI_TURN0); } catch {}
-        if (!done) { await piGet(url, '/turn', { v: '0' }, 4000); try { localStorage.setItem(PI_TURN, '0'); localStorage.setItem(PI_TURN0, '1'); } catch {} return; }   // 파이 저장값도 0으로 (다른 컴퓨터가 180으로 덮지 않게)
+        if (!done) { await piGet(url, '/turn', { v: '180' }, 4000); try { localStorage.setItem(PI_TURN, '180'); localStorage.setItem(PI_TURN0, '1'); } catch {} return; }   // 파이 저장값도 180으로 (다른 컴퓨터가 0으로 덮지 않게)
         const v = JSON.parse(await (await piGet(url, '/turn', {}, 4000)).text()).turn;
         if (v === '0' || v === '180') { try { localStorage.setItem(PI_TURN, v); } catch {} }
         else { let mine = null; try { mine = localStorage.getItem(PI_TURN); } catch {} if (mine === '0' || mine === '180') await piGet(url, '/turn', { v: mine }, 4000); }
